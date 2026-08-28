@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCHIVIST — Recursive Site Crawler</title>
+<style>
+:root {
+  --bg: #0a0c10;
+  --surface: #11141c;
+  --surface2: #181c27;
+  --surface3: #1e2332;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #00d4aa;
+  --accent-dim: rgba(0,212,170,0.08);
+  --amber: #ffb74d;
+  --red: #ff5252;
+  --blue: #448aff;
+  --purple: #b388ff;
+  --text: #e0e6ed;
+  --text2: #8a94a6;
+  --text3: #4a5568;
+  --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Noise overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  grid-template-rows: 56px 1fr;
+  height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* Header */
+.header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,12,16,0.8);
+  backdrop-filter: blur(12px);
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+}
+.brand-icon {
+  width: 28px; height: 28px;
+  border: 1.5px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.brand-icon::after {
+  content: '';
+  position: absolute; inset: 4px;
+  border: 1px solid rgba(0,212,170,0.3);
+}
+.brand-icon svg { width: 14px; height: 14px; stroke: var(--accent); fill: none; stroke-width: 2; }
+.brand-text {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  color: #fff;
+}
+.brand-sub {
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.header-right {
+  display: flex; align-items: center; gap: 16px;
+}
+.status-pill {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--text2);
+  letter-spacing: 0.08em;
+}
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  transition: background 0.3s;
+}
+.status-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.status-dot.busy { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* Sidebar */
+.sidebar {
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.control-panel { padding: 20px; border-bottom: 1px solid var(--border); }
+.input-group { margin-bottom: 14px; }
+.input-group:last-child { margin-bottom: 0; }
+.input-label {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+.url-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px 12px;
+  outline: none;
+  transition: all 0.2s;
+}
+.url-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.url-input::placeholder { color: var(--text3); }
+
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.num-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 8px 10px;
+  outline: none;
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.btn {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:hover { border-color: var(--text2); color: var(--text); }
+.btn.primary {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+.btn.primary:hover {
+  background: var(--accent);
+  color: #000;
+  box-shadow: 0 0 20px rgba(0,212,170,0.2);
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 10px;
+  color: var(--text2);
+  transition: all 0.15s;
+  user-select: none;
+}
+.toggle:hover { border-color: var(--border2); }
+.toggle.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+.toggle-box {
+  width: 10px; height: 10px;
+  border: 1px solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.toggle.active .toggle-box::after {
+  content: '✓';
+  font-size: 8px;
+}
+
+/* Stats */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+.stat-cell {
+  padding: 14px 16px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-cell:last-child { border-right: none; }
+.stat-val {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-key {
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text3);
+  margin-top: 4px;
+}
+
+/* Terminal */
+.terminal-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.term-header {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface2);
+}
+.term-dots { display: flex; gap: 6px; }
+.tdot { width: 8px; height: 8px; border-radius: 50%; }
+.tdot.r { background: #ff5f56; }
+.tdot.y { background: #ffbd2e; }
+.tdot.g { background: #27c93f; }
+.term-title {
+  margin-left: 6px;
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+}
+.term-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px;
+  font-size: 11px;
+  line-height: 1.8;
+}
+.term-body::-webkit-scrollbar { width: 4px; }
+.term-body::-webkit-scrollbar-thumb { background: var(--border2); }
+
+.log-line {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 4px;
+  animation: fadeIn 0.15s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform: translateX(-4px); } to { opacity:1; transform: translateX(0); } }
+.log-time { color: var(--text3); min-width: 40px; user-select: none; }
+.log-tag {
+  min-width: 14px;
+  text-align: center;
+}
+.log-tag.ok { color: var(--accent); }
+.log-tag.warn { color: var(--amber); }
+.log-tag.err { color: var(--red); }
+.log-tag.info { color: var(--blue); }
+.log-msg { color: var(--text2); flex: 1; word-break: break-word; }
+.log-msg .hi { color: var(--text); }
+.log-msg .acc { color: var(--accent); }
+.log-msg .dim { color: var(--text3); }
+
+/* Main Content */
+.main {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Graph Canvas */
+.graph-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+#graphCanvas {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+#graphCanvas:active { cursor: grabbing; }
+
+.graph-overlay {
+  position: absolute;
+  top: 16px; left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.graph-legend {
+  background: rgba(10,12,16,0.85);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+.legend-title {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 10px;
+  color: var(--text2);
+}
+.legend-row:last-child { margin-bottom: 0; }
+.legend-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+
+/* Detail Panel */
+.detail-panel {
+  position: absolute;
+  right: 16px; top: 16px;
+  width: 320px;
+  max-height: calc(100% - 32px);
+  background: rgba(17,20,28,0.95);
+  border: 1px solid var(--border2);
+  backdrop-filter: blur(12px);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.detail-panel.show { display: flex; }
+.detail-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.detail-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  word-break: break-all;
+}
+.detail-close {
+  background: none; border: none; color: var(--text3);
+  font-size: 16px; cursor: pointer; padding: 0 4px;
+}
+.detail-close:hover { color: var(--text); }
+.detail-body {
+  padding: 16px;
+  overflow-y: auto;
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.detail-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text3);
+  margin: 12px 0 4px;
+}
+.detail-label:first-child { margin-top: 0; }
+.detail-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.detail-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 10px;
+  word-break: break-all;
+  opacity: 0.8;
+  transition: opacity 0.15s;
+}
+.detail-link:hover { opacity: 1; text-decoration: underline; }
+
+/* Results table under graph */
+.bottom-panel {
+  height: 200px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.panel-tab {
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-right: 1px solid var(--border);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.panel-tab:hover { color: var(--text2); background: var(--surface3); }
+.panel-tab.active {
+  color: var(--accent);
+  background: var(--surface3);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+}
+
+/* Table */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.data-table th {
+  text-align: left;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text3);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  position: sticky;
+  top: 0;
+  background: var(--surface2);
+}
+.data-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text2);
+  vertical-align: top;
+}
+.data-table tr:hover td {
+  background: var(--surface2);
+  color: var(--text);
+  cursor: pointer;
+}
+.data-table tr.selected td {
+  background: rgba(0,212,170,0.06);
+  color: var(--text);
+}
+.td-url {
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--accent);
+}
+.td-status { font-size: 10px; }
+.td-status.ok { color: var(--accent); }
+.td-status.err { color: var(--red); }
+.td-status.queued { color: var(--text3); }
+
+/* Export bar */
+.export-bar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.export-bar .btn {
+  padding: 6px 12px;
+  font-size: 9px;
+}
+
+/* Empty states */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text3);
+  gap: 12px;
+}
+.empty-icon {
+  width: 48px; height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: 56px auto 1fr; }
+  .sidebar { max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="brand-text">ARCHIVIST</div>
+        <div class="brand-sub">Recursive Site Intelligence</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-pill">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">IDLE</span>
+      </div>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="control-panel">
+      <div class="input-group">
+        <label class="input-label">Target URL</label>
+        <input class="url-input" id="seedUrl" type="url" placeholder="https://example.com" spellcheck="false" />
+      </div>
+      <div class="row2">
+        <div class="input-group">
+          <label class="input-label">Max Pages</label>
+          <input class="num-input" id="maxPages" type="number" value="100" min="1" max="500" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">Max Depth</label>
+          <input class="num-input" id="maxDepth" type="number" value="3" min="1" max="10" />
+        </div>
+      </div>
+      <div class="toggles">
+        <div class="toggle active" id="togSubdomains" onclick="this.classList.toggle('active')">
+          <div class="toggle-box"></div> Subdomains
+        </div>
+        <div class="toggle active" id="togRobots" onclick="this.classList.toggle('active')">
+          <div class="toggle-box"></div> robots.txt
+        </div>
+        <div class="toggle active" id="togSitemap" onclick="this.classList.toggle('active')">
+          <div class="toggle-box"></div> Sitemap
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn primary" id="btnStart" onclick="crawler.start()">
+          <span>▶ Initiate</span>
+        </button>
+        <button class="btn" id="btnStop" onclick="crawler.stop()" disabled>
+          <span>■ Abort</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-cell">
+        <div class="stat-val" id="statQueued">0</div>
+        <div class="stat-key">Queued</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val" id="statCrawled">0</div>
+        <div class="stat-key">Crawled</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val" id="statFailed">0</div>
+        <div class="stat-key">Failed</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val" id="statTime">0s</div>
+        <div class="stat-key">Elapsed</div>
+      </div>
+    </div>
+
+    <div class="terminal-wrap">
+      <div class="term-header">
+        <div class="term-dots">
+          <div class="tdot r"></div>
+          <div class="tdot y"></div>
+          <div class="tdot g"></div>
+        </div>
+        <span class="term-title">crawler.engine — live</span>
+      </div>
+      <div class="term-body" id="terminal"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="graph-container" id="graphContainer">
+      <canvas id="graphCanvas"></canvas>
+      <div class="graph-overlay">
+        <div class="graph-legend">
+          <div class="legend-title">Legend</div>
+          <div class="legend-row"><div class="legend-dot" style="background:var(--accent)"></div> Crawled</div>
+          <div class="legend-row"><div class="legend-dot" style="background:var(--amber)"></div> Queued</div>
+          <div class="legend-row"><div class="legend-dot" style="background:var(--red)"></div> Failed</div>
+          <div class="legend-row"><div class="legend-dot" style="background:var(--purple)"></div> Selected</div>
+        </div>
+      </div>
+      <div class="detail-panel" id="detailPanel">
+        <div class="detail-header">
+          <div class="detail-title" id="detailTitle">—</div>
+          <button class="detail-close" onclick="ui.hideDetail()">×</button>
+        </div>
+        <div class="detail-body" id="detailBody"></div>
+      </div>
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🕸</div>
+        <div>Enter a URL to begin mapping</div>
+      </div>
+    </div>
+
+    <div class="bottom-panel">
+      <div class="export-bar">
+        <button class="btn" onclick="exporter.json()">⎘ Export JSON</button>
+        <button class="btn" onclick="exporter.md()">⎘ Export Markdown</button>
+        <button class="btn" onclick="exporter.urls()">⎘ Copy URLs</button>
+      </div>
+      <div class="panel-tabs">
+        <button class="panel-tab active" onclick="ui.setTab('pages')">Pages</button>
+        <button class="panel-tab" onclick="ui.setTab('queue')">Queue</button>
+        <button class="panel-tab" onclick="ui.setTab('failed')">Failed</button>
+      </div>
+      <div class="panel-body" id="panelBody">
+        <table class="data-table" id="tablePages">
+          <thead><tr>
+            <th>URL</th><th>Title</th><th>Depth</th><th>Links</th><th>Status</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIGURATION & UTILITIES
+// ═══════════════════════════════════════════════════════════════
+const CONFIG = {
+  proxies: [
+    { name: 'Direct', type: 'direct', build: u => u },
+    { name: 'CorsProxy.io', type: 'direct', build: u => `https://corsproxy.io/?${encodeURIComponent(u)}` },
+    { name: 'AllOrigins', type: 'json', build: u => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`, path: 'contents' },
+    { name: 'AllOriginsRaw', type: 'direct', build: u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
+    { name: 'CodeTabs', type: 'direct', build: u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` }
+  ],
+  badExt: /\.(jpg|jpeg|png|gif|svg|webp|ico|css|js|pdf|zip|tar|gz|mp4|mp3|avi|mov|woff|woff2|ttf|eot|xml|json|rss|atom)(\?.*)?$/i,
+  priorityPatterns: [
+    { re: /\/(about|company|story|team|mission)/i, bonus: 30 },
+    { re: /\/(product|feature|solution|platform|service|capability)/i, bonus: 25 },
+    { re: /\/(pricing|plan|cost|quote)/i, bonus: 25 },
+    { re: /\/(contact|support|help|docs)/i, bonus: 15 },
+    { re: /\/(case-study|customer|client|testimonial|use-case)/i, bonus: 20 },
+    { re: /\/(integration|partner|ecosystem|marketplace|api)/i, bonus: 18 },
+    { re: /\/(blog|news|article|post|press)/i, bonus: 5 },
+    { re: /\/(career|job|hiring|join)/i, bonus: 12 }
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function normalizeUrl(url) {
+  url = url.trim();
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try { return new URL(url).toString().replace(/\/$/, ''); }
+  catch { return null; }
+}
+
+function getDomain(url) {
+  try { return new URL(url).hostname.toLowerCase(); }
+  catch { return ''; }
+}
+
+function getOrigin(url) {
+  try { return new URL(url).origin; }
+  catch { return ''; }
+}
+
+function isSameSite(a, b, allowSubdomains) {
+  const ha = getDomain(a), hb = getDomain(b);
+  if (ha === hb) return true;
+  if (!allowSubdomains) return false;
+  return ha.endsWith('.' + hb) || hb.endsWith('.' + ha) || ha.replace(/^www\./,'') === hb.replace(/^www\./,'');
+}
+
+function scoreUrl(url, depth) {
+  let score = 100 - (depth * 12);
+  for (const p of CONFIG.priorityPatterns) {
+    if (p.re.test(url)) score += p.bonus;
+  }
+  return score;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NETWORK LAYER — Bulletproof Fetch with Proxy Rotation
+// ═══════════════════════════════════════════════════════════════
+class Network {
+  constructor() {
+    this.proxyHealth = new Map(); // proxyIndex -> {fails, lastFail}
+    this.proxyOrder = [0,1,2,3,4]; // Will reorder based on health
+  }
+
+  async fetch(url, attempt = 0) {
+    if (attempt >= this.proxyOrder.length) {
+      return { ok: false, error: 'All proxies exhausted', html: null, proxy: null };
+    }
+
+    const proxyIdx = this.proxyOrder[attempt];
+    const proxy = CONFIG.proxies[proxyIdx];
+    const target = proxy.build(url);
+    
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      const res = await fetch(target, { signal: ctrl.signal });
+      clearTimeout(timer);
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      let html;
+      if (proxy.type === 'json') {
+        const data = await res.json();
+        html = data[proxy.path];
+      } else {
+        html = await res.text();
+      }
+
+      if (!html || html.length < 50) throw new Error('Empty body');
+
+      // Health update: success
+      this.recordHealth(proxyIdx, true);
+      return { ok: true, html, proxy: proxy.name, error: null };
+
+    } catch (err) {
+      this.recordHealth(proxyIdx, false);
+      // Retry with next proxy immediately
+      return this.fetch(url, attempt + 1);
+    }
+  }
+
+  recordHealth(idx, success) {
+    const now = Date.now();
+    let h = this.proxyHealth.get(idx) || { fails: 0, lastFail: 0, successes: 0 };
+    if (success) {
+      h.successes++;
+      // If recovered, reduce fail count
+      if (h.fails > 0) h.fails--;
+    } else {
+      h.fails++;
+      h.lastFail = now;
+    }
+    this.proxyHealth.set(idx, h);
+
+    // Reorder: prefer proxies with fewer recent fails
+    this.proxyOrder.sort((a, b) => {
+      const ha = this.proxyHealth.get(a) || { fails: 0 };
+      const hb = this.proxyHealth.get(b) || { fails: 0 };
+      return ha.fails - hb.fails;
+    });
+  }
+
+  async fetchTextOnly(url) {
+    // For robots.txt and sitemap — just need text
+    return this.fetch(url);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PARSERS
+// ═══════════════════════════════════════════════════════════════
+class Parser {
+  static extractLinks(html, baseUrl) {
+    const links = new Set();
+    try {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('a[href]').forEach(a => {
+        try {
+          const abs = new URL(a.getAttribute('href'), baseUrl).toString().split('#')[0].split('?')[0];
+          if (!CONFIG.badExt.test(abs)) links.add(abs);
+        } catch {}
+      });
+    } catch {}
+    return [...links];
+  }
+
+  static extractTitle(html) {
+    try {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      return doc.querySelector('title')?.textContent?.trim() || '';
+    } catch { return ''; }
+  }
+
+  static extractText(html) {
+    try {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      ['script','style','noscript','iframe','svg','canvas','nav','footer','header','aside'].forEach(t => {
+        doc.querySelectorAll(t).forEach(el => el.remove());
+      });
+      return (doc.body?.innerText || '').replace(/\s{3,}/g, '\n\n').trim().slice(0, 8000);
+    } catch { return ''; }
+  }
+
+  static parseRobots(txt) {
+    const rules = [];
+    if (!txt) return rules;
+    const lines = txt.split('\n');
+    let active = false;
+    for (let line of lines) {
+      line = line.trim().toLowerCase();
+      if (line.startsWith('user-agent:') && (line.includes('*') || line.includes('archivist'))) active = true;
+      else if (line.startsWith('user-agent:')) active = false;
+      else if (active && line.startsWith('disallow:')) {
+        const path = line.split('disallow:')[1]?.trim();
+        if (path) rules.push(path);
+      }
+    }
+    return rules;
+  }
+
+  static parseSitemap(xml) {
+    const urls = [];
+    if (!xml) return urls;
+    try {
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      doc.querySelectorAll('loc').forEach(el => {
+        const text = el.textContent?.trim();
+        if (text) urls.push(text);
+      });
+    } catch {}
+    return urls;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GRAPH VISUALIZER — Force-Directed Canvas
+// ═══════════════════════════════════════════════════════════════
+class GraphVisualizer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.nodes = new Map(); // url -> {x,y,vx,vy,depth,status,title,links,radius}
+    this.edges = []; // [{source,target}]
+    this.dragNode = null;
+    this.hoverNode = null;
+    this.transform = { x: 0, y: 0, k: 1 };
+    this.isDragging = false;
+    this.lastMouse = { x: 0, y: 0 };
+
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.bindEvents();
+    this.loop();
+  }
+
+  resize() {
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    this.canvas.width = rect.width * window.devicePixelRatio;
+    this.canvas.height = rect.height * window.devicePixelRatio;
+    this.ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    this.width = rect.width;
+    this.height = rect.height;
+  }
+
+  addNode(url, depth, status, title) {
+    if (this.nodes.has(url)) {
+      const n = this.nodes.get(url);
+      n.status = status;
+      n.title = title || n.title;
+      return;
+    }
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 80 + Math.random() * 120;
+    this.nodes.set(url, {
+      x: this.width/2 + Math.cos(angle)*dist,
+      y: this.height/2 + Math.sin(angle)*dist,
+      vx: 0, vy: 0,
+      depth, status, title: title || url,
+      radius: depth === 0 ? 10 : 6,
+      url
+    });
+  }
+
+  addEdge(from, to) {
+    if (from === to) return;
+    // avoid dupes
+    const key = from < to ? from+'|'+to : to+'|'+from;
+    if (!this._edgeSet) this._edgeSet = new Set();
+    if (this._edgeSet.has(key)) return;
+    this._edgeSet.add(key);
+    this.edges.push({ from, to });
+  }
+
+  bindEvents() {
+    const getPos = e => {
+      const rect = this.canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left - this.transform.x) / this.transform.k,
+        y: (e.clientY - rect.top - this.transform.y) / this.transform.k
+      };
+    };
+
+    this.canvas.addEventListener('mousedown', e => {
+      const p = getPos(e);
+      this.lastMouse = { x: e.clientX, y: e.clientY };
+      // check node hit
+      for (const [url, n] of this.nodes) {
+        const dx = p.x - n.x, dy = p.y - n.y;
+        if (dx*dx + dy*dy < (n.radius + 4)**2) {
+          this.dragNode = n;
+          this.isDragging = true;
+          ui.showDetail(n.url);
+          return;
+        }
+      }
+      this.isDragging = true;
+    });
+
+    this.canvas.addEventListener('mousemove', e => {
+      const p = getPos(e);
+      if (this.dragNode) {
+        this.dragNode.x = p.x;
+        this.dragNode.y = p.y;
+        this.dragNode.vx = 0; this.dragNode.vy = 0;
+      } else if (this.isDragging) {
+        this.transform.x += e.clientX - this.lastMouse.x;
+        this.transform.y += e.clientY - this.lastMouse.y;
+        this.lastMouse = { x: e.clientX, y: e.clientY };
+      } else {
+        // hover
+        this.hoverNode = null;
+        for (const [url, n] of this.nodes) {
+          const dx = p.x - n.x, dy = p.y - n.y;
+          if (dx*dx + dy*dy < (n.radius + 4)**2) this.hoverNode = n;
+        }
+        this.canvas.style.cursor = this.hoverNode ? 'pointer' : 'grab';
+      }
+    });
+
+    window.addEventListener('mouseup', () => { this.dragNode = null; this.isDragging = false; });
+    this.canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const zoom = e.deltaY > 0 ? 0.9 : 1.1;
+      this.transform.k *= zoom;
+    }, { passive: false });
+  }
+
+  loop() {
+    this.simulate();
+    this.draw();
+    requestAnimationFrame(() => this.loop());
+  }
+
+  simulate() {
+    const nodes = [...this.nodes.values()];
+    const k = 0.05; // repulsion
+    const spring = 0.008;
+    const center = 0.0003;
+
+    // Repulsion
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i+1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        let dx = a.x - b.x, dy = a.y - b.y;
+        let dist = Math.sqrt(dx*dx + dy*dy) || 1;
+        const force = (400 * k) / (dist * dist);
+        dx /= dist; dy /= dist;
+        if (!this.dragNode || this.dragNode !== a) { a.vx += dx*force; a.vy += dy*force; }
+        if (!this.dragNode || this.dragNode !== b) { b.vx -= dx*force; b.vy -= dy*force; }
+      }
+    }
+
+    // Springs
+    for (const e of this.edges) {
+      const a = this.nodes.get(e.from), b = this.nodes.get(e.to);
+      if (!a || !b) continue;
+      let dx = b.x - a.x, dy = b.y - a.y;
+      let dist = Math.sqrt(dx*dx + dy*dy) || 1;
+      const target = 60 + (a.depth + b.depth) * 15;
+      const force = (dist - target) * spring;
+      dx /= dist; dy /= dist;
+      if (!this.dragNode || this.dragNode !== a) { a.vx += dx*force; a.vy += dy*force; }
+      if (!this.dragNode || this.dragNode !== b) { b.vx -= dx*force; b.vy -= dy*force; }
+    }
+
+    // Center gravity
+    for (const n of nodes) {
+      if (this.dragNode === n) continue;
+      n.vx += (this.width/2 - n.x) * center;
+      n.vy += (this.height/2 - n.y) * center;
+      n.vx *= 0.88; n.vy *= 0.88;
+      n.x += n.vx; n.y += n.vy;
+    }
+  }
+
+  draw() {
+    this.ctx.clearRect(0, 0, this.width, this.height);
+    this.ctx.save();
+    this.ctx.translate(this.transform.x, this.transform.y);
+    this.ctx.scale(this.transform.k, this.transform.k);
+
+    // Edges
+    this.ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    this.ctx.lineWidth = 1;
+    for (const e of this.edges) {
+      const a = this.nodes.get(e.from), b = this.nodes.get(e.to);
+      if (!a || !b) continue;
+      this.ctx.beginPath();
+      this.ctx.moveTo(a.x, a.y);
+      this.ctx.lineTo(b.x, b.y);
+      this.ctx.stroke();
+    }
+
+    // Nodes
+    for (const [url, n] of this.nodes) {
+      const isHover = this.hoverNode === n;
+      const isSelected = ui.selectedUrl === url;
+
+      this.ctx.beginPath();
+      this.ctx.arc(n.x, n.y, n.radius * (isHover ? 1.4 : 1), 0, Math.PI*2);
+
+      if (isSelected) this.ctx.fillStyle = '#b388ff';
+      else if (n.status === 'ok') this.ctx.fillStyle = '#00d4aa';
+      else if (n.status === 'failed') this.ctx.fillStyle = '#ff5252';
+      else this.ctx.fillStyle = '#ffb74d';
+
+      this.ctx.fill();
+      if (isHover || isSelected) {
+        this.ctx.strokeStyle = '#fff';
+        this.ctx.lineWidth = 2;
+        this.ctx.stroke();
+      }
+
+      // Label on hover or depth 0
+      if (isHover || n.depth === 0 || isSelected) {
+        this.ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        this.ctx.font = '10px SF Mono, monospace';
+        const label = n.title.length > 30 ? n.title.slice(0,28)+'..' : n.title;
+        this.ctx.fillText(label, n.x + 12, n.y + 3);
+      }
+    }
+
+    this.ctx.restore();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CRAWLER ENGINE
+// ═══════════════════════════════════════════════════════════════
+class Crawler {
+  constructor() {
+    this.net = new Network();
+    this.queue = [];
+    this.visited = new Set();
+    this.results = new Map(); // url -> {url, title, text, links, depth, status, proxy, error}
+    this.robotsRules = [];
+    this.domain = '';
+    this.seed = '';
+    this.running = false;
+    this.workers = [];
+    this.concurrency = 3;
+    this.startTime = 0;
+    this.timerInterval = null;
+    this.allowSubdomains = true;
+    this.respectRobots = true;
+    this.useSitemap = true;
+  }
+
+  log(msg, type = 'info') {
+    const t = new Date().toTimeString().slice(0,5);
+    const tags = { ok: '✓', err: '✗', warn: '!', info: '›', spin: '◌' };
+    const colors = { ok: 'ok', err: 'err', warn: 'warn', info: 'info', spin: 'warn' };
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.innerHTML = `<span class="log-time">${t}</span><span class="log-tag ${colors[type]}">${tags[type]||'›'}</span><span class="log-msg">${msg}</span>`;
+    $('terminal').appendChild(line);
+    $('terminal').scrollTop = $('terminal').scrollHeight;
+  }
+
+  setStatus(state) {
+    const dot = $('statusDot');
+    const txt = $('statusText');
+    dot.className = 'status-dot';
+    if (state === 'idle') { dot.classList.add('active'); txt.textContent = 'IDLE'; }
+    else if (state === 'running') { dot.classList.add('busy'); txt.textContent = 'CRAWLING'; }
+    else if (state === 'done') { dot.classList.add('active'); txt.textContent = 'COMPLETE'; }
+    else if (state === 'error') { dot.style.background = 'var(--red)'; txt.textContent = 'ERROR'; }
+  }
+
+  updateStats() {
+    const crawled = [...this.results.values()].filter(r => r.status === 'ok').length;
+    const failed = [...this.results.values()].filter(r => r.status === 'failed').length;
+    $('statQueued').textContent = this.queue.length;
+    $('statCrawled').textContent = crawled;
+    $('statFailed').textContent = failed;
+    if (this.startTime) {
+      const secs = Math.floor((Date.now() - this.startTime)/1000);
+      $('statTime').textContent = secs + 's';
+    }
+    ui.refreshTables();
+  }
+
+  isAllowed(url) {
+    if (!isSameSite(url, this.seed, this.allowSubdomains)) return false;
+    if (CONFIG.badExt.test(url)) return false;
+    if (this.respectRobots && this.robotsRules.length) {
+      const path = new URL(url).pathname;
+      for (const rule of this.robotsRules) {
+        if (path.startsWith(rule)) return false;
+      }
+    }
+    return true;
+  }
+
+  async fetchRobots() {
+    const robotsUrl = getOrigin(this.seed) + '/robots.txt';
+    this.log(`Fetching robots.txt...`, 'info');
+    const res = await this.net.fetchTextOnly(robotsUrl);
+    if (res.ok) {
+      this.robotsRules = Parser.parseRobots(res.html);
+      this.log(`robots.txt parsed — <span class="acc">${this.robotsRules.length}</span> disallow rules`, 'ok');
+    } else {
+      this.log('robots.txt unavailable — proceeding without restrictions', 'warn');
+    }
+  }
+
+  async fetchSitemap() {
+    const smUrl = getOrigin(this.seed) + '/sitemap.xml';
+    this.log(`Fetching sitemap.xml...`, 'info');
+    const res = await this.net.fetchTextOnly(smUrl);
+    if (res.ok) {
+      const urls = Parser.parseSitemap(res.html);
+      let added = 0;
+      for (const u of urls) {
+        if (!this.visited.has(u) && this.isAllowed(u)) {
+          this.queue.push({ url: u, depth: 1, priority: 90 });
+          added++;
+        }
+      }
+      this.log(`Sitemap seeded — <span class="acc">${added}</span> URLs queued`, 'ok');
+    } else {
+      this.log('sitemap.xml not found', 'warn');
+    }
+  }
+
+  async start() {
+    if (this.running) return;
+    const rawUrl = $('seedUrl').value.trim();
+    const seed = normalizeUrl(rawUrl);
+    if (!seed) { this.log('Invalid URL', 'err'); return; }
+
+    this.seed = seed;
+    this.domain = getDomain(seed);
+    this.allowSubdomains = $('togSubdomains').classList.contains('active');
+    this.respectRobots = $('togRobots').classList.contains('active');
+    this.useSitemap = $('togSitemap').classList.contains('active');
+    this.maxPages = parseInt($('maxPages').value) || 100;
+    this.maxDepth = parseInt($('maxDepth').value) || 3;
+
+    // Reset
+    this.queue = [{ url: seed, depth: 0, priority: 1000 }];
+    this.visited.clear();
+    this.results.clear();
+    this.robotsRules = [];
+    this.running = true;
+    this.startTime = Date.now();
+    $('terminal').innerHTML = '';
+    $('emptyState').style.display = 'none';
+    ui.selectedUrl = null;
+    ui.hideDetail();
+    graph.nodes.clear();
+    graph.edges = [];
+    graph._edgeSet = new Set();
+
+    this.setStatus('running');
+    $('btnStart').disabled = true;
+    $('btnStop').disabled = false;
+
+    this.log(`Initiating crawl: <span class="hi">${seed}</span>`, 'info');
+    this.log(`Config: maxPages=${this.maxPages}, depth=${this.maxDepth}, subdomains=${this.allowSubdomains}`, 'info');
+
+    if (this.respectRobots) await this.fetchRobots();
+    if (this.useSitemap) await this.fetchSitemap();
+
+    this.timerInterval = setInterval(() => this.updateStats(), 1000);
+
+    // Spawn workers
+    this.workers = Array(this.concurrency).fill().map((_, i) => this.worker(i));
+    await Promise.all(this.workers);
+
+    this.finish();
+  }
+
+  stop() {
+    this.running = false;
+    this.log('Abort signal received — finishing active workers...', 'warn');
+  }
+
+  finish() {
+    this.running = false;
+    clearInterval(this.timerInterval);
+    this.updateStats();
+    this.setStatus('done');
+    $('btnStart').disabled = false;
+    $('btnStop').disabled = true;
+    const crawled = [...this.results.values()].filter(r => r.status === 'ok').length;
+    this.log(`Crawl complete. <span class="acc">${crawled}</span> pages mapped.`, 'ok');
+  }
+
+  async worker(id) {
+    while (this.running) {
+      if (this.results.size >= this.maxPages) { this.log('Max pages reached — draining queue', 'info'); break; }
+      if (this.queue.length === 0) { await sleep(200); continue; }
+
+      this.queue.sort((a,b) => b.priority - a.priority);
+      const job = this.queue.shift();
+
+      if (this.visited.has(job.url)) continue;
+      this.visited.add(job.url);
+
+      // Update graph as queued (yellow)
+      graph.addNode(job.url, job.depth, 'queued', job.url);
+
+      this.log(`[W${id}] Crawling <span class="dim">d${job.depth}</span> ${job.url.slice(0,70)}`, 'spin');
+
+      const res = await this.net.fetch(job.url);
+
+      if (!res.ok) {
+        this.results.set(job.url, { url: job.url, depth: job.depth, status: 'failed', error: res.error, title: '' });
+        graph.addNode(job.url, job.depth, 'failed', job.url);
+        this.log(`[W${id}] Failed: ${res.error.slice(0,60)}`, 'err');
+        continue;
+      }
+
+      const title = Parser.extractTitle(res.html);
+      const text = Parser.extractText(res.html);
+      const links = Parser.extractLinks(res.html, job.url);
+
+      this.results.set(job.url, {
+        url: job.url, title, text, links, depth: job.depth,
+        status: 'ok', proxy: res.proxy
+      });
+
+      graph.addNode(job.url, job.depth, 'ok', title || job.url);
+
+      // Draw edges to already-crawled nodes
+      for (const l of links) {
+        if (this.results.has(l) || this.visited.has(l)) {
+          graph.addEdge(job.url, l);
+        }
+      }
+
+      this.log(`[W${id}] <span class="acc">✓</span> ${title?.slice(0,50)||'(no title)'} — <span class="dim">${links.length} links</span>`, 'ok');
+
+      // Queue new links
+      if (job.depth < this.maxDepth) {
+        let queued = 0;
+        for (const l of links) {
+          if (this.visited.has(l)) continue;
+          if (this.queue.find(q => q.url === l)) continue;
+          if (!this.isAllowed(l)) continue;
+
+          const priority = scoreUrl(l, job.depth + 1);
+          this.queue.push({ url: l, depth: job.depth + 1, priority });
+          queued++;
+        }
+        if (queued) this.log(`[W${id}] +<<span class="acc">${queued}</span> new URLs queued`, 'info');
+      }
+
+      this.updateStats();
+      await sleep(150); // Be polite
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UI CONTROLLER
+// ═══════════════════════════════════════════════════════════════
+const ui = {
+  tab: 'pages',
+  selectedUrl: null,
+
+  setTab(t) {
+    this.tab = t;
+    document.querySelectorAll('.panel-tab').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    this.refreshTables();
+  },
+
+  refreshTables() {
+    const tbody = document.querySelector('#tablePages tbody');
+    tbody.innerHTML = '';
+
+    let items = [...crawler.results.values()];
+    if (this.tab === 'queue') {
+      items = crawler.queue.map(q => ({ url: q.url, title: '(pending)', depth: q.depth, links: 0, status: 'queued' }));
+    } else if (this.tab === 'failed') {
+      items = items.filter(i => i.status === 'failed');
+    } else {
+      items = items.filter(i => i.status === 'ok');
+    }
+
+    items.forEach(item => {
+      const tr = document.createElement('tr');
+      if (this.selectedUrl === item.url) tr.classList.add('selected');
+      tr.innerHTML = `
+        <td class="td-url" title="${item.url}">${item.url}</td>
+        <td>${item.title?.slice(0,40)||'—'}</td>
+        <td>${item.depth ?? '-'}</td>
+        <td>${item.links?.length ?? 0}</td>
+        <td class="td-status ${item.status}">${item.status}</td>
+      `;
+      tr.onclick = () => {
+        this.selectedUrl = item.url;
+        this.showDetail(item.url);
+        this.refreshTables();
+      };
+      tbody.appendChild(tr);
+    });
+  },
+
+  showDetail(url) {
+    const r = crawler.results.get(url);
+    if (!r) return;
+    $('detailTitle').textContent = r.title || url;
+    let html = '';
+    html += `<div class="detail-label">URL</div><div style="word-break:break-all">${r.url}</div>`;
+    html += `<div class="detail-label">Depth</div><div>${r.depth}</div>`;
+    html += `<div class="detail-label">Proxy</div><div>${r.proxy || '—'}</div>`;
+    if (r.error) html += `<div class="detail-label">Error</div><div style="color:var(--red)">${r.error}</div>`;
+    if (r.text) {
+      html += `<div class="detail-label">Content Preview</div><div style="font-size:10px;line-height:1.6;color:var(--text3);max-height:200px;overflow:auto">${r.text.slice(0,1200).replace(/\n/g,'<<br>')}</div>`;
+    }
+    if (r.links?.length) {
+      html += `<div class="detail-label">Outgoing Links (${r.links.length})</div><div class="detail-links">`;
+      r.links.slice(0,30).forEach(l => {
+        html += `<a class="detail-link" href="${l}" target="_blank">${l}</a>`;
+      });
+      if (r.links.length > 30) html += `<div style="color:var(--text3);margin-top:4px">...and ${r.links.length-30} more</div>`;
+      html += `</div>`;
+    }
+    $('detailBody').innerHTML = html;
+    $('detailPanel').classList.add('show');
+  },
+
+  hideDetail() {
+    $('detailPanel').classList.remove('show');
+    this.selectedUrl = null;
+    this.refreshTables();
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORTER
+// ═══════════════════════════════════════════════════════════════
+const exporter = {
+  json() {
+    const data = [...crawler.results.values()];
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    this.download(blob, 'crawl-archive.json');
+  },
+  md() {
+    let md = '# Crawl Archive\n\n';
+    for (const r of crawler.results.values()) {
+      if (r.status !== 'ok') continue;
+      md += `## ${r.title || 'Untitled'}\n`;
+      md += `- **URL:** ${r.url}\n`;
+      md += `- **Depth:** ${r.depth}\n`;
+      md += `- **Links:** ${r.links?.length || 0}\n\n`;
+      md += `${r.text?.slice(0,500) || ''}\n\n---\n\n`;
+    }
+    const blob = new Blob([md], { type: 'text/markdown' });
+    this.download(blob, 'crawl-archive.md');
+  },
+  urls() {
+    const urls = [...crawler.results.values()].filter(r => r.status === 'ok').map(r => r.url).join('\n');
+    navigator.clipboard.writeText(urls).then(() => crawler.log('URLs copied to clipboard', 'ok'));
+  },
+  download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// INITIALIZATION
+// ═══════════════════════════════════════════════════════════════
+const graph = new GraphVisualizer($('graphCanvas'));
+const crawler = new Crawler();
+
+// Enter key
+$('seedUrl').addEventListener('keydown', e => {
+  if (e.key === 'Enter') crawler.start();
+});
+</script>
+</body>
+</html>

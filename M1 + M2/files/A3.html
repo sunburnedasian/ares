@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGNAL — Module 4: Candidate Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06080a;
+  --surface: #0b0e12;
+  --surface2: #10141a;
+  --surface3: #161c24;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.1);
+  --accent: #00ffb2;
+  --accent-dim: rgba(0,255,178,0.12);
+  --accent-glow: 0 0 30px rgba(0,255,178,0.2);
+  --amber: #ffc553;
+  --amber-dim: rgba(255,197,83,0.1);
+  --red: #ff4b55;
+  --red-dim: rgba(255,75,85,0.1);
+  --blue: #4d9fff;
+  --blue-dim: rgba(77,159,255,0.1);
+  --purple: #a78bff;
+  --purple-dim: rgba(167,139,255,0.1);
+  --text: #e2eaf5;
+  --text2: #8899aa;
+  --text3: #445566;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: var(--mono); font-size: 12px; line-height: 1.7;
+  min-height: 100vh; overflow-x: hidden;
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.6;
+}
+body::after {
+  content: ''; position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+  pointer-events: none; z-index: 0;
+}
+.shell { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 0 24px 100px; }
+
+/* HEADER */
+.header {
+  padding: 36px 0 28px; border-bottom: 1px solid var(--border);
+  margin-bottom: 40px; display: flex; align-items: center; justify-content: space-between;
+}
+.wordmark { display: flex; align-items: center; gap: 16px; }
+.signal-icon {
+  width: 38px; height: 38px; border: 1px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; box-shadow: var(--accent-glow); flex-shrink: 0;
+}
+.signal-icon::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(0,255,178,0.25); }
+.signal-icon svg { width: 16px; height: 16px; }
+.brand-name { font-family: var(--mono); font-weight: 600; font-size: 18px; letter-spacing: 0.22em; color: #fff; }
+.brand-tag { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text3); margin-top: 2px; }
+.status-row { display: flex; align-items: center; gap: 6px; font-size: 9px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; }
+.live-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* SOURCE BAR */
+.zone-label {
+  font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent);
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+}
+.zone-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, rgba(0,255,178,0.2), transparent); }
+
+.source-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.source-card {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+}
+.source-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.source-dot.loaded { background: var(--accent); box-shadow: 0 0 8px rgba(0,255,178,0.5); }
+.source-dot.empty { background: var(--text3); }
+.source-dot.warn { background: var(--amber); }
+.source-info { flex: 1; min-width: 0; }
+.source-label { font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text3); }
+.source-val { font-size: 11px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.source-sub { font-size: 9px; color: var(--text3); }
+.reload-btn {
+  background: transparent; border: 1px solid var(--border2); color: var(--text3);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 4px 10px; cursor: pointer; transition: all 0.18s; flex-shrink: 0;
+}
+.reload-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* RUN ROW */
+.run-row { display: flex; gap: 12px; align-items: stretch; margin-bottom: 14px; }
+.run-btn {
+  background: transparent; border: 1px solid var(--accent); color: var(--accent);
+  font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.18em;
+  text-transform: uppercase; padding: 0 28px; cursor: pointer; position: relative;
+  overflow: hidden; transition: color 0.22s; white-space: nowrap;
+  box-shadow: var(--accent-glow); display: flex; align-items: center; gap: 8px; height: 46px;
+}
+.run-btn::before {
+  content: ''; position: absolute; inset: 0; background: var(--accent);
+  transform: translateX(-100%); transition: transform 0.22s ease;
+}
+.run-btn:hover::before { transform: translateX(0); }
+.run-btn:hover { color: #000; }
+.run-btn > * { position: relative; z-index: 1; }
+.run-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+/* API CONFIG */
+.api-config { border: 1px solid var(--border); background: var(--surface); }
+.config-toggle {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer;
+  font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text3);
+  transition: color 0.2s; user-select: none;
+}
+.config-toggle:hover { color: var(--text2); }
+.config-toggle .chevron { margin-left: auto; transition: transform 0.2s; font-size: 10px; }
+.config-toggle.open .chevron { transform: rotate(180deg); }
+.config-body { display: none; padding: 16px; border-top: 1px solid var(--border); gap: 12px; }
+.config-body.open { display: grid; grid-template-columns: 1fr 1fr; }
+.cfg-group { display: flex; flex-direction: column; gap: 5px; }
+.cfg-group.full { grid-column: 1/-1; }
+.cfg-label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text3); }
+.cfg-input {
+  background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+  font-family: var(--mono); font-size: 11px; padding: 9px 12px; outline: none; transition: border-color 0.2s;
+}
+.cfg-input:focus { border-color: rgba(0,255,178,0.4); }
+.cfg-input::placeholder { color: var(--text3); }
+
+/* ERROR */
+.error-strip {
+  background: var(--red-dim); border: 1px solid rgba(255,75,85,0.3); color: var(--red);
+  padding: 12px 16px; font-size: 11px; display: none; margin-bottom: 20px;
+}
+.error-strip.show { display: block; }
+
+/* OPS / PROGRESS */
+.ops-panel { display: none; margin-bottom: 20px; }
+.ops-panel.show { display: block; }
+.ops-header { display: flex; align-items: center; border: 1px solid var(--border); border-bottom: none; overflow: hidden; }
+.phase-tab {
+  flex: 1; padding: 10px 6px; text-align: center; font-size: 8px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text3); background: var(--surface);
+  border-right: 1px solid var(--border); position: relative; transition: all 0.3s;
+}
+.phase-tab:last-child { border-right: none; }
+.phase-tab .ph-num { display: block; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.1); line-height: 1; margin-bottom: 3px; transition: color 0.3s; }
+.phase-tab.active { color: var(--amber); background: var(--surface2); }
+.phase-tab.active .ph-num { color: var(--amber); }
+.phase-tab.done { color: rgba(0,255,178,0.6); background: rgba(0,255,178,0.03); }
+.phase-tab.done .ph-num { color: var(--accent); }
+.phase-tab.done::after { content: '✓'; position: absolute; top: 6px; right: 6px; font-size: 8px; color: var(--accent); }
+.ops-progress { height: 2px; background: var(--surface2); border: 1px solid var(--border); border-top: none; border-bottom: none; overflow: hidden; }
+.ops-progress-bar { height: 100%; background: linear-gradient(to right, var(--accent), #00c9ff); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 12px rgba(0,255,178,0.5); }
+.terminal { background: var(--surface); border: 1px solid var(--border); border-top: none; }
+.terminal-bar { padding: 9px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 7px; background: var(--surface2); }
+.t-dot { width: 7px; height: 7px; border-radius: 50%; }
+.t-dot.r { background: #ff5f56; } .t-dot.y { background: #ffbd2e; } .t-dot.g { background: #27c93f; }
+.term-title { margin-left: 8px; font-size: 9px; color: var(--text3); letter-spacing: 0.1em; }
+.term-body { padding: 16px 20px; max-height: 280px; overflow-y: auto; font-size: 11px; line-height: 1.9; }
+.term-body::-webkit-scrollbar { width: 3px; }
+.term-body::-webkit-scrollbar-thumb { background: var(--border2); }
+.log { display: flex; align-items: flex-start; gap: 10px; animation: logSlide 0.18s ease; }
+@keyframes logSlide { from{opacity:0;transform:translateX(-4px)} to{opacity:1;transform:translateX(0)} }
+.log-ts { color: var(--text3); font-size: 9px; min-width: 52px; padding-top: 2px; }
+.log-sym { min-width: 12px; }
+.log-sym.ok { color: var(--accent); }
+.log-sym.spin { color: var(--amber); animation: rotate 1s linear infinite; display: inline-block; }
+.log-sym.err { color: var(--red); }
+.log-sym.info { color: var(--blue); }
+.log-sym.warn { color: var(--amber); }
+@keyframes rotate { to{transform:rotate(360deg)} }
+.log-msg { color: var(--text2); flex: 1; }
+.log-msg .hi { color: var(--text); }
+.log-msg .acc { color: var(--accent); }
+.log-msg .amb { color: var(--amber); }
+.log-msg .pur { color: var(--purple); }
+.log-msg .dim { color: var(--text3); }
+.log-msg .bl  { color: var(--blue); }
+
+/* RESULT */
+.result { display: none; }
+.result.show { display: block; }
+
+/* HEADLINE COUNT */
+.count-banner {
+  border: 1px solid rgba(0,255,178,0.25);
+  background: linear-gradient(135deg, rgba(0,255,178,0.06), transparent 60%);
+  padding: 32px 40px; margin-bottom: 2px; position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 32px;
+}
+.count-banner::before {
+  content: attr(data-count);
+  position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+  font-family: var(--mono); font-size: 120px; font-weight: 700;
+  color: rgba(0,255,178,0.04); letter-spacing: -0.05em;
+  pointer-events: none; user-select: none;
+}
+.count-num { font-family: var(--sans); font-size: 60px; font-weight: 700; color: var(--accent); line-height: 1; }
+.count-label-group { display: flex; flex-direction: column; gap: 4px; }
+.count-label { font-family: var(--sans); font-size: 22px; font-weight: 600; color: #fff; }
+.count-sub { font-size: 10px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; }
+.count-company { font-size: 12px; color: var(--accent); margin-top: 4px; }
+.count-meta { margin-left: auto; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.meta-chip {
+  font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 4px 10px; border: 1px solid; white-space: nowrap;
+}
+.meta-chip.green { border-color: rgba(0,255,178,0.3); color: var(--accent); }
+.meta-chip.amber { border-color: rgba(255,197,83,0.3); color: var(--amber); }
+.meta-chip.blue  { border-color: rgba(77,159,255,0.3);  color: var(--blue); }
+
+/* RESULT NAV */
+.result-nav {
+  display: flex; border: 1px solid var(--border); border-top: none; border-bottom: none;
+  background: var(--surface2); overflow-x: auto;
+}
+.result-nav::-webkit-scrollbar { height: 2px; }
+.result-nav::-webkit-scrollbar-thumb { background: var(--border2); }
+.rnav-btn {
+  padding: 11px 16px; font-family: var(--mono); font-size: 9px;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--text3);
+  background: transparent; border: none; border-right: 1px solid var(--border);
+  cursor: pointer; transition: all 0.18s; white-space: nowrap;
+  display: flex; align-items: center; gap: 6px; position: relative;
+}
+.rnav-btn:hover { color: var(--text2); background: var(--surface3); }
+.rnav-btn.active { color: var(--accent); background: var(--surface3); }
+.rnav-btn.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--accent); }
+.rnav-btn .nbadge { background: rgba(0,255,178,0.12); color: var(--accent); font-size: 8px; padding: 1px 5px; border-radius: 2px; }
+
+/* SECTIONS */
+.rsection { border: 1px solid var(--border); background: var(--surface); padding: 28px 32px; display: none; }
+.rsection.active { display: block; }
+.sec-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.sec-icon { width: 34px; height: 34px; border: 1px solid var(--border2); background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.sec-title { font-family: var(--sans); font-size: 15px; font-weight: 600; color: #fff; }
+.sec-sub { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* SEGMENT ITEMS — main list view */
+.segment-list { display: flex; flex-direction: column; gap: 6px; }
+
+.segment-row {
+  display: flex; align-items: stretch;
+  background: var(--surface2); border: 1px solid var(--border);
+  transition: border-color 0.2s; cursor: pointer; user-select: none;
+}
+.segment-row:hover { border-color: var(--border2); }
+.segment-row.expanded { border-color: rgba(0,255,178,0.2); }
+
+.seg-rank {
+  width: 42px; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: var(--text3);
+  border-right: 1px solid var(--border); flex-shrink: 0; background: var(--surface3);
+}
+
+.seg-bar {
+  width: 4px; flex-shrink: 0;
+}
+.seg-bar.high   { background: var(--accent); }
+.seg-bar.medium { background: var(--amber); }
+.seg-bar.low    { background: var(--blue); }
+
+.seg-main {
+  flex: 1; padding: 13px 18px; min-width: 0;
+  display: flex; align-items: center; gap: 20px;
+}
+
+.seg-title-group { flex: 1; min-width: 0; }
+.seg-name {
+  font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.seg-why { font-size: 10px; color: var(--text3); margin-top: 2px; line-height: 1.4; }
+
+.seg-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+.conf-badge {
+  font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 3px 9px; border: 1px solid; white-space: nowrap;
+}
+.conf-badge.high   { border-color: rgba(0,255,178,0.35);  color: var(--accent); }
+.conf-badge.medium { border-color: rgba(255,197,83,0.35); color: var(--amber); }
+.conf-badge.low    { border-color: rgba(77,159,255,0.35); color: var(--blue); }
+
+.seg-type-chip {
+  font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 3px 9px; border: 1px solid var(--border); color: var(--text3);
+  white-space: nowrap;
+}
+
+.seg-chevron { color: var(--text3); font-size: 9px; transition: transform 0.2s; flex-shrink: 0; padding-right: 4px; }
+.segment-row.expanded .seg-chevron { transform: rotate(180deg); }
+
+/* Expanded detail */
+.seg-detail {
+  display: none; padding: 0 18px 16px 18px;
+  border-top: 1px solid var(--border);
+  animation: fadeIn 0.18s ease;
+}
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+.seg-detail.show { display: block; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.detail-cell { background: var(--surface3); border: 1px solid var(--border); padding: 10px 14px; }
+.detail-key { font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text3); margin-bottom: 5px; }
+.detail-val { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.evidence-pill {
+  display: inline-block; font-size: 9px; padding: 2px 8px;
+  border: 1px solid var(--border2); color: var(--text3); margin: 2px;
+}
+
+/* CLEAN LIST (for output/export) */
+.output-block {
+  background: var(--surface2); border: 1px solid rgba(0,255,178,0.15);
+  padding: 24px 28px; font-family: var(--mono); font-size: 13px; line-height: 2;
+  color: var(--text2); margin-bottom: 20px; position: relative;
+}
+.output-block .output-company-comment { color: var(--text3); font-size: 10px; margin-bottom: 16px; }
+.output-item { color: var(--text); }
+.output-bracket { color: var(--text3); }
+.output-comma { color: var(--text3); }
+.output-quote { color: var(--accent); }
+
+/* CATEGORY VIEW */
+.category-section { margin-bottom: 24px; }
+.cat-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px; background: var(--surface2); border: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.cat-name { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text2); flex: 1; }
+.cat-count { font-size: 9px; color: var(--accent); background: var(--accent-dim); border: 1px solid rgba(0,255,178,0.2); padding: 2px 8px; }
+.cat-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 8px 0; }
+.cat-tag {
+  padding: 6px 14px; font-size: 11px; border: 1px solid var(--border2);
+  color: var(--text2); background: var(--surface2); transition: all 0.15s;
+}
+.cat-tag:hover { border-color: rgba(0,255,178,0.3); color: var(--accent); }
+
+/* EVIDENCE MAP */
+.evidence-map { display: flex; flex-direction: column; gap: 8px; }
+.evmap-row { background: var(--surface2); border: 1px solid var(--border); padding: 12px 16px; }
+.evmap-segment { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 6px; font-family: var(--sans); }
+.evmap-sources { display: flex; flex-wrap: wrap; gap: 5px; }
+.evmap-src {
+  font-size: 9px; padding: 3px 8px; border: 1px solid var(--border);
+  color: var(--text3); background: var(--surface3);
+}
+.evmap-src.m2 { border-color: rgba(0,255,178,0.2); color: var(--accent); }
+.evmap-src.m3 { border-color: rgba(167,139,255,0.2); color: var(--purple); }
+.evmap-src.search { border-color: rgba(255,197,83,0.2); color: var(--amber); }
+.evmap-src.inferred { border-color: rgba(77,159,255,0.2); color: var(--blue); }
+
+/* MISC */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+.sub-label {
+  font-size: 8px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text3);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.sub-label::after { content: ''; flex: 0 0 20px; height: 1px; background: var(--border2); }
+.empty { font-size: 11px; color: var(--text3); font-style: italic; padding: 12px 0; }
+.copy-btn {
+  background: transparent; border: 1px solid var(--border2); color: var(--text3);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 8px 16px; cursor: pointer; transition: all 0.18s; margin-top: 10px; display: inline-flex; align-items: center; gap: 6px;
+}
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.export-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.raw-block {
+  background: var(--surface2); border: 1px solid var(--border); padding: 16px;
+  font-size: 10px; color: var(--text2); max-height: 420px; overflow-y: auto;
+  white-space: pre; overflow-x: auto; font-family: var(--mono); line-height: 1.6;
+}
+.raw-block::-webkit-scrollbar { width: 3px; height: 3px; }
+.raw-block::-webkit-scrollbar-thumb { background: var(--border2); }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); }
+
+/* ── LLM RELAY MODAL ── */
+.relay-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.88);
+  z-index: 9000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.relay-overlay.show { display: flex; }
+.relay-modal {
+  background: var(--surface);
+  border: 1px solid rgba(0,255,178,0.3);
+  box-shadow: 0 0 60px rgba(0,255,178,0.1), 0 0 0 1px rgba(0,255,178,0.05);
+  width: 100%; max-width: 1100px; max-height: 90vh;
+  display: flex; flex-direction: column;
+  animation: relayIn 0.22s ease;
+}
+@keyframes relayIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.relay-header {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface2); flex-shrink: 0;
+}
+.relay-badge {
+  font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--accent); background: var(--accent-dim);
+  border: 1px solid rgba(0,255,178,0.3); padding: 4px 10px;
+}
+.relay-title { font-size: 11px; color: var(--text); letter-spacing: 0.05em; }
+.relay-step { margin-left: auto; font-size: 9px; color: var(--text3); letter-spacing: 0.1em; }
+.relay-body {
+  display: grid; grid-template-columns: 1fr 1fr;
+  flex: 1; overflow: hidden; min-height: 0;
+}
+.relay-pane { display: flex; flex-direction: column; overflow: hidden; }
+.relay-pane + .relay-pane { border-left: 1px solid var(--border); }
+.relay-pane-header {
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface2); flex-shrink: 0;
+}
+.relay-pane-label { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text3); flex: 1; }
+.relay-copy-btn {
+  background: transparent; border: 1px solid rgba(0,255,178,0.35); color: var(--accent);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 5px 12px; cursor: pointer; transition: all 0.18s;
+}
+.relay-copy-btn:hover { background: var(--accent-dim); }
+.relay-copy-btn.copied { color: var(--text3); border-color: var(--border2); }
+.relay-prompt-box {
+  flex: 1; overflow-y: auto; padding: 16px 18px;
+  font-size: 11px; line-height: 1.75; color: var(--text2);
+  white-space: pre-wrap; word-break: break-word;
+  font-family: var(--mono); background: var(--surface); user-select: text;
+}
+.relay-prompt-box::-webkit-scrollbar { width: 4px; }
+.relay-prompt-box::-webkit-scrollbar-thumb { background: var(--border2); }
+.relay-response-area {
+  flex: 1; resize: none; border: none; outline: none;
+  background: var(--surface); color: var(--text);
+  font-family: var(--mono); font-size: 11px; line-height: 1.75;
+  padding: 16px 18px; overflow-y: auto;
+}
+.relay-response-area::placeholder { color: var(--text3); font-size: 11px; }
+.relay-response-area::-webkit-scrollbar { width: 4px; }
+.relay-response-area::-webkit-scrollbar-thumb { background: var(--border2); }
+.relay-footer {
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface2); flex-shrink: 0;
+}
+.relay-hint { font-size: 9px; color: var(--text3); letter-spacing: 0.08em; flex: 1; }
+.relay-hint strong { color: var(--text2); }
+.relay-submit-btn {
+  background: var(--accent); border: none; color: #000;
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 11px 28px; cursor: pointer; transition: opacity 0.18s;
+}
+.relay-submit-btn:hover { opacity: 0.88; }
+.relay-submit-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.relay-cancel-btn {
+  background: transparent; border: 1px solid var(--border2); color: var(--text3);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 10px 18px; cursor: pointer; transition: all 0.18s;
+}
+.relay-cancel-btn:hover { border-color: var(--red); color: var(--red); }
+
+@media (max-width: 640px) {
+  .source-grid { grid-template-columns: 1fr; }
+  .config-body.open { grid-template-columns: 1fr; }
+  .count-banner { flex-wrap: wrap; padding: 24px 20px; }
+  .count-num { font-size: 44px; }
+  .rsection { padding: 20px 16px; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .phase-tab { padding: 8px 4px; font-size: 7px; }
+  .seg-main { flex-wrap: wrap; gap: 8px; }
+  .count-meta { margin-left: 0; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="wordmark">
+      <div class="signal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">SIGNAL</div>
+        <div class="brand-tag">Module 4 — Candidate Generator</div>
+      </div>
+    </div>
+    <div class="status-row">
+      <div class="live-dot"></div>
+      <span id="statusText">Ready</span>
+    </div>
+  </header>
+
+  <!-- ERROR -->
+  <div class="error-strip" id="errorStrip"></div>
+
+  <!-- INPUT ZONE -->
+  <div class="input-zone" style="margin-bottom:28px">
+
+    <div class="zone-label">Upstream Modules</div>
+    <div class="source-grid">
+      <div class="source-card">
+        <div class="source-dot empty" id="m2Dot"></div>
+        <div class="source-info">
+          <div class="source-label">Module 2 — Company Intel</div>
+          <div class="source-val" id="m2Name">Not loaded</div>
+          <div class="source-sub" id="m2Sub">Run Module 2 first</div>
+        </div>
+        <button class="reload-btn" onclick="loadAllSources()">↺</button>
+      </div>
+      <div class="source-card">
+        <div class="source-dot empty" id="m3Dot"></div>
+        <div class="source-info">
+          <div class="source-label">Module 3 — Value Translation</div>
+          <div class="source-val" id="m3Name">Not loaded</div>
+          <div class="source-sub" id="m3Sub">Run Module 3 first</div>
+        </div>
+        <button class="reload-btn" onclick="loadAllSources()">↺</button>
+      </div>
+    </div>
+
+    <div class="run-row">
+      <button class="run-btn" id="runBtn" onclick="startGeneration()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Generate Candidates</span>
+      </button>
+    </div>
+
+    <div class="api-config" id="apiConfig">
+      <div class="config-toggle" id="configToggle" onclick="toggleConfig()">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        API Configuration
+        <span class="chevron">▾</span>
+      </div>
+      <div class="config-body" id="configBody">
+        <div class="cfg-group">
+          <label class="cfg-label">Serper API Key</label>
+          <input class="cfg-input" id="serperKey" type="password" placeholder="serper.dev key" />
+        </div>
+        <div class="cfg-group" style="display:none">
+          <label class="cfg-label">LLM API Key</label>
+          <input class="cfg-input" id="llmKey" type="password" placeholder="sk-..." />
+        </div>
+        <div class="cfg-group" style="display:none">
+          <label class="cfg-label">LLM Endpoint</label>
+          <input class="cfg-input" id="llmEndpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions" value="https://api.openai.com/v1/chat/completions" />
+        </div>
+        <div class="cfg-group" style="display:none">
+          <label class="cfg-label">Model</label>
+          <input class="cfg-input" id="llmModel" placeholder="gpt-4o" value="gpt-4o" />
+        </div>
+        <div class="cfg-group full" style="padding:8px 0 2px;">
+          <div style="font-size:9px;color:var(--accent);letter-spacing:0.12em;">⇌ LLM RELAY MODE ACTIVE — No LLM API key needed. Prompts will appear as popups for you to relay manually.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPS / PROGRESS -->
+  <div class="ops-panel" id="opsPanel">
+    <div class="ops-header">
+      <div class="phase-tab" id="pt1"><span class="ph-num">1</span>Load</div>
+      <div class="phase-tab" id="pt2"><span class="ph-num">2</span>Search</div>
+      <div class="phase-tab" id="pt3"><span class="ph-num">3</span>Extract</div>
+      <div class="phase-tab" id="pt4"><span class="ph-num">4</span>Synthesize</div>
+      <div class="phase-tab" id="pt5"><span class="ph-num">5</span>Validate</div>
+      <div class="phase-tab" id="pt6"><span class="ph-num">6</span>Render</div>
+    </div>
+    <div class="ops-progress">
+      <div class="ops-progress-bar" id="progressBar"></div>
+    </div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div>
+        <div class="term-title">candidate-generator — stdout</div>
+      </div>
+      <div class="term-body" id="termBody"></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result" id="result">
+
+    <!-- COUNT BANNER -->
+    <div class="count-banner" id="countBanner" data-count="0">
+      <div class="count-num" id="countNum">0</div>
+      <div class="count-label-group">
+        <div class="count-label">Plausible Customer Segments</div>
+        <div class="count-sub">Evidence-verified candidates</div>
+        <div class="count-company" id="countCompany"></div>
+      </div>
+      <div class="count-meta" id="countMeta"></div>
+    </div>
+
+    <!-- NAV -->
+    <div class="result-nav">
+      <button class="rnav-btn active" onclick="switchTab('list')" id="tab-list">
+        ☰ All Segments <span class="nbadge" id="badge-list">0</span>
+      </button>
+      <button class="rnav-btn" onclick="switchTab('output')" id="tab-output">
+        &gt;_ Output
+      </button>
+      <button class="rnav-btn" onclick="switchTab('categories')" id="tab-categories">
+        ◫ By Category
+      </button>
+      <button class="rnav-btn" onclick="switchTab('evidence')" id="tab-evidence">
+        ⬡ Evidence Map
+      </button>
+      <button class="rnav-btn" onclick="switchTab('raw')" id="tab-raw">
+        { } Raw JSON
+      </button>
+    </div>
+
+    <!-- ALL SEGMENTS -->
+    <div class="rsection active" id="sec-list">
+      <div class="sec-header">
+        <div class="sec-icon">☰</div>
+        <div>
+          <div class="sec-title">All Customer Segments</div>
+          <div class="sec-sub">Ranked by evidence confidence · Click any row to expand</div>
+        </div>
+      </div>
+      <div class="segment-list" id="segment-list-content"></div>
+    </div>
+
+    <!-- CLEAN OUTPUT -->
+    <div class="rsection" id="sec-output">
+      <div class="sec-header">
+        <div class="sec-icon">&gt;_</div>
+        <div>
+          <div class="sec-title">Clean Output</div>
+          <div class="sec-sub">The final list — ready to copy or pipe to the next module</div>
+        </div>
+      </div>
+      <div id="output-content"></div>
+      <div class="export-row">
+        <button class="copy-btn" id="copyListBtn" onclick="copyList()">⎘ Copy Array</button>
+        <button class="copy-btn" id="copyBulletBtn" onclick="copyBullets()">⎘ Copy as Bullets</button>
+        <button class="copy-btn" id="exportJsonBtn" onclick="exportJSON()">⬇ Export JSON</button>
+      </div>
+    </div>
+
+    <!-- BY CATEGORY -->
+    <div class="rsection" id="sec-categories">
+      <div class="sec-header">
+        <div class="sec-icon">◫</div>
+        <div>
+          <div class="sec-title">Segments by Category</div>
+          <div class="sec-sub">Organized by function, industry, and role type</div>
+        </div>
+      </div>
+      <div id="categories-content"></div>
+    </div>
+
+    <!-- EVIDENCE MAP -->
+    <div class="rsection" id="sec-evidence">
+      <div class="sec-header">
+        <div class="sec-icon">⬡</div>
+        <div>
+          <div class="sec-title">Evidence Map</div>
+          <div class="sec-sub">Why each segment was included and what data supports it</div>
+        </div>
+      </div>
+      <div class="evidence-map" id="evidence-content"></div>
+    </div>
+
+    <!-- RAW JSON -->
+    <div class="rsection" id="sec-raw">
+      <div class="sec-header">
+        <div class="sec-icon">{ }</div>
+        <div>
+          <div class="sec-title">Raw JSON Output</div>
+          <div class="sec-sub">Full structured data — saved to localStorage as signal_candidates</div>
+        </div>
+      </div>
+      <div class="raw-block" id="raw-content"></div>
+      <button class="copy-btn" id="copyRawBtn" onclick="copyRaw()">⎘ Copy Raw JSON</button>
+    </div>
+
+  </div><!-- /result -->
+
+</div><!-- /shell -->
+
+<!-- ── LLM RELAY MODAL ── -->
+<div class="relay-overlay" id="relayOverlay">
+  <div class="relay-modal">
+    <div class="relay-header">
+      <div class="relay-badge">⇌ LLM Relay</div>
+      <div class="relay-title" id="relayTitle">Copy the prompt → paste into your LLM → paste the response back</div>
+      <div class="relay-step" id="relayStep"></div>
+    </div>
+    <div class="relay-body">
+      <div class="relay-pane">
+        <div class="relay-pane-header">
+          <span class="relay-pane-label">① Prompt to send to your LLM</span>
+          <button class="relay-copy-btn" id="relayCopyBtn" onclick="relayDoCopy()">⎘ Copy Prompt</button>
+        </div>
+        <div class="relay-prompt-box" id="relayPromptBox"></div>
+      </div>
+      <div class="relay-pane">
+        <div class="relay-pane-header">
+          <span class="relay-pane-label">② Paste LLM response here</span>
+        </div>
+        <textarea class="relay-response-area" id="relayResponseArea" placeholder="Paste the LLM's full response here, then click Submit…"></textarea>
+      </div>
+    </div>
+    <div class="relay-footer">
+      <div class="relay-hint"><strong>How to use:</strong> Copy the prompt → open your LLM → paste → copy the response → paste it here → Submit</div>
+      <button class="relay-cancel-btn" onclick="relayCancel()">✕ Abort Run</button>
+      <button class="relay-submit-btn" id="relaySubmitBtn" onclick="relaySubmit()">Submit Response →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// GLOBAL STATE
+// ═══════════════════════════════════════════════════
+let M2 = null;   // Module 2 intel
+let M3 = null;   // Module 3 value translation
+let SEGMENTS = null; // Final output
+
+const $ = id => document.getElementById(id);
+function setStatus(t) { $('statusText').textContent = t; }
+function showError(msg) { const el=$('errorStrip'); el.textContent='⚠ '+msg; el.classList.add('show'); }
+function clearError() { $('errorStrip').classList.remove('show'); }
+function esc(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ═══════════════════════════════════════════════════
+// SOURCE LOADING
+// ═══════════════════════════════════════════════════
+function loadAllSources() {
+  // Module 2 — signal_intel
+  try {
+    const raw = localStorage.getItem('signal_intel');
+    if (raw) {
+      M2 = JSON.parse(raw);
+      const name = M2.name || M2.fingerprint?.companyName || 'Unknown';
+      const ts = M2.timestamp ? new Date(M2.timestamp).toLocaleString() : '';
+      $('m2Dot').className = 'source-dot loaded';
+      $('m2Name').textContent = name;
+      $('m2Sub').textContent = ts ? `Loaded · ${ts}` : 'Loaded from storage';
+    } else {
+      M2 = null;
+      $('m2Dot').className = 'source-dot empty';
+      $('m2Name').textContent = 'Not found';
+      $('m2Sub').textContent = 'Run Module 2 (company-intel) first';
+    }
+  } catch(e) {
+    M2 = null;
+    $('m2Dot').className = 'source-dot empty';
+    $('m2Name').textContent = 'Error reading storage';
+    $('m2Sub').textContent = e.message.slice(0, 60);
+  }
+
+  // Module 3 — signal_value_translation
+  try {
+    const raw = localStorage.getItem('signal_value_translation');
+    if (raw) {
+      M3 = JSON.parse(raw);
+      const company = M3.company || 'Unknown';
+      const ts = M3.timestamp ? new Date(M3.timestamp).toLocaleString() : '';
+      $('m3Dot').className = 'source-dot loaded';
+      $('m3Name').textContent = company;
+      $('m3Sub').textContent = ts ? `Loaded · ${ts}` : 'Loaded from storage';
+    } else {
+      M3 = null;
+      $('m3Dot').className = 'source-dot warn';
+      $('m3Name').textContent = 'Not found (optional)';
+      $('m3Sub').textContent = 'Module 3 adds depth — can proceed without it';
+    }
+  } catch(e) {
+    M3 = null;
+    $('m3Dot').className = 'source-dot warn';
+    $('m3Name').textContent = 'Error reading storage';
+    $('m3Sub').textContent = e.message.slice(0, 60);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// PHASE / LOG
+// ═══════════════════════════════════════════════════
+function setPhase(n) {
+  for (let i = 1; i <= 6; i++) {
+    const el = $('pt' + i);
+    el.className = 'phase-tab';
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+  $('progressBar').style.width = Math.round((n - 1) / 6 * 100) + '%';
+}
+
+function log(msg, type = 'info') {
+  const body = $('termBody');
+  const ts = new Date().toTimeString().slice(0, 8);
+  const icons = { ok: '✓', spin: '◌', err: '✗', info: '›', warn: '!' };
+  const el = document.createElement('div');
+  el.className = 'log';
+  el.innerHTML = `<span class="log-ts">${ts}</span><span class="log-sym ${type}">${icons[type] || '›'}</span><span class="log-msg">${msg}</span>`;
+  body.appendChild(el);
+  body.scrollTop = body.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════
+function toggleConfig() {
+  $('configToggle').classList.toggle('open');
+  $('configBody').classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════════
+// SERPER SEARCH
+// ═══════════════════════════════════════════════════
+async function serperSearch(query, key, num = 10) {
+  try {
+    const resp = await fetch('https://google.serper.dev/search', {
+      method: 'POST',
+      headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: query, num }),
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    return (data.organic || []).map(r => ({
+      title: r.title || '',
+      snippet: r.snippet || '',
+      url: r.link || ''
+    }));
+  } catch { return []; }
+}
+
+// ═══════════════════════════════════════════════════
+// LLM RELAY — human-in-the-loop bypass
+// ═══════════════════════════════════════════════════
+let _relayResolve = null;
+let _relayReject  = null;
+let _relayCallCount = 0;
+
+async function callLLM(system, user, llmKey, endpoint, model) {
+  _relayCallCount++;
+  const promptText = `SYSTEM:\n${system}\n\n${'─'.repeat(60)}\n\nUSER:\n${user}`;
+  return new Promise((resolve, reject) => {
+    _relayResolve = resolve;
+    _relayReject  = reject;
+    $('relayPromptBox').textContent = promptText;
+    $('relayResponseArea').value = '';
+    $('relayStep').textContent = `Call #${_relayCallCount}`;
+    $('relayTitle').textContent = 'Copy the prompt → paste into your LLM → paste the response back';
+    $('relayCopyBtn').textContent = '⎘ Copy Prompt';
+    $('relayCopyBtn').classList.remove('copied');
+    $('relaySubmitBtn').disabled = false;
+    $('relayOverlay').classList.add('show');
+    $('relayResponseArea').focus();
+  });
+}
+
+function relayDoCopy() {
+  const text = $('relayPromptBox').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    $('relayCopyBtn').textContent = '✓ Copied!';
+    $('relayCopyBtn').classList.add('copied');
+    setTimeout(() => {
+      $('relayCopyBtn').textContent = '⎘ Copy Prompt';
+      $('relayCopyBtn').classList.remove('copied');
+    }, 2500);
+  });
+}
+
+function relaySubmit() {
+  const response = $('relayResponseArea').value.trim();
+  if (!response) {
+    $('relayResponseArea').style.borderColor = 'var(--red)';
+    $('relayResponseArea').placeholder = '⚠ Please paste the LLM response first…';
+    setTimeout(() => { $('relayResponseArea').style.borderColor = ''; }, 1500);
+    return;
+  }
+  $('relayOverlay').classList.remove('show');
+  if (_relayResolve) { _relayResolve(response); _relayResolve = null; _relayReject = null; }
+}
+
+function relayCancel() {
+  $('relayOverlay').classList.remove('show');
+  if (_relayReject) { _relayReject(new Error('Run cancelled by user.')); _relayResolve = null; _relayReject = null; }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && $('relayOverlay').classList.contains('show')) {
+    relaySubmit();
+  }
+});
+
+// Parse JSON robustly — strips markdown fences, finds first {...} block
+function parseJSON(raw) {
+  let s = raw.replace(/^```[a-z]*\n?/i, '').replace(/```\s*$/i, '').trim();
+  try { return JSON.parse(s); } catch {}
+  const start = s.indexOf('{'), end = s.lastIndexOf('}');
+  if (start !== -1 && end !== -1) {
+    try { return JSON.parse(s.slice(start, end + 1)); } catch {}
+  }
+  const arrStart = s.indexOf('['), arrEnd = s.lastIndexOf(']');
+  if (arrStart !== -1 && arrEnd !== -1) {
+    try { return JSON.parse(s.slice(arrStart, arrEnd + 1)); } catch {}
+  }
+  throw new Error('JSON parse failed: ' + s.slice(0, 200));
+}
+
+// LLM call with JSON parse retry + self-repair
+async function callLLMJSON(system, user, llmKey, endpoint, model, maxRetries = 4) {
+  let lastRaw = '';
+  let lastErr = '';
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    let raw;
+    if (attempt === 0) {
+      raw = await callLLM(system, user, llmKey, endpoint, model);
+    } else {
+      const repairSys = `You are a JSON repair specialist. Return only valid, parseable JSON. No markdown, no commentary. Fix all syntax errors. Do NOT change the data or meaning.`;
+      const repairUsr = `This JSON failed to parse. Error: ${lastErr}\n\nRAW:\n\`\`\`\n${lastRaw}\n\`\`\`\n\nReturn the identical data as valid JSON. Nothing else.`;
+      raw = await callLLM(repairSys, repairUsr, llmKey, endpoint, model);
+    }
+    lastRaw = raw;
+    try {
+      return parseJSON(raw);
+    } catch (e) {
+      lastErr = e.message;
+      if (attempt < maxRetries - 1) log(`JSON parse failed (attempt ${attempt + 1}) — retrying repair`, 'warn');
+    }
+  }
+  throw new Error(`JSON parse failed after ${maxRetries} attempts. Last: ${lastErr}`);
+}
+
+// ═══════════════════════════════════════════════════
+// PHASE 2 — TARGETED SEARCHES
+// ═══════════════════════════════════════════════════
+async function runDiscoverySearches(companyName, domain, industry, product, serperKey) {
+  /*
+    Strategy: we want search evidence that reveals WHO buys and uses this — not what the company says about itself.
+    Sources: review sites (G2, Capterra), Reddit, LinkedIn job titles, case studies, press coverage.
+    We also search competitor customers to capture the same buyer pool.
+  */
+  const queries = [];
+
+  // Direct buyer evidence
+  queries.push(`"${companyName}" site:g2.com reviews "job title" OR "role" OR "I am a"`);
+  queries.push(`"${companyName}" site:capterra.com "job title" OR "industry" OR "company size"`);
+  queries.push(`"${companyName}" site:reddit.com "use it for" OR "we use" OR "our team"`);
+  queries.push(`"${companyName}" case study customer industry`);
+  queries.push(`"${companyName}" "trusted by" OR "used by" OR "customers include"`);
+  queries.push(`"${companyName}" linkedin users professionals`);
+
+  // Role and title evidence
+  queries.push(`"${companyName}" "for" teams OR managers OR directors OR leads`);
+  queries.push(`"${product || companyName}" buyer persona OR ideal customer OR target audience`);
+  queries.push(`"${product || companyName}" who uses OR who buys OR who needs`);
+
+  // Industry-specific usage
+  if (industry) {
+    queries.push(`"${companyName}" ${industry} customer success story`);
+    queries.push(`${industry} teams using "${companyName}"`);
+  }
+
+  // Competitor comparison (those comparing often reveal buyer segments)
+  queries.push(`"${companyName}" alternatives OR vs OR competitors buyers decision makers`);
+  queries.push(`"${companyName}" site:trustpilot.com OR site:getapp.com reviewer`);
+
+  const allResults = [];
+  const seenUrls = new Set();
+
+  for (const q of queries) {
+    if (!serperKey) break;
+    log(`Searching: <span class="dim">${esc(q.slice(0, 60))}</span>`, 'spin');
+    const hits = await serperSearch(q, serperKey, 8);
+    let newHits = 0;
+    for (const h of hits) {
+      if (!seenUrls.has(h.url)) {
+        seenUrls.add(h.url);
+        allResults.push({ query: q, ...h });
+        newHits++;
+      }
+    }
+    log(`<span class="acc">${newHits}</span> new results`, 'ok');
+    await sleep(200);
+  }
+
+  return allResults;
+}
+
+// ═══════════════════════════════════════════════════
+// PHASE 3 — EXTRACT RAW CANDIDATE SIGNALS FROM DATA
+// ═══════════════════════════════════════════════════
+function extractRawSignals(m2, m3) {
+  const ex = m2?.extraction || {};
+  const fp = m2?.fingerprint || {};
+
+  return {
+    // Identity
+    companyName:     m2?.name || fp.companyName || '',
+    domain:          m2?.domain || m2?.url || '',
+    product:         fp.product || '',
+    industry:        fp.industry || '',
+    businessModel:   fp.businessModel || '',
+    primaryBuyer:    fp.primaryBuyer || '',
+    primaryUser:     fp.primaryUser || '',
+
+    // Direct customer signals from M2
+    customerTypes:   (ex.customerTypes || []).filter(Boolean),
+    customerRoles:   (ex.customerRoles  || []).filter(Boolean),
+    industriesMentioned: (ex.industriesMentioned || []).filter(Boolean),
+    namedCustomers:  (ex.namedCustomers || []).map(c => ({
+      name: c.value || c.name || c,
+      industry: c.industry || '',
+      confidence: c.confidence || 'medium'
+    })).filter(c => c.name),
+
+    // Pain point owners reveal who feels the pain
+    painPoints:      (ex.painPoints || []).map(p => ({
+      pain: p.value || p,
+      who: p.who_feels_it || ''
+    })).filter(p => p.pain),
+
+    // Testimonials reveal actual job titles / company types
+    testimonials:    (ex.testimonials || []).map(t => ({
+      text: t.text || t.value || t,
+      role: t.role || '',
+      attribution: t.attribution || ''
+    })).filter(t => t.text),
+
+    // Case studies reveal industry + role
+    caseStudies:     (ex.caseStudies || []).map(c => ({
+      customer: c.customer || '',
+      outcome:  c.outcome  || c.value || ''
+    })).filter(c => c.customer),
+
+    // Features and products
+    products: (ex.products  || []).map(p => p.value || p).filter(Boolean),
+    features: (ex.features  || []).map(f => f.value || f).filter(Boolean),
+
+    // Integrations reveal what ecosystem the product lives in (e.g. Slack → ops teams, Salesforce → sales)
+    integrations: (ex.integrations || []).map(i => i.value || i.name || i).filter(Boolean),
+
+    // Hiring signals reveal which teams they're building for
+    hiringSignals: (ex.hiringSignals || []).map(h => h.role || h.value || h).filter(Boolean),
+
+    // Competitors — their customers are also viable segments
+    competitors: (ex.competitors || []).map(c => c.name || c.value || c).filter(Boolean),
+
+    // M3 value translation signals
+    functionalPurchases: (m3?.result?.functional_purchases || []).map(p => p.outcome || p).filter(Boolean),
+    emotionalPurchases:  (m3?.result?.emotional_purchases  || []).map(p => p.outcome || p).filter(Boolean),
+    humanMotivations:    (m3?.result?.human_motivations    || []).map(p => p.outcome || p).filter(Boolean),
+    magicLine:           m3?.result?.the_magic_line || null,
+    perceptionGaps:      (m3?.result?.perception_gaps || []).map(g => ({
+      companySays: g.company_says || '',
+      customersBuy: g.customers_buy || ''
+    })),
+  };
+}
+
+// ═══════════════════════════════════════════════════
+// PHASE 4 — LLM SYNTHESIS: GENERATE SEGMENTS
+// ═══════════════════════════════════════════════════
+function buildGenerationPrompt(signals, searchEvidence) {
+  const system = `You are an expert B2B market segmentation analyst. Your job is to generate every plausible customer segment for a company based on hard evidence — NOT guesswork.
+
+Rules you must follow:
+1. Every segment you generate must be traceable to at least one piece of evidence — either direct (explicitly mentioned) or inferred (logically follows from the data). Mark each clearly.
+2. Segments are JOB TITLES or ROLE ARCHETYPES (e.g. "operations managers", "sales directors", "startup founders"). NOT industries. NOT company sizes. NOT demographics.
+3. Be specific. "managers" is too vague. "customer success managers" is correct. "operations directors at mid-market SaaS companies" is too verbose — just "operations directors".
+4. Include both buyer personas (who approves the purchase) and user personas (who actually uses it daily). They are often different people.
+5. Integrate all signals: pain point owners, testimonial roles, hiring signals, integration ecosystems, named customer industries, competitor customers, functional/emotional purchase drivers.
+6. Think in ecosystems: if the product integrates with Salesforce, there are Salesforce admins and RevOps people in the segment pool. If it integrates with Slack, there are ops managers and team leads. If it integrates with Stripe, there are finance directors.
+7. The integration ecosystem reveals the watering holes. Where users already live tells you who they are.
+8. Consider: who feels the pain points? Who benefits from the outcomes? Who has authority to buy what delivers those outcomes?
+9. Include segments that are non-obvious but evidence-backed — reviewers, power users, advocates who champion from below.
+10. Do NOT include generic segments like "businesses", "companies", "organizations", "anyone who needs X". Every item must be a human role.
+
+Return ONLY valid JSON. No preamble. No commentary. No markdown fences.`;
+
+  const searchSummary = searchEvidence.length > 0
+    ? '\n\nEXTERNAL SEARCH EVIDENCE (prioritize these — unfiltered market signal):\n'
+      + searchEvidence.slice(0, 30).map(r => `[${r.query.slice(0, 50)}]\n${r.title}\n${r.snippet}`).join('\n\n')
+    : '\n\n(No external search evidence available.)';
+
+  const user = `Here is all available intelligence for the company. Generate every plausible customer segment.
+
+COMPANY SIGNALS:
+${JSON.stringify(signals, null, 2)}
+${searchSummary}
+
+Return this exact JSON structure:
+{
+  "company": "${esc(signals.companyName)}",
+  "total_count": <integer>,
+  "segments": [
+    {
+      "segment": "exact job title or role archetype — lowercase, plural, concise",
+      "category": "one of: executive|management|individual_contributor|technical|creative|operations|sales|marketing|finance|other",
+      "buyer_or_user": "buyer|user|both",
+      "confidence": "high|medium|low",
+      "evidence_type": "one of: direct|inferred|ecosystem",
+      "evidence_summary": "one sentence: what specific data point made you include this segment",
+      "pain_fit": "one sentence: which pain point this role feels",
+      "outcome_fit": "one sentence: which outcome this role cares about most",
+      "priority": "primary|secondary|tertiary"
+    }
+  ],
+  "categories_summary": {
+    "executive": [],
+    "management": [],
+    "individual_contributor": [],
+    "technical": [],
+    "operations": [],
+    "sales": [],
+    "marketing": [],
+    "finance": [],
+    "other": []
+  },
+  "generation_notes": "2-3 sentences summarizing the overall buyer landscape and any patterns observed"
+}
+
+IMPORTANT: the "categories_summary" object should contain arrays of segment name strings, organized by category. Every segment in "segments" must also appear in the appropriate categories_summary array.`;
+
+  return { system, user };
+}
+
+// ═══════════════════════════════════════════════════
+// PHASE 5 — VALIDATION + DEDUPLICATION PASS
+// ═══════════════════════════════════════════════════
+function buildValidationPrompt(generatedSegments, signals) {
+  const system = `You are a quality control analyst reviewing a list of customer segments. Your job is to:
+1. Remove true duplicates (same role with slightly different wording — keep the clearest version)
+2. Remove segments that are too generic or not actual job roles
+3. Remove segments with zero connection to the evidence
+4. Add any obvious segments that were missed (must cite why from the evidence)
+5. Re-rank by priority (primary = clear buyer or heavy user, secondary = likely user, tertiary = edge case or influencer)
+6. Ensure the final list is comprehensive and non-redundant
+
+Return ONLY valid JSON. No preamble. No commentary.`;
+
+  const user = `Here are the generated segments and the original evidence. Review and return the final validated list.
+
+GENERATED SEGMENTS:
+${JSON.stringify(generatedSegments, null, 2)}
+
+ORIGINAL EVIDENCE SNAPSHOT:
+- Company: ${signals.companyName}
+- Product: ${signals.product}
+- Industry: ${signals.industry}
+- Primary Buyer (from fingerprint): ${signals.primaryBuyer}
+- Primary User (from fingerprint): ${signals.primaryUser}
+- Pain point owners: ${signals.painPoints.map(p => p.who).filter(Boolean).join(', ') || 'not specified'}
+- Testimonial roles: ${signals.testimonials.map(t => t.role).filter(Boolean).join(', ') || 'not specified'}
+- Integrations (ecosystem): ${signals.integrations.slice(0, 15).join(', ')}
+- Hiring signals: ${signals.hiringSignals.slice(0, 8).join(', ')}
+
+Return this exact JSON structure (same shape as input, with validated/refined segments):
+{
+  "company": "${esc(signals.companyName)}",
+  "total_count": <integer>,
+  "segments": [ <same segment objects as before, validated and possibly augmented> ],
+  "categories_summary": { <same structure as before> },
+  "generation_notes": "<updated summary after validation>",
+  "validation_notes": "<what was removed, added, or changed and why>"
+}`;
+
+  return { system, user };
+}
+
+// ═══════════════════════════════════════════════════
+// PHASE 6 — RENDER
+// ═══════════════════════════════════════════════════
+function renderResults(data) {
+  const segs = data.segments || [];
+  const total = segs.length;
+  const companyName = data.company || M2?.name || 'Company';
+
+  // COUNT BANNER
+  $('countBanner').setAttribute('data-count', total);
+  $('countNum').textContent = total;
+  $('countCompany').textContent = companyName;
+  $('badge-list').textContent = total;
+
+  const highConf = segs.filter(s => s.confidence === 'high').length;
+  const buyers   = segs.filter(s => s.buyer_or_user === 'buyer' || s.buyer_or_user === 'both').length;
+  const primary  = segs.filter(s => s.priority === 'primary').length;
+
+  $('countMeta').innerHTML = [
+    highConf ? `<div class="meta-chip green">${highConf} High Confidence</div>` : '',
+    buyers    ? `<div class="meta-chip blue">${buyers} Buyer Personas</div>`    : '',
+    primary   ? `<div class="meta-chip amber">${primary} Primary Targets</div>` : '',
+  ].join('');
+
+  // SORTED: primary > secondary > tertiary, then confidence high > medium > low
+  const confOrder = { high: 0, medium: 1, low: 2 };
+  const priOrder  = { primary: 0, secondary: 1, tertiary: 2 };
+  const sorted = [...segs].sort((a, b) => {
+    const p = (priOrder[a.priority] || 1) - (priOrder[b.priority] || 1);
+    if (p !== 0) return p;
+    return (confOrder[a.confidence] || 1) - (confOrder[b.confidence] || 1);
+  });
+
+  // ── ALL SEGMENTS LIST ──
+  $('segment-list-content').innerHTML = sorted.map((seg, i) => {
+    const conf = seg.confidence || 'medium';
+    const evidType = seg.evidence_type || 'inferred';
+    const typeLabels = { direct: 'Direct evidence', inferred: 'Inferred', ecosystem: 'Ecosystem signal' };
+    const buyerLabel = seg.buyer_or_user === 'both' ? 'Buyer + User' : seg.buyer_or_user === 'buyer' ? 'Buyer' : 'User';
+
+    return `<div class="segment-row" id="segrow-${i}" onclick="toggleSegment(${i})">
+      <div class="seg-rank">${i + 1}</div>
+      <div class="seg-bar ${conf}"></div>
+      <div class="seg-main">
+        <div class="seg-title-group">
+          <div class="seg-name">${esc(seg.segment)}</div>
+          <div class="seg-why">${esc((seg.evidence_summary || '').slice(0, 120))}</div>
+        </div>
+        <div class="seg-meta">
+          <div class="conf-badge ${conf}">${conf}</div>
+          <div class="seg-type-chip">${esc(buyerLabel)}</div>
+        </div>
+      </div>
+      <div class="seg-chevron">▾</div>
+    </div>
+    <div class="seg-detail" id="segdetail-${i}">
+      <div class="detail-grid">
+        ${seg.pain_fit ? `<div class="detail-cell"><div class="detail-key">Pain Fit</div><div class="detail-val">${esc(seg.pain_fit)}</div></div>` : ''}
+        ${seg.outcome_fit ? `<div class="detail-cell"><div class="detail-key">Outcome Fit</div><div class="detail-val">${esc(seg.outcome_fit)}</div></div>` : ''}
+        <div class="detail-cell"><div class="detail-key">Category</div><div class="detail-val">${esc(seg.category || '—')}</div></div>
+        <div class="detail-cell"><div class="detail-key">Priority</div><div class="detail-val">${esc(seg.priority || '—')}</div></div>
+        <div class="detail-cell" style="grid-column:1/-1">
+          <div class="detail-key">Evidence Source</div>
+          <div class="detail-val">
+            <span class="evidence-pill">${esc(typeLabels[evidType] || evidType)}</span>
+            ${esc(seg.evidence_summary || '')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // ── CLEAN OUTPUT ──
+  const listForOutput = sorted.map(s => s.segment);
+  const quotedList    = listForOutput.map(s => `  <span class="output-quote">"</span>${esc(s)}<span class="output-quote">"</span>`);
+
+  $('output-content').innerHTML = `
+    <div class="output-block">
+      <div class="output-company-comment">// ${esc(companyName)} — ${total} plausible customer segments</div>
+      <span class="output-bracket">[</span><br>
+      ${quotedList.map((q, i) => `&nbsp;&nbsp;${q}${i < quotedList.length - 1 ? '<span class="output-comma">,</span>' : ''}`).join('<br>')}<br>
+      <span class="output-bracket">]</span>
+    </div>
+    <div style="margin-top:12px;color:var(--text3);font-size:11px;">
+      There are <span style="color:var(--accent);font-weight:600">${total}</span> plausible customer segments.
+    </div>
+    ${data.generation_notes ? `<div style="margin-top:16px;font-size:11px;color:var(--text2);line-height:1.7;max-width:680px;padding:14px 18px;background:var(--surface2);border:1px solid var(--border)">${esc(data.generation_notes)}</div>` : ''}
+    ${data.validation_notes ? `<div style="margin-top:8px;font-size:10px;color:var(--text3);line-height:1.7;max-width:680px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border)">${esc(data.validation_notes)}</div>` : ''}`;
+
+  // ── BY CATEGORY ──
+  const catData = data.categories_summary || {};
+  const catLabels = {
+    executive: '👔 Executive',
+    management: '📊 Management',
+    individual_contributor: '👤 Individual Contributors',
+    technical: '⚙️ Technical',
+    operations: '🔧 Operations',
+    sales: '📈 Sales',
+    marketing: '📣 Marketing',
+    finance: '💰 Finance',
+    other: '◦ Other'
+  };
+
+  let catHtml = '';
+  for (const [cat, label] of Object.entries(catLabels)) {
+    const items = catData[cat];
+    if (!items || items.length === 0) continue;
+    catHtml += `<div class="category-section">
+      <div class="cat-header">
+        <div class="cat-name">${label}</div>
+        <div class="cat-count">${items.length}</div>
+      </div>
+      <div class="cat-tags">
+        ${items.map(s => `<div class="cat-tag">${esc(s)}</div>`).join('')}
+      </div>
+    </div>`;
+  }
+  // Catch any segments not in categories_summary
+  const allCatSegments = Object.values(catData).flat();
+  const uncategorized = sorted.filter(s => !allCatSegments.includes(s.segment));
+  if (uncategorized.length) {
+    catHtml += `<div class="category-section">
+      <div class="cat-header">
+        <div class="cat-name">◦ Uncategorized</div>
+        <div class="cat-count">${uncategorized.length}</div>
+      </div>
+      <div class="cat-tags">
+        ${uncategorized.map(s => `<div class="cat-tag">${esc(s.segment)}</div>`).join('')}
+      </div>
+    </div>`;
+  }
+  $('categories-content').innerHTML = catHtml || '<div class="empty">No category data.</div>';
+
+  // ── EVIDENCE MAP ──
+  $('evidence-content').innerHTML = sorted.map(seg => {
+    const sourceClass = { direct: 'm2', inferred: 'inferred', ecosystem: 'm2' }[seg.evidence_type] || 'inferred';
+    const sourceLabel = { direct: 'M2 direct', inferred: 'Inferred', ecosystem: 'Ecosystem' }[seg.evidence_type] || 'Inferred';
+    const buyerChip = seg.buyer_or_user !== 'user' ? '<span class="evmap-src m2">Buyer</span>' : '';
+    const userChip  = seg.buyer_or_user !== 'buyer' ? '<span class="evmap-src m3">User</span>' : '';
+    const confChip  = `<span class="evmap-src ${seg.confidence === 'high' ? 'm2' : seg.confidence === 'medium' ? 'search' : 'inferred'}">${seg.confidence}</span>`;
+    return `<div class="evmap-row">
+      <div class="evmap-segment">${esc(seg.segment)}</div>
+      <div class="evmap-sources">
+        <span class="evmap-src ${sourceClass}">${sourceLabel}</span>
+        ${buyerChip}${userChip}${confChip}
+        <span class="evmap-src" style="flex:1;max-width:500px">${esc((seg.evidence_summary || '').slice(0, 160))}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // ── RAW JSON ──
+  $('raw-content').textContent = JSON.stringify(data, null, 2);
+
+  // Store for export
+  window._segmentData = data;
+  window._segmentList = listForOutput;
+}
+
+// ─── expand/collapse row ───
+function toggleSegment(i) {
+  const row    = $('segrow-' + i);
+  const detail = $('segdetail-' + i);
+  if (!row || !detail) return;
+  const isExpanded = row.classList.contains('expanded');
+  row.classList.toggle('expanded', !isExpanded);
+  detail.classList.toggle('show', !isExpanded);
+}
+
+// ─── tab switching ───
+function switchTab(name) {
+  document.querySelectorAll('.rsection').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.rnav-btn').forEach(b => b.classList.remove('active'));
+  $('sec-' + name).classList.add('active');
+  $('tab-' + name).classList.add('active');
+}
+
+// ─── export helpers ───
+function copyList() {
+  const list = window._segmentList || [];
+  const text = JSON.stringify(list, null, 2);
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = $('copyListBtn');
+    btn.textContent = '✓ Copied';
+    setTimeout(() => btn.textContent = '⎘ Copy Array', 2000);
+  });
+}
+function copyBullets() {
+  const list = window._segmentList || [];
+  const text = list.map(s => '• ' + s).join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = $('copyBulletBtn');
+    btn.textContent = '✓ Copied';
+    setTimeout(() => btn.textContent = '⎘ Copy as Bullets', 2000);
+  });
+}
+function exportJSON() {
+  const data = window._segmentData || {};
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'module4-candidates.json';
+  a.click();
+}
+function copyRaw() {
+  const data = window._segmentData || {};
+  navigator.clipboard.writeText(JSON.stringify(data, null, 2)).then(() => {
+    const btn = $('copyRawBtn');
+    btn.textContent = '✓ Copied';
+    setTimeout(() => btn.textContent = '⎘ Copy Raw JSON', 2000);
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// ORCHESTRATOR
+// ═══════════════════════════════════════════════════
+async function startGeneration() {
+  clearError();
+
+  const llmKey    = $('llmKey').value.trim();
+  const llmEnd    = $('llmEndpoint').value.trim();
+  const llmModel  = $('llmModel').value.trim();
+  const serperKey = $('serperKey').value.trim();
+
+  if (!M2) { showError('Module 2 intel not loaded. Click ↺ to reload from storage.'); return; }
+
+  _relayCallCount = 0;
+  $('runBtn').disabled = true;
+  $('opsPanel').classList.add('show');
+  $('result').classList.remove('show');
+  $('termBody').innerHTML = '';
+  $('progressBar').style.width = '0%';
+  setStatus('Generating…');
+
+  const startTime = Date.now();
+
+  try {
+    // ── PHASE 1: Load & Audit Sources ──
+    setPhase(1);
+    log('— Phase 1: Loading & Auditing Sources —', 'info');
+
+    const signals = extractRawSignals(M2, M3);
+    const companyName = signals.companyName || 'Target';
+
+    log(`Company: <span class="hi">${esc(companyName)}</span>`, 'ok');
+    log(`M2 signals: ${signals.customerTypes.length} customer types, ${signals.testimonials.length} testimonials, ${signals.painPoints.length} pain points, ${signals.integrations.length} integrations`, 'ok');
+
+    if (M3) {
+      log(`M3 signals: ${signals.functionalPurchases.length} functional, ${signals.emotionalPurchases.length} emotional, ${signals.humanMotivations.length} human motivations`, 'ok');
+    } else {
+      log('M3 not available — proceeding with M2 data only. <span class="amb">Run Module 3 for deeper results.</span>', 'warn');
+    }
+
+    const signalTotal = signals.customerTypes.length + signals.customerRoles.length +
+      signals.testimonials.length + signals.painPoints.length + signals.integrations.length +
+      signals.namedCustomers.length + signals.features.length;
+
+    log(`Total evidence signals: <span class="acc">${signalTotal}</span>`, 'ok');
+
+    // ── PHASE 2: Discovery Searches ──
+    setPhase(2);
+    log('— Phase 2: Discovery Searches —', 'info');
+
+    let searchEvidence = [];
+    if (serperKey) {
+      searchEvidence = await runDiscoverySearches(
+        companyName,
+        signals.domain,
+        signals.industry,
+        signals.product,
+        serperKey
+      );
+      log(`Search complete — <span class="acc">${searchEvidence.length}</span> unique results`, 'ok');
+    } else {
+      log('No Serper key — skipping discovery searches. <span class="amb">Add a Serper key for richer segments.</span>', 'warn');
+    }
+
+    // ── PHASE 3: Extract & Prepare ──
+    setPhase(3);
+    log('— Phase 3: Preparing Evidence Package —', 'info');
+
+    const { system: genSys, user: genUsr } = buildGenerationPrompt(signals, searchEvidence);
+    const promptSize = genSys.length + genUsr.length;
+    log(`Evidence package: <span class="acc">${promptSize.toLocaleString()}</span> chars`, 'ok');
+    log(`M2 data: <span class="acc">${JSON.stringify(signals).length.toLocaleString()}</span> chars | Search: <span class="acc">${searchEvidence.length}</span> results`, 'ok');
+
+    // ── PHASE 4: LLM Synthesis — Generate Segments ──
+    setPhase(4);
+    log('— Phase 4: LLM Relay — Generating Segments —', 'spin');
+    log(`Waiting for relay response…`, 'info');
+
+    const generated = await callLLMJSON(genSys, genUsr, '', '', '');
+    const genCount = (generated.segments || []).length;
+    log(`Generated <span class="acc">${genCount}</span> candidate segments`, 'ok');
+
+    if (genCount === 0) throw new Error('LLM returned zero segments — check your response and try again');
+
+    // Breakdown log
+    const highC = (generated.segments || []).filter(s => s.confidence === 'high').length;
+    const medC  = (generated.segments || []).filter(s => s.confidence === 'medium').length;
+    const lowC  = (generated.segments || []).filter(s => s.confidence === 'low').length;
+    log(`Confidence: <span class="acc">${highC} high</span> · <span class="amb">${medC} medium</span> · <span class="bl">${lowC} low</span>`, 'ok');
+
+    // ── PHASE 5: Validation Pass ──
+    setPhase(5);
+    log('— Phase 5: Validation & Deduplication Pass —', 'spin');
+
+    const { system: valSys, user: valUsr } = buildValidationPrompt(generated, signals);
+    const validated = await callLLMJSON(valSys, valUsr, '', '', '');
+    const finalCount = (validated.segments || []).length;
+
+    log(`After validation: <span class="acc">${finalCount}</span> segments (${genCount - finalCount >= 0 ? genCount - finalCount : 0} removed, deduped)`, 'ok');
+
+    if (validated.validation_notes) {
+      log(`Validation notes: <span class="dim">${esc(validated.validation_notes.slice(0, 120))}</span>`, 'info');
+    }
+
+    // Save to localStorage for downstream modules
+    const payload = {
+      company: companyName,
+      timestamp: Date.now(),
+      total_count: finalCount,
+      segments: validated.segments || [],
+      segment_list: (validated.segments || []).map(s => s.segment),
+      categories_summary: validated.categories_summary || {},
+      generation_notes: validated.generation_notes || '',
+      validation_notes: validated.validation_notes || ''
+    };
+    localStorage.setItem('signal_candidates', JSON.stringify(payload));
+    log('Saved to localStorage — key: <span class="acc">signal_candidates</span>', 'ok');
+
+    // ── PHASE 6: Render ──
+    setPhase(6);
+    log('— Phase 6: Rendering Report —', 'spin');
+
+    renderResults(validated);
+    SEGMENTS = validated;
+
+    $('progressBar').style.width = '100%';
+    for (let i = 1; i <= 6; i++) $('pt' + i).className = 'phase-tab done';
+
+    const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+    log(`<span class="acc">Done</span> — ${finalCount} segments generated in <span class="acc">${elapsed}s</span>`, 'ok');
+    log(`There are <span class="acc">${finalCount}</span> plausible customer segments.`, 'ok');
+
+    setStatus('Done');
+    $('result').classList.add('show');
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (err) {
+    log(`Fatal: ${esc(err.message)}`, 'err');
+    showError(err.message);
+    setStatus('Error');
+  }
+
+  $('runBtn').disabled = false;
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  loadAllSources();
+
+  // Load saved API keys (shared key namespace with other modules)
+  const keys = ['signal_serper', 'signal_llm', 'signal_end', 'signal_model'];
+  const fields = ['serperKey', 'llmKey', 'llmEndpoint', 'llmModel'];
+  keys.forEach((k, i) => {
+    const val = localStorage.getItem(k);
+    if (val) $(fields[i]).value = val;
+  });
+
+  // Persist keys on change
+  $('serperKey').addEventListener('change',   e => localStorage.setItem('signal_serper', e.target.value));
+  $('llmKey').addEventListener('change',      e => localStorage.setItem('signal_llm',    e.target.value));
+  $('llmEndpoint').addEventListener('change', e => localStorage.setItem('signal_end',    e.target.value));
+  $('llmModel').addEventListener('change',    e => localStorage.setItem('signal_model',  e.target.value));
+
+  // Open config if no Serper key
+  if (!localStorage.getItem('signal_serper')) {
+    $('configToggle').classList.add('open');
+    $('configBody').classList.add('open');
+  }
+});
+</script>
+</body>
+</html>

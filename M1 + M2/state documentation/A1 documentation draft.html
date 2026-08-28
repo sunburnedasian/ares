@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Intelligence Engine — Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f7f7;
+  --surface-hover: #f0f0f0;
+  --sidebar-bg: #f7f7f7;
+  --sidebar-active: #e8e8e8;
+  --border: #e5e5e5;
+  --border-strong: #d0d0d0;
+  --text-primary: #1a1a1a;
+  --text-secondary: #4a4a4a;
+  --text-tertiary: #888888;
+  --text-muted: #aaaaaa;
+  --accent: #1a1a1a;
+  --link: #1a1a1a;
+  --link-hover: #000000;
+  --header-bg: #ffffff;
+  --header-border: #e5e5e5;
+  --nav-active-bg: #e8e8e8;
+  --nav-active-text: #1a1a1a;
+  --nav-hover-bg: #f0f0f0;
+  --contents-text: #4a4a4a;
+  --contents-active: #1a1a1a;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TOP HEADER BAR ── */
+.top-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 200;
+}
+
+.top-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-mark {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-mark svg {
+  width: 18px; height: 18px;
+}
+
+.brand-divider {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.brand-dropdown {
+  font-size: 14px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.brand-dropdown::after {
+  content: '';
+  width: 0; height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid var(--text-muted);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  width: 320px;
+}
+.search-box svg {
+  width: 14px; height: 14px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.search-box input {
+  border: none;
+  background: none;
+  outline: none;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text-primary);
+  width: 100%;
+}
+.search-box input::placeholder { color: var(--text-muted); }
+.search-shortcut {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+}
+
+.top-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-link {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.header-link:hover { color: var(--text-primary); }
+.header-link svg {
+  width: 12px; height: 12px;
+}
+
+.header-btn {
+  font-size: 12px;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  background: none;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+
+/* ── SECONDARY NAV ── */
+.sub-nav {
+  position: fixed;
+  top: 56px; left: 0; right: 0;
+  height: 48px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 28px;
+  z-index: 199;
+}
+
+.sub-nav-link {
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 14px 0;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sub-nav-link:hover { color: var(--text-primary); }
+.sub-nav-link.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+  font-weight: 500;
+}
+.sub-nav-link svg {
+  width: 10px; height: 10px;
+  color: var(--text-muted);
+}
+
+/* ── LAYOUT ── */
+.docs-shell {
+  min-height: 100vh;
+  padding-top: 104px;
+}
+
+/* ── LEFT SIDEBAR ── */
+.sidebar {
+  position: fixed;
+  top: 104px; left: 0;
+  width: 260px;
+  height: calc(100vh - 104px);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px 0 40px;
+  z-index: 100;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.sidebar-section {
+  padding: 0 16px;
+  margin-bottom: 20px;
+}
+.sidebar-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 12px 8px;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: 4px;
+  transition: all 0.12s;
+  margin-bottom: 1px;
+  line-height: 1.5;
+}
+.sidebar-link:hover {
+  background: var(--nav-hover-bg);
+  color: var(--text-primary);
+}
+.sidebar-link.active {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
+  font-weight: 500;
+}
+
+.sidebar-expandable {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 4px;
+  margin-bottom: 1px;
+}
+.sidebar-expandable:hover { background: var(--nav-hover-bg); color: var(--text-primary); }
+.sidebar-expandable::before {
+  content: '+';
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  width: 12px;
+  text-align: center;
+}
+.sidebar-expandable.open::before { content: '−'; }
+
+.sidebar-nested {
+  padding-left: 20px;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  margin-left: 260px;
+  margin-right: 220px;
+  min-height: calc(100vh - 104px);
+  border-right: 1px solid var(--border);
+}
+
+.content {
+  max-width: 720px;
+  padding: 40px 48px 120px;
+}
+
+/* ── BREADCRUMB ── */
+.breadcrumb {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+.breadcrumb a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb span { color: var(--text-primary); }
+
+/* ── TYPOGRAPHY ── */
+h1 {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin: 48px 0 16px;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 32px 0 12px;
+}
+h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 24px 0 10px;
+}
+
+p {
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+a:hover { color: var(--link-hover); }
+
+strong { color: var(--text-primary); font-weight: 600; }
+em { font-style: italic; }
+
+/* ── CALLOUTS ── */
+.callout {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: 20px 0;
+  background: var(--surface);
+}
+.callout-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.callout p { margin-bottom: 8px; }
+.callout p:last-child { margin-bottom: 0; }
+
+/* ── INFO CARDS ── */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+}
+.info-card-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.info-card-value {
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* ── PHASE STEPS ── */
+.phase-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.phase-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.phase-item:last-child { border-bottom: none; }
+.phase-item:hover { background: var(--surface); }
+.phase-num {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1;
+  min-width: 28px;
+  text-align: center;
+  padding-top: 2px;
+}
+.phase-body { flex: 1; }
+.phase-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+.phase-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.phase-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── IMAGES ── */
+.doc-image {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  margin: 24px 0;
+  display: block;
+}
+
+/* ── TABLE ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 13px;
+}
+.data-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  vertical-align: top;
+  line-height: 1.6;
+}
+.data-table tr:hover td { background: var(--surface-hover); }
+.data-table td:first-child {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* ── CODE ── */
+code {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--surface);
+  padding: 2px 5px;
+  border-radius: 3px;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  margin: 16px 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  color: inherit;
+}
+
+/* ── LIST ── */
+ul, ol {
+  margin: 12px 0 12px 20px;
+  color: var(--text-secondary);
+}
+li { margin-bottom: 6px; line-height: 1.7; }
+li::marker { color: var(--text-muted); }
+
+/* ── DIVIDER ── */
+hr {
+  border: none;
+  height: 1px;
+  background: var(--border);
+  margin: 40px 0;
+}
+
+/* ── SECTION ANCHOR ── */
+.section-anchor {
+  display: block;
+  position: relative;
+  top: -120px;
+  visibility: hidden;
+}
+
+/* ── RIGHT CONTENTS PANEL ── */
+.contents-panel {
+  position: fixed;
+  top: 104px; right: 0;
+  width: 220px;
+  height: calc(100vh - 104px);
+  background: var(--bg);
+  padding: 24px 20px;
+  overflow-y: auto;
+  z-index: 100;
+}
+.contents-panel::-webkit-scrollbar { width: 4px; }
+.contents-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.contents-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.contents-link {
+  display: block;
+  font-size: 12px;
+  color: var(--contents-text);
+  text-decoration: none;
+  padding: 4px 0;
+  line-height: 1.5;
+  border-left: 2px solid transparent;
+  padding-left: 10px;
+  margin-left: -10px;
+}
+.contents-link:hover { color: var(--contents-active); }
+.contents-link.active {
+  color: var(--contents-active);
+  border-left-color: var(--text-primary);
+  font-weight: 500;
+}
+.contents-link.level-2 {
+  padding-left: 18px;
+  margin-left: -10px;
+}
+
+/* ── FOOTER ── */
+.docs-footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 48px;
+  margin-top: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ── MOBILE ── */
+@media (max-width: 1100px) {
+  .contents-panel { display: none; }
+  .main { margin-right: 0; border-right: none; }
+}
+
+@media (max-width: 768px) {
+  .docs-shell { padding-top: 104px; }
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .content { padding: 24px 20px 60px; }
+  .top-header { padding: 0 16px; }
+  .search-box { display: none; }
+  .sub-nav { padding: 0 16px; gap: 16px; overflow-x: auto; }
+  .sub-nav-link { font-size: 13px; white-space: nowrap; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 20px; }
+  .info-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TOP HEADER BAR                             -->
+<!-- ═══════════════════════════════════════════ -->
+<<header class="top-header">
+  <div class="top-header-left">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+      </svg>
+      Engine
+    </div>
+    <span class="brand-divider">/</span>
+    <div class="brand-dropdown">Documentation</div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" placeholder="Search documentation">
+      <span class="search-shortcut">⌘ K</span>
+    </div>
+  </div>
+  <div class="top-header-right">
+    <a href="#" class="header-link">
+      API Reference
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M7 17L17 7M17 7H7M17 7v10"/>
+      </svg>
+    </a>
+    <button class="header-btn">EN</button>
+    <button class="header-btn" style="font-family:var(--mono);font-size:11px;">AB</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SECONDARY NAV                              -->
+<!-- ═══════════════════════════════════════════ -->
+<<nav class="sub-nav">
+  <a href="#" class="sub-nav-link active">
+    Capabilities
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  </a>
+  <a href="#" class="sub-nav-link">Getting started</a>
+  <a href="#" class="sub-nav-link">Architecture center</a>
+  <a href="#" class="sub-nav-link">
+    Platform updates
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  </a>
+</nav>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MAIN LAYOUT                                -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="docs-shell">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- LEFT SIDEBAR                               -->
+<!-- ═══════════════════════════════════════════ -->
+<<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Intelligence Engine</div>
+    <a href="#what-it-does" class="sidebar-link active">Overview</a>
+    <a href="#how-it-works" class="sidebar-link">How It Works</a>
+    <a href="#architecture" class="sidebar-link">Architecture</a>
+    <a href="#output" class="sidebar-link">Output Format</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Deep Dive</div>
+    <a href="#crawl-phase" class="sidebar-link">Crawl Phase</a>
+    <a href="#search-phase" class="sidebar-link">Search Discovery</a>
+    <a href="#fingerprint" class="sidebar-link">Identity Fingerprint</a>
+    <a href="#extraction" class="sidebar-link">Signal Extraction</a>
+    <a href="#knowledge-graph" class="sidebar-link">Knowledge Graph</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Reference</div>
+    <div class="sidebar-expandable">Confidence Scoring</div>
+    <div class="sidebar-expandable">Data Model</div>
+    <div class="sidebar-expandable">Source Types</div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MAIN CONTENT                               -->
+<!-- ═══════════════════════════════════════════ -->
+<<main class="main">
+<div class="content">
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="#">Intelligence Engine</a> / <span>Why build an intelligence profile?</span>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- HERO                                       -->
+<!-- ═══════════════════════════════════════════ -->
+<h1>Why build an intelligence profile?</h1>
+
+<p>
+  The competitive intelligence platform powers real-time, evidence-backed decision-making for 
+  companies operating in the most contested markets. The intelligence profile is the central 
+  artifact that enables teams to safely, securely, and effectively understand their competitive 
+  landscape and drive strategic transformation.
+</p>
+
+<p>
+  The profile represents the <em>decisions</em> in a competitive environment, not simply the data. 
+  With a complete intelligence profile, organizations can make the best possible decisions, often 
+  in real time, based on constantly changing market conditions. Traditional competitive research 
+  does not capture the reasoning that goes into strategic positioning or the actions that follow, 
+  and therefore limits learning and the incorporation of new intelligence. Conventional analytics 
+  architectures do not contextualize computation in lived market reality, and remain disconnected 
+  from operations. In contrast, the evidence-centric intelligence profile connects teams and 
+  insights directly to competitive operations to face and overcome an organization's toughest 
+  market challenges.
+</p>
+
+<h2>Understanding the value of the profile</h2>
+
+<p>
+  The platform models each competitive decision as comprising four components:
+</p>
+
+<img src="img1.png" alt="Four Components of Competitive Decision" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- WHAT IT DOES                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="what-it-does"></span>
+<h2>What the profile contains</h2>
+
+<p>
+  Most competitive intelligence is either too shallow (a Google search and a gut feeling) 
+  or too slow (weeks of manual research). The intelligence profile sits in the middle: deep enough 
+  to reveal genuine strategic insight, fast enough to produce in minutes, and structured enough 
+  to feed downstream analysis.
+</p>
+
+<p>
+  Given a single company URL, the system produces a complete intelligence dossier covering 
+  twelve dimensions of analysis — each backed by primary-source evidence and scored for 
+  confidence.
+</p>
+
+<div class="info-grid">
+  <div class="info-card">
+    <div class="info-card-label">Identity Resolution</div>
+    <div class="info-card-value">Company name, tagline, product, industry, business model, HQ, size, founders, primary buyer and user personas</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Product Intelligence</div>
+    <div class="info-card-value">Products, features, capabilities, and how they're positioned in the market</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Customer Evidence</div>
+    <div class="info-card-value">Named customers, case studies, testimonials, and the roles that actually use the product</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Pain & Outcome Mapping</div>
+    <div class="info-card-value">Problems the company claims to solve and the quantified outcomes it promises</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Ecosystem Analysis</div>
+    <div class="info-card-value">Integrations, partnerships, and the tooling landscape the product lives inside</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Competitive Landscape</div>
+    <div class="info-card-value">Named competitors, alternatives, and how the company positions against them</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Hidden Signals</div>
+    <div class="info-card-value">Hiring patterns, funding activity, market moves, and weak signals of strategic direction</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Knowledge Graph</div>
+    <div class="info-card-value">Entity-relationship mapping connecting companies, people, products, and outcomes</div>
+  </div>
+</div>
+
+<div class="callout">
+  <div class="callout-title">Key Principle</div>
+  <p>
+    Every piece of intelligence in the output carries a source attribution and a confidence score. 
+    <code>high</code> means directly stated on a primary source. <code>medium</code> means strongly implied. 
+    <code>low</code> means inferred from pattern matching. You always know how much to trust a claim.
+  </p>
+</div>
+
+<img src="img2.png" alt="Profile Structure Overview" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- HOW IT WORKS                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="how-it-works"></span>
+<h2>How the pipeline works</h2>
+
+<p>
+  The engine runs a six-phase pipeline. Each phase feeds the next. Nothing is synthesized 
+  from thin air — every downstream insight is traceable to upstream evidence.
+</p>
+
+<div class="phase-list">
+  <div class="phase-item">
+    <div class="phase-num">01</div>
+    <div class="phase-body">
+      <div class="phase-name">Website Crawl</div>
+      <div class="phase-desc">
+        Discovers and fetches the company's public web presence — homepage, pricing, product pages, 
+        case studies, about pages, integrations, careers, and more. Pages are scored by strategic 
+        relevance and prioritized for depth of extraction.
+      </div>
+      <div class="phase-meta">~18 pages · prioritized by information density</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">02</div>
+    <div class="phase-body">
+      <div class="phase-name">External Search Discovery</div>
+      <div class="phase-desc">
+        Runs a matrix of targeted searches across the open web — review sites, forums, press coverage, 
+        funding announcements, job postings, and competitive comparisons. This surfaces the signals 
+        the company doesn't control: what customers actually say, what the market actually believes.
+      </div>
+      <div class="phase-meta">~16 query vectors · 50-150 results per run</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">03</div>
+    <div class="phase-body">
+      <div class="phase-name">Identity Fingerprint</div>
+      <div class="phase-desc">
+        Builds a verified identity profile from homepage content and top search results. Resolves 
+        the company's official name, product description, industry classification, business model, 
+        headquarters, size, founders, and core value proposition — with confidence scoring on each field.
+      </div>
+      <div class="phase-meta">Structured JSON · 12 identity fields</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">04</div>
+    <div class="phase-body">
+      <div class="phase-name">Signal Extraction & Compilation</div>
+      <div class="phase-desc">
+        Feeds the full evidence corpus (crawled pages + search results + identity fingerprint) 
+        into a structured extraction process. Pulls out products, features, customers, pain points, 
+        outcomes, testimonials, pricing, competitors, hiring signals, funding signals, and market 
+        signals — each tagged with source and confidence.
+      </div>
+      <div class="phase-meta">~20 extraction dimensions · evidence-backed only</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">05</div>
+    <div class="phase-body">
+      <div class="phase-name">Knowledge Graph Construction</div>
+      <div class="phase-desc">
+        Maps entity relationships extracted from the evidence: company → product → customer → outcome, 
+        competitor → market position → differentiation claim, integration → ecosystem → user type. 
+        The graph reveals structural patterns invisible in flat lists.
+      </div>
+      <div class="phase-meta">Entity-relationship triples · queryable structure</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">06</div>
+    <div class="phase-body">
+      <div class="phase-name">Report Rendering</div>
+      <div class="phase-desc">
+        Compiles everything into a navigable intelligence report with twelve sections, each 
+        filterable and exportable. The raw evidence corpus is preserved alongside the structured 
+        output for audit and verification.
+      </div>
+      <div class="phase-meta">12 report sections · raw evidence archive</div>
+    </div>
+  </div>
+</div>
+
+<img src="img3.png" alt="Six-Phase Pipeline Flow" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- ARCHITECTURE                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="architecture"></span>
+<h2>Architecture</h2>
+
+<h3>Data Sources</h3>
+
+<p>
+  The engine draws from two primary source categories, each serving a different evidentiary purpose.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Source Category</th>
+      <th>What It Provides</th>
+      <th>Trust Level</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Primary Web (crawled)</td>
+      <td>Company's own claims, product descriptions, pricing, team info, stated value propositions</td>
+      <td>High for "what they say" — low for "what's true"</td>
+    </tr>
+    <tr>
+      <td>External Search (discovered)</td>
+      <td>Customer reviews, forum discussions, press coverage, funding data, hiring activity, competitive comparisons</td>
+      <td>High for "what the market believes" — variable for accuracy</td>
+    </tr>
+    <tr>
+      <td>Cross-Reference (synthesized)</td>
+      <td>Claims validated when primary and external sources agree; flagged when they conflict</td>
+      <td>Highest — convergent evidence</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Page Prioritization</h3>
+
+<p>
+  Not all pages are equal. The crawl phase scores pages by strategic information density 
+  and fetches the highest-value ones first. A pricing page carries more signal than a blog post. 
+  A case study page carries more than a careers page. Depth is penalized — a page three clicks 
+  from the homepage is less likely to contain core positioning information.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Scoring Heuristic</div>
+  <p>
+    Pages are scored on URL pattern matching (pricing, product, customer, about, integrations, etc.) 
+    minus a depth penalty. The top-scoring pages are fetched first, up to a coverage limit. 
+    This ensures the most signal-rich content is extracted even if the crawl is interrupted.
+  </p>
+</div>
+
+<h3>Search Query Matrix</h3>
+
+<p>
+  The external discovery phase doesn't run generic searches. It constructs a query matrix 
+  designed to surface specific signal types: pricing intelligence, customer evidence, competitive 
+  positioning, market sentiment, funding history, hiring velocity, and executive identity. 
+  Each query is scoped to high-trust domains where possible (review sites, press outlets, 
+  professional networks).
+</p>
+
+<img src="img4.png" alt="Data Source Architecture" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- OUTPUT FORMAT                              -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="output"></span>
+<h2>Output Format</h2>
+
+<p>
+  The final report is organized into twelve navigable sections. Each section contains 
+  structured evidence cards with source attribution and confidence scoring.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Section</th>
+      <th>Contains</th>
+      <th>Source Mix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Identity</td><td>Verified company fingerprint, core promise, market positioning, key claims</td><td>Primary + External</td></tr>
+    <tr><td>Products</td><td>Products, features, capabilities with context and evidence</td><td>Primary</td></tr>
+    <tr><td>Customers</td><td>Customer types, roles, named accounts, case studies with outcomes</td><td>Primary + External</td></tr>
+    <tr><td>Pain Points</td><td>Problems addressed, who feels them, source of each claim</td><td>Primary</td></tr>
+    <tr><td>Outcomes</td><td>Promised results, metrics, quantified claims with confidence</td><td>Primary + External</td></tr>
+    <tr><td>Integrations</td><td>Connected tools, ecosystem context, partnership signals</td><td>Primary</td></tr>
+    <tr><td>Social Proof</td><td>Testimonials, reviews, credibility signals with attribution</td><td>Primary + External</td></tr>
+    <tr><td>Pricing</td><td>Plans, tiers, pricing signals and structure</td><td>Primary</td></tr>
+    <tr><td>Rivals</td><td>Named competitors, alternatives, competitive context</td><td>External</td></tr>
+    <tr><td>Signals</td><td>Hiring, funding, market, and weak signals of strategic direction</td><td>External</td></tr>
+    <tr><td>Graph</td><td>Entity-relationship triples connecting all extracted entities</td><td>Synthesized</td></tr>
+    <tr><td>Raw</td><td>Complete evidence archive for audit and verification</td><td>All</td></tr>
+  </tbody>
+</table>
+
+<img src="img5.png" alt="Report Interface" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CRAWL PHASE                                -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="crawl-phase"></span>
+<h2>Crawl Phase</h2>
+
+<p>
+  The crawl phase doesn't just fetch a homepage. It performs strategic reconnaissance — 
+  discovering the company's full public information architecture and prioritizing the pages 
+  most likely to contain competitive intelligence.
+</p>
+
+<h3>Discovery</h3>
+<p>
+  Starting from the homepage, the system extracts all internal links and scores them by 
+  information value. A page matching <code>/pricing</code> or <code>/customers</code> patterns 
+  receives a high score. A page at URL depth 4 receives a penalty. The result is a ranked 
+  list of the most strategically relevant pages.
+</p>
+
+<h3>Extraction</h3>
+<p>
+  Each fetched page is stripped of chrome (navigation, footers, scripts) and reduced to 
+  clean text. The extraction preserves structure — page type is tagged (homepage, pricing, 
+  product, customer, etc.) so downstream phases know what kind of claims to expect from 
+  each source.
+</p>
+
+<h3>Coverage Limits</h3>
+<p>
+  The crawl is bounded by a page limit to ensure speed. Within that limit, the scoring 
+  heuristic guarantees the highest-signal pages are extracted first. If the homepage is 
+  unreachable, the system degrades gracefully — proceeding with search data alone, 
+  though with reduced confidence on identity fields.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Graceful Degradation</div>
+  <p>
+    If the primary website is down, behind a bot wall, or returns minimal content, the engine 
+    continues with external search data. Identity resolution becomes lower-confidence, but 
+    the report still produces valuable signal on competitors, market positioning, and customer 
+    sentiment from independent sources.
+  </p>
+</div>
+
+<img src="img6.png" alt="Page Scoring and Prioritization" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SEARCH DISCOVERY                           -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="search-phase"></span>
+<h2>Search Discovery</h2>
+
+<p>
+  The external search phase is where the engine moves from "what the company says about itself" 
+  to "what the world says about the company." This is where hidden signals live: unfiltered 
+  customer voices, competitive comparisons the company didn't authorize, funding announcements 
+  they buried, hiring patterns that reveal strategic direction.
+</p>
+
+<h3>Query Design Philosophy</h3>
+<p>
+  Queries are constructed to surface specific signal types, not generic mentions. A query 
+  for <code>"CompanyName" site:reddit.com why do you use</code> reveals genuine customer 
+  motivation. A query for <code>"CompanyName" vs</code> reveals who they compete with in 
+  the customer's mind. A query for <code>"CompanyName" funding raised series</code> reveals 
+  financial trajectory.
+</p>
+
+<h3>Signal Types Surfaced</h3>
+<ul>
+  <li><strong>Customer Voice:</strong> Reviews, testimonials, Reddit discussions, forum threads — unfiltered</li>
+  <li><strong>Competitive Positioning:</strong> "vs" comparisons, alternative lists, switch stories</li>
+  <li><strong>Financial Signals:</strong> Funding rounds, valuation hints, investor names</li>
+  <li><strong>People Signals:</strong> Executive identity, founder background, key hires</li>
+  <li><strong>Market Sentiment:</strong> Press coverage tone, announcement velocity, industry chatter</li>
+  <li><strong>Hiring Velocity:</strong> Open roles, team expansion patterns, strategic role types</li>
+</ul>
+
+<div class="callout">
+  <div class="callout-title">Why External Search Matters</div>
+  <p>
+    A company's own website tells you what they <em>want</em> to be true. External search tells you 
+    what the market <em>actually believes</em> is true. The gap between those two is often the most 
+    valuable intelligence a competitor can have.
+  </p>
+</div>
+
+<img src="img7.png" alt="Search Query Matrix" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- IDENTITY FINGERPRINT                       -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="fingerprint"></span>
+<h2>Identity Fingerprint</h2>
+
+<p>
+  Before deep extraction begins, the engine builds a verified identity fingerprint. This isn't 
+  a guess — it's a structured profile resolved from convergent evidence across homepage content 
+  and top search results.
+</p>
+
+<h3>The Fingerprint Fields</h3>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Description</th>
+      <th>Evidence Source</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>companyName</td><td>Official registered or branded name</td><td>Homepage title, search results</td></tr>
+    <tr><td>tagline</td><td>Primary value proposition in one line</td><td>Homepage hero, meta description</td></tr>
+    <tr><td>product</td><td>What they actually sell, 3-6 words</td><td>Homepage, product pages</td></tr>
+    <tr><td>industry</td><td>Market category (B2B SaaS, FinTech, etc.)</td><td>Self-identification + search</td></tr>
+    <tr><td>businessModel</td><td>How they monetize (subscription, transactional, etc.)</td><td>Pricing page, press</td></tr>
+    <tr><td>headquarters</td><td>City, country</td><td>About page, press, LinkedIn</td></tr>
+    <tr><td>founded</td><td>Year of incorporation or launch</td><td>About page, Crunchbase signals</td></tr>
+    <tr><td>companySize</td><td>Headcount estimate or funding stage</td><td>About, careers, press</td></tr>
+    <tr><td>founders</td><td>Named founders or key executives</td><td>About page, press coverage</td></tr>
+    <tr><td>primaryBuyer</td><td>Who approves the purchase — role or department</td><td>Pricing, case studies, testimonials</td></tr>
+    <tr><td>primaryUser</td><td>Who uses it day-to-day</td><td>Product pages, docs, reviews</td></tr>
+    <tr><td>corePromise</td><td>The single most repeated outcome claim</td><td>Homepage, landing pages, ads</td></tr>
+    <tr><td>identityConfidence</td><td>high | medium | low</td><td>Convergence of sources</td></tr>
+  </tbody>
+</table>
+
+<p>
+  The fingerprint serves two purposes. First, it grounds all downstream extraction — the engine 
+  knows what it's looking at before it starts pulling signals. Second, it provides an early quality 
+  gate: if identity confidence is low, the client knows the target company has a weak digital 
+  footprint and the report should be read with appropriate skepticism.
+</p>
+
+<img src="img8.png" alt="Identity Fingerprint Card" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SIGNAL EXTRACTION                          -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="extraction"></span>
+<h2>Signal Extraction</h2>
+
+<p>
+  This is where raw evidence becomes structured intelligence. The engine takes the full corpus 
+  — crawled pages, search results, and the identity fingerprint — and extracts twenty dimensions 
+  of competitive signal, each with source attribution and confidence scoring.
+</p>
+
+<h3>Extraction Philosophy</h3>
+<p>
+  The system doesn't summarize. It extracts. A summary loses provenance. An extraction preserves 
+  the exact claim, where it came from, and how confident the system is that the claim is real. 
+  This means the output is auditable — a skeptical analyst can trace any intelligence back to 
+  its primary source.
+</p>
+
+<h3>Extraction Dimensions</h3>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>What Gets Extracted</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Products</td>
+      <td>Named offerings with context and positioning</td>
+      <td>"Revenue Operations Platform" — unified CRM + billing + analytics</td>
+    </tr>
+    <tr>
+      <td>Features</td>
+      <td>Specific capabilities, not marketing fluff</td>
+      <td>"Automated dunning sequences" — not "powerful automation"</td>
+    </tr>
+    <tr>
+      <td>Customer Types</td>
+      <td>Segments the company claims to serve</td>
+      <td>"Mid-market SaaS", "Enterprise healthcare"</td>
+    </tr>
+    <tr>
+      <td>Named Customers</td>
+      <td>Specific companies named in case studies or logos</td>
+      <td>"Acme Corp" — with industry and confidence</td>
+    </tr>
+    <tr>
+      <td>Case Studies</td>
+      <td>Customer + outcome + metric (if stated)</td>
+      <td>"TechCorp reduced churn 34% in 90 days"</td>
+    </tr>
+    <tr>
+      <td>Pain Points</td>
+      <td>Problems addressed, with role attribution</td>
+      <td>"Missing follow-ups" — felt by sales managers</td>
+    </tr>
+    <tr>
+      <td>Outcomes Promised</td>
+      <td>Quantified or specific result claims</td>
+      <td>"Close 40% more deals" — from pricing page</td>
+    </tr>
+    <tr>
+      <td>Testimonials</td>
+      <td>Direct quotes with attribution and role</td>
+      <td>"We cut reporting time by 80%" — VP Sales, Acme</td>
+    </tr>
+    <tr>
+      <td>Pricing Info</td>
+      <td>Tiers, plans, price points, structure</td>
+      <td>"Growth: $299/mo", "Enterprise: custom"</td>
+    </tr>
+    <tr>
+      <td>Competitors</td>
+      <td>Named rivals with context</td>
+      <td>"Salesforce" — positioned as too complex</td>
+    </tr>
+    <tr>
+      <td>Alternatives</td>
+      <td>Substitutes mentioned by customers or press</td>
+      <td>"Spreadsheets", "Manual processes"</td>
+    </tr>
+    <tr>
+      <td>Hiring Signals</td>
+      <td>Open roles revealing strategic direction</td>
+      <td>"Senior AI Engineer" — building ML features</td>
+    </tr>
+    <tr>
+      <td>Funding Signals</td>
+      <td>Raised amounts, rounds, investors</td>
+      <td>"Series B, $24M" — from press coverage</td>
+    </tr>
+    <tr>
+      <td>Market Signals</td>
+      <td>Industry moves, partnerships, expansions</td>
+      <td>"Launched in EU market" — from announcement</td>
+    </tr>
+    <tr>
+      <td>Key Claims</td>
+      <td>Repeated positioning statements with metrics</td>
+      <td>"#1 rated by G2" — with source and confidence</td>
+    </tr>
+    <tr>
+      <td>Market Positioning</td>
+      <td>How they frame their category and differentiation</td>
+      <td>"The only platform that..."</td>
+    </tr>
+    <tr>
+      <td>Integrations</td>
+      <td>Connected tools with ecosystem context</td>
+      <td>"Salesforce" — indicates enterprise sales motion</td>
+    </tr>
+    <tr>
+      <td>Relationships</td>
+      <td>Entity triples for graph construction</td>
+      <td>Company → competes_with → Salesforce</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <div class="callout-title">Evidence-First Design</div>
+  <p>
+    Every extraction includes three fields: <code>value</code> (what was found), 
+    <code>source</code> (where it was found), and <code>confidence</code> (how much to trust it). 
+    No claim stands alone. Every insight is a node in a web of evidence.
+  </p>
+</div>
+
+<img src="img9.png" alt="Evidence Card Component" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- KNOWLEDGE GRAPH                            -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="knowledge-graph"></span>
+<h2>Knowledge Graph</h2>
+
+<p>
+  Flat lists of intelligence are useful. Connected intelligence is powerful. The knowledge graph 
+  phase extracts entity-relationship triples from the evidence corpus, revealing structural 
+  patterns that don't appear in any single source.
+</p>
+
+<h3>What the Graph Captures</h3>
+<ul>
+  <li><strong>Competitive relationships:</strong> Company A → competes_with → Company B</li>
+  <li><strong>Customer relationships:</strong> Company A → serves → Customer Industry</li>
+  <li><strong>Product-outcome chains:</strong> Feature X → enables → Outcome Y</li>
+  <li><strong>Ecosystem dependencies:</strong> Product → integrates_with → Platform Z</li>
+  <li><strong>People-company links:</strong> Founder → founded → Company</li>
+  <li><strong>Pain-solution mappings:</strong> Pain Point → addressed_by → Product</li>
+</ul>
+
+<p>
+  These triples are queryable. Want to know which competitors serve the same customer type? 
+  Which integrations indicate a specific buyer persona? Which outcomes are most commonly 
+  promised in a category? The graph makes these questions answerable.
+</p>
+
+<img src="img10.png" alt="Knowledge Graph Visualization" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CONFIDENCE SCORING                         -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="confidence"></span>
+<h2>Confidence Scoring</h2>
+
+<p>
+  Not all intelligence is created equal. The engine scores every claim on a three-tier scale 
+  based on evidentiary strength.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>Criteria</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span style="font-weight:600">High</span></td>
+      <td>Directly stated on a primary source, or confirmed by multiple independent sources</td>
+      <td>Company states pricing on their own pricing page; customer name appears in a case study with a direct quote</td>
+    </tr>
+    <tr>
+      <td><span style="font-weight:600">Medium</span></td>
+      <td>Strongly implied by evidence, or stated on a credible secondary source</td>
+      <td>Industry inferred from customer logos; role inferred from testimonial language</td>
+    </tr>
+    <tr>
+      <td><span style="font-weight:600">Low</span></td>
+      <td>Inferred from pattern matching, single unverified source, or logical deduction</td>
+      <td>Company size estimated from team page photo count; funding stage inferred from hiring velocity</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Confidence is not a measure of importance. A low-confidence signal about a competitor's 
+  upcoming product direction may be the most strategically valuable intelligence in the report. 
+  Confidence simply tells you how much verification the claim has received.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Confidence as a Feature, Not a Bug</div>
+  <p>
+    Many intelligence systems hide uncertainty. This system surfaces it. A low-confidence claim 
+    with a clear source is often more actionable than a high-confidence claim with no source, 
+    because you know exactly what to verify and how.
+  </p>
+</div>
+
+<img src="img11.png" alt="Confidence Scoring Visual" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- DATA MODEL                                 -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="data-model"></span>
+<h2>Data Model</h2>
+
+<p>
+  The output is fully structured JSON, designed to feed downstream analysis, visualization, 
+  and reporting systems. Every field is typed, every array is bounded, and every nested object 
+  follows a consistent schema.
+</p>
+
+<h3>Top-Level Structure</h3>
+
+<pre><code>{
+  "url": "https://company.com",
+  "name": "Company Inc",
+  "timestamp": 1717500000000,
+  "fingerprint": { /* 13 identity fields */ },
+  "extraction": {
+    "companySummary": "string",
+    "products": [ /* value, context, source, confidence */ ],
+    "features": [ /* value, source, confidence */ ],
+    "customerTypes": [ "string" ],
+    "customerRoles": [ "string" ],
+    "industriesMentioned": [ "string" ],
+    "namedCustomers": [ /* value, industry, source, confidence */ ],
+    "caseStudies": [ /* customer, outcome, metric, source, confidence */ ],
+    "painPoints": [ /* value, who_feels_it, source, confidence */ ],
+    "outcomesPromised": [ /* value, metric, source, confidence */ ],
+    "testimonials": [ /* text, attribution, role, source, confidence */ ],
+    "pricingInfo": [ /* value, tier, source, confidence */ ],
+    "competitors": [ /* name, context, source, confidence */ ],
+    "alternatives": [ /* name, context, source, confidence */ ],
+    "hiringSignals": [ /* role, signal, source, confidence */ ],
+    "fundingSignals": [ /* value, type, source, confidence */ ],
+    "marketSignals": [ /* value, type, source, confidence */ ],
+    "keyClaims": [ /* value, metric, source, confidence */ ],
+    "marketPositioning": [ /* value, source, confidence */ ],
+    "relationships": [ /* entity, relationship, target, source */ ]
+  },
+  "searchResults": [ /* query, title, snippet, url */ ]
+}</code></pre>
+
+<p>
+  This structure is version-stable and downstream-compatible. The Value Translation module 
+  and Candidate Generation module consume this exact schema as input.
+</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SOURCE TYPES                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="sources"></span>
+<h2>Source Types</h2>
+
+<p>
+  The engine recognizes and tags sources by type, so downstream consumers know whether 
+  a claim came from the company itself, an independent reviewer, or a press outlet.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Source Type</th>
+      <th>Description</th>
+      <th>Trust Characteristics</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>homepage</td><td>Company's own homepage</td><td>High for identity, low for objectivity</td></tr>
+    <tr><td>pricing</td><td>Pricing or plans page</td><td>High for pricing data, medium for positioning</td></tr>
+    <tr><td>product</td><td>Product or feature pages</td><td>High for capabilities, low for differentiation claims</td></tr>
+    <tr><td>customers</td><td>Case studies, testimonials, logos</td><td>Medium-high for social proof, curated by company</td></tr>
+    <tr><td>about</td><td>About, team, mission pages</td><td>High for identity, medium for size/founding</td></tr>
+    <tr><td>integrations</td><td>Integration or marketplace pages</td><td>High for ecosystem data</td></tr>
+    <tr><td>content</td><td>Blog, resources, press releases</td><td>Medium for positioning, low for objectivity</td></tr>
+    <tr><td>docs</td><td>Documentation or help center</td><td>High for technical capabilities, reveals user types</td></tr>
+    <tr><td>review_site</td><td>G2, Capterra, Trustpilot, etc.</td><td>High for customer voice, variable for representativeness</td></tr>
+    <tr><td>forum</td><td>Reddit, HN, industry forums</td><td>High for unfiltered opinion, low for verification</td></tr>
+    <tr><td>press</td><td>News articles, press releases</td><td>Medium-high for factual claims, low for analysis</td></tr>
+    <tr><td>search_inferred</td><td>Synthesized from search patterns</td><td>Low — requires manual verification</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- FOOTER                                     -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="docs-footer">
+  <div>Company Intelligence Engine — Documentation</div>
+  <div>Part of the Competitive Intelligence Platform</div>
+</div>
+
+</div><!-- /content -->
+</main><!-- /main -->
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- RIGHT CONTENTS PANEL                       -->
+<!-- ═══════════════════════════════════════════ -->
+<<aside class="contents-panel">
+  <div class="contents-title">Contents</div>
+  <a href="#what-it-does" class="contents-link active">Why build an intelligence profile?</a>
+  <a href="#how-it-works" class="contents-link level-2">Understanding the value</a>
+  <a href="#architecture" class="contents-link level-2">What the profile contains</a>
+  <a href="#output" class="contents-link level-2">How the pipeline works</a>
+  <a href="#crawl-phase" class="contents-link">Architecture</a>
+  <a href="#search-phase" class="contents-link">Output Format</a>
+  <a href="#fingerprint" class="contents-link">Crawl Phase</a>
+  <a href="#extraction" class="contents-link">Search Discovery</a>
+  <a href="#knowledge-graph" class="contents-link">Identity Fingerprint</a>
+  <a href="#confidence" class="contents-link">Signal Extraction</a>
+  <a href="#data-model" class="contents-link">Knowledge Graph</a>
+  <a href="#sources" class="contents-link">Confidence Scoring</a>
+  <a href="#sources" class="contents-link">Data Model</a>
+  <a href="#sources" class="contents-link">Source Types</a>
+</aside>
+
+</div><!-- /docs-shell -->
+
+<script>
+// Smooth scroll + active nav tracking
+const sections = document.querySelectorAll('.section-anchor');
+const contentsLinks = document.querySelectorAll('.contents-link');
+const sidebarLinks = document.querySelectorAll('.sidebar-link');
+
+function onScroll() {
+  let current = '';
+  sections.forEach(sec => {
+    const rect = sec.getBoundingClientRect();
+    if (rect.top <= 140) current = sec.id;
+  });
+
+  contentsLinks.forEach(link => {
+    link.classList.remove('active');
+    const href = link.getAttribute('href');
+    if (href === '#' + current) link.classList.add('active');
+  });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    const href = link.getAttribute('href');
+    if (href === '#' + current) link.classList.add('active');
+  });
+}
+window.addEventListener('scroll', onScroll);
+onScroll();
+</script>
+
+</body>
+</html>

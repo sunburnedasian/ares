@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGNAL — Module 4: Candidate Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f7f7;
+  --surface-hover: #f0f0f0;
+  --sidebar-bg: #f7f7f7;
+  --sidebar-active: #e8e8e8;
+  --border: #e5e5e5;
+  --border-strong: #d0d0d0;
+  --text-primary: #1a1a1a;
+  --text-secondary: #4a4a4a;
+  --text-tertiary: #888888;
+  --text-muted: #aaaaaa;
+  --accent: #1a1a1a;
+  --link: #1a1a1a;
+  --link-hover: #000000;
+  --header-bg: #ffffff;
+  --header-border: #e5e5e5;
+  --nav-active-bg: #e8e8e8;
+  --nav-active-text: #1a1a1a;
+  --nav-hover-bg: #f0f0f0;
+  --contents-text: #4a4a4a;
+  --contents-active: #1a1a1a;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TOP HEADER BAR ── */
+.top-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 200;
+}
+
+.top-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-mark {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-mark svg {
+  width: 18px; height: 18px;
+}
+
+.brand-divider {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.brand-dropdown {
+  font-size: 14px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.brand-dropdown::after {
+  content: '';
+  width: 0; height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid var(--text-muted);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  width: 320px;
+}
+.search-box svg {
+  width: 14px; height: 14px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.search-box input {
+  border: none;
+  background: none;
+  outline: none;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text-primary);
+  width: 100%;
+}
+.search-box input::placeholder { color: var(--text-muted); }
+.search-shortcut {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+}
+
+.top-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-link {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.header-link:hover { color: var(--text-primary); }
+.header-link svg {
+  width: 12px; height: 12px;
+}
+
+.header-btn {
+  font-size: 12px;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  background: none;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+
+/* ── SECONDARY NAV ── */
+.sub-nav {
+  position: fixed;
+  top: 56px; left: 0; right: 0;
+  height: 48px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 28px;
+  z-index: 199;
+}
+
+.sub-nav-link {
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 14px 0;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sub-nav-link:hover { color: var(--text-primary); }
+.sub-nav-link.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+  font-weight: 500;
+}
+.sub-nav-link svg {
+  width: 10px; height: 10px;
+  color: var(--text-muted);
+}
+
+/* ── LAYOUT ── */
+.docs-shell {
+  min-height: 100vh;
+  padding-top: 104px;
+}
+
+/* ── LEFT SIDEBAR ── */
+.sidebar {
+  position: fixed;
+  top: 104px; left: 0;
+  width: 260px;
+  height: calc(100vh - 104px);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px 0 40px;
+  z-index: 100;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.sidebar-section {
+  padding: 0 16px;
+  margin-bottom: 20px;
+}
+.sidebar-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 12px 8px;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: 4px;
+  transition: all 0.12s;
+  margin-bottom: 1px;
+  line-height: 1.5;
+}
+.sidebar-link:hover {
+  background: var(--nav-hover-bg);
+  color: var(--text-primary);
+}
+.sidebar-link.active {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
+  font-weight: 500;
+}
+
+.sidebar-expandable {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 4px;
+  margin-bottom: 1px;
+}
+.sidebar-expandable:hover { background: var(--nav-hover-bg); color: var(--text-primary); }
+.sidebar-expandable::before {
+  content: '+';
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  width: 12px;
+  text-align: center;
+}
+.sidebar-expandable.open::before { content: '−'; }
+
+.sidebar-nested {
+  padding-left: 20px;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  margin-left: 260px;
+  margin-right: 220px;
+  min-height: calc(100vh - 104px);
+  border-right: 1px solid var(--border);
+}
+
+.content {
+  max-width: 720px;
+  padding: 40px 48px 120px;
+}
+
+/* ── BREADCRUMB ── */
+.breadcrumb {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+.breadcrumb a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb span { color: var(--text-primary); }
+
+/* ── TYPOGRAPHY ── */
+h1 {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin: 48px 0 16px;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 32px 0 12px;
+}
+h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 24px 0 10px;
+}
+
+p {
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+a:hover { color: var(--link-hover); }
+
+strong { color: var(--text-primary); font-weight: 600; }
+em { font-style: italic; }
+
+/* ── CALLOUTS ── */
+.callout {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: 20px 0;
+  background: var(--surface);
+}
+.callout-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.callout p { margin-bottom: 8px; }
+.callout p:last-child { margin-bottom: 0; }
+
+/* ── INFO CARDS ── */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+}
+.info-card-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.info-card-value {
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* ── PHASE STEPS ── */
+.phase-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.phase-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.phase-item:last-child { border-bottom: none; }
+.phase-item:hover { background: var(--surface); }
+.phase-num {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1;
+  min-width: 28px;
+  text-align: center;
+  padding-top: 2px;
+}
+.phase-body { flex: 1; }
+.phase-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+.phase-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.phase-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── IMAGES ── */
+.doc-image {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  margin: 24px 0;
+  display: block;
+}
+
+/* ── TABLE ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 13px;
+}
+.data-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  vertical-align: top;
+  line-height: 1.6;
+}
+.data-table tr:hover td { background: var(--surface-hover); }
+.data-table td:first-child {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* ── CODE ── */
+code {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--surface);
+  padding: 2px 5px;
+  border-radius: 3px;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  margin: 16px 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  color: inherit;
+}
+
+/* ── LIST ── */
+ul, ol {
+  margin: 12px 0 12px 20px;
+  color: var(--text-secondary);
+}
+li { margin-bottom: 6px; line-height: 1.7; }
+li::marker { color: var(--text-muted); }
+
+/* ── DIVIDER ── */
+hr {
+  border: none;
+  height: 1px;
+  background: var(--border);
+  margin: 40px 0;
+}
+
+/* ── SECTION ANCHOR ── */
+.section-anchor {
+  display: block;
+  position: relative;
+  top: -120px;
+  visibility: hidden;
+}
+
+/* ── RIGHT CONTENTS PANEL ── */
+.contents-panel {
+  position: fixed;
+  top: 104px; right: 0;
+  width: 220px;
+  height: calc(100vh - 104px);
+  background: var(--bg);
+  padding: 24px 20px;
+  overflow-y: auto;
+  z-index: 100;
+}
+.contents-panel::-webkit-scrollbar { width: 4px; }
+.contents-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.contents-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.contents-link {
+  display: block;
+  font-size: 12px;
+  color: var(--contents-text);
+  text-decoration: none;
+  padding: 4px 0;
+  line-height: 1.5;
+  border-left: 2px solid transparent;
+  padding-left: 10px;
+  margin-left: -10px;
+}
+.contents-link:hover { color: var(--contents-active); }
+.contents-link.active {
+  color: var(--contents-active);
+  border-left-color: var(--text-primary);
+  font-weight: 500;
+}
+.contents-link.level-2 {
+  padding-left: 18px;
+  margin-left: -10px;
+}
+
+/* ── FOOTER ── */
+.docs-footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 48px;
+  margin-top: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ── MOBILE ── */
+@media (max-width: 1100px) {
+  .contents-panel { display: none; }
+  .main { margin-right: 0; border-right: none; }
+}
+
+@media (max-width: 768px) {
+  .docs-shell { padding-top: 104px; }
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .content { padding: 24px 20px 60px; }
+  .top-header { padding: 0 16px; }
+  .search-box { display: none; }
+  .sub-nav { padding: 0 16px; gap: 16px; overflow-x: auto; }
+  .sub-nav-link { font-size: 13px; white-space: nowrap; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 20px; }
+  .info-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TOP HEADER BAR                             -->
+<!-- ═══════════════════════════════════════════ -->
+<header class="top-header">
+  <div class="top-header-left">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+      </svg>
+      Engine
+    </div>
+    <span class="brand-divider">/</span>
+    <div class="brand-dropdown">Documentation</div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" placeholder="Search documentation">
+      <span class="search-shortcut">⌘ K</span>
+    </div>
+  </div>
+  <div class="top-header-right">
+    <a href="#" class="header-link">
+      API Reference
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M7 17L17 7M17 7H7M17 7v10"/>
+      </svg>
+    </a>
+    <button class="header-btn">EN</button>
+    <button class="header-btn" style="font-family:var(--mono);font-size:11px;">AB</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SECONDARY NAV                              -->
+<!-- ═══════════════════════════════════════════ -->
+<nav class="sub-nav">
+  <a href="#" class="sub-nav-link active">
+    Capabilities
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  </a>
+  <a href="#" class="sub-nav-link">Getting started</a>
+  <a href="#" class="sub-nav-link">Architecture center</a>
+  <a href="#" class="sub-nav-link">
+    Platform updates
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  </a>
+</nav>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MAIN LAYOUT                                -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="docs-shell">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- LEFT SIDEBAR                               -->
+<!-- ═══════════════════════════════════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Candidate Generator</div>
+    <a href="#why-generate" class="sidebar-link active">Overview</a>
+    <a href="#how-it-works" class="sidebar-link">How It Works</a>
+    <a href="#architecture" class="sidebar-link">Architecture</a>
+    <a href="#output" class="sidebar-link">Output Format</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Deep Dive</div>
+    <a href="#segment-ontology" class="sidebar-link">Segment Ontology</a>
+    <a href="#evidence-types" class="sidebar-link">Evidence Types</a>
+    <a href="#validation-layer" class="sidebar-link">The Validation Layer</a>
+    <a href="#ecosystem-mapping" class="sidebar-link">Ecosystem Mapping</a>
+    <a href="#confidence-scoring" class="sidebar-link">Confidence Scoring</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Reference</div>
+    <div class="sidebar-expandable">Data Model</div>
+    <div class="sidebar-expandable">Source Types</div>
+    <div class="sidebar-expandable">Category Taxonomy</div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MAIN CONTENT                               -->
+<!-- ═══════════════════════════════════════════ -->
+<main class="main">
+<div class="content">
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="#">SIGNAL Platform</a> / <span>Candidate Generator</span>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- HERO                                       -->
+<!-- ═══════════════════════════════════════════ -->
+<h1>Why generate candidates?</h1>
+
+<p>
+  Most companies operate with a single, static idea of who their customer is. It is usually 
+  wrong — or at least incomplete. The "ideal customer profile" was written by marketing six 
+  quarters ago, approved by the CEO, and never tested against reality. Meanwhile, the product 
+  has evolved, the market has shifted, and actual buyers have emerged from directions the 
+  company never anticipated.
+</p>
+
+<p>
+  The Candidate Generator solves this by reconstructing the full population of plausible 
+  customer segments from the ground up. It does not start with assumptions. It starts with 
+  evidence — the complete intelligence corpus from Modules 2 and 3 — and generates every 
+  role, title, and archetype that could reasonably buy or use the product. The result is not 
+  a persona deck. It is a ranked, evidence-backed map of the addressable human market.
+</p>
+
+<h2>Understanding the value of generation</h2>
+
+<p>
+  The platform models customer discovery as a search problem, not a design problem. Instead 
+  of inventing personas, the engine discovers them. It reads the signals that already exist 
+  in the market — testimonials, pain points, integrations, hiring patterns, competitive 
+  comparisons — and infers who the humans are behind those signals. Then it validates each 
+  inference against independent evidence, ranks the results by confidence, and renders them 
+  into an actionable segment map.
+</p>
+
+<img src="img1.png" alt="From Evidence to Segments" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- WHAT IT DOES                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="why-generate"></span>
+<h2>What the engine produces</h2>
+
+<p>
+  Given the structured evidence dossier from Module 2 and the translated value map from 
+  Module 3, the Candidate Generator produces a comprehensive, ranked list of plausible 
+  customer segments. Each segment is a specific job title or role archetype — not an 
+  industry, not a demographic, not a company size. A human role with a specific relationship 
+  to the product.
+</p>
+
+<p>
+  The output is organized into five analytical views. Each view serves a different strategic 
+  purpose, from tactical list-building to structural category analysis. Every segment carries 
+  provenance, confidence scoring, and a clear evidence chain.
+</p>
+
+<div class="info-grid">
+  <div class="info-card">
+    <div class="info-card-label">All Segments</div>
+    <div class="info-card-value">A ranked, expandable list of every candidate segment with evidence summary, pain fit, and outcome fit</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Clean Output</div>
+    <div class="info-card-value">The final array of segment names — ready to copy, export, or pipe into downstream systems</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">By Category</div>
+    <div class="info-card-value">Segments organized by functional taxonomy: executive, management, technical, operations, sales, marketing, finance</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Evidence Map</div>
+    <div class="info-card-value">A traceability view showing why each segment was included and what specific data supports it</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Buyer / User Distinction</div>
+    <div class="info-card-value">Every segment tagged as buyer, user, or both — because the person who approves is rarely the person who operates</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Priority Ranking</div>
+    <div class="info-card-value">Primary targets (clear buyer or heavy user), secondary (likely user), tertiary (edge case or influencer)</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Validation Layer</div>
+    <div class="info-card-value">A deduplication and quality-control pass that removes generic entries, adds missed segments, and re-ranks by evidence strength</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Raw Corpus</div>
+    <div class="info-card-value">Complete structured output with provenance, ready for ingestion into downstream systems and campaign tools</div>
+  </div>
+</div>
+
+<div class="callout">
+  <div class="callout-title">Key Principle</div>
+  <p>
+    Every segment carries a confidence score and an evidence type. <code>high</code> means 
+    directly stated in customer voice or confirmed by independent sources. <code>medium</code> 
+    means strongly implied by primary signals. <code>low</code> means inferred from pattern 
+    or ecosystem logic. You always know whether a segment is a proven buyer or a calculated 
+    bet.
+  </p>
+</div>
+
+<img src="img2.png" alt="Candidate Generator Output Structure" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- HOW IT WORKS                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="how-it-works"></span>
+<h2>How the pipeline works</h2>
+
+<p>
+  The engine runs a six-phase pipeline. Each phase feeds the next. Every downstream segment 
+  is traceable to upstream evidence. The pipeline is designed to be auditable: a skeptical 
+  analyst can reconstruct how any candidate was generated.
+</p>
+
+<div class="phase-list">
+  <div class="phase-item">
+    <div class="phase-num">01</div>
+    <div class="phase-body">
+      <div class="phase-name">Intel Load & Audit</div>
+      <div class="phase-desc">
+        Ingests the structured evidence corpus from Module 2 and the translated value map from 
+        Module 3 — testimonials, pain points, outcomes, features, integrations, competitors, 
+        and the Magic Line. Validates signal density and flags low-confidence inputs before 
+        generation begins.
+      </div>
+      <div class="phase-meta">Signal validation · coverage scoring</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">02</div>
+    <div class="phase-body">
+      <div class="phase-name">Discovery & Verification</div>
+      <div class="phase-desc">
+        Runs a matrix of targeted discovery queries across independent sources — review sites, 
+        forums, press coverage, and competitive comparisons — to surface unfiltered evidence 
+        of who actually buys and uses the product. This captures the buyer voice that company 
+        websites never reveal.
+      </div>
+      <div class="phase-meta">Unfiltered buyer voice · convergent evidence</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">03</div>
+    <div class="phase-body">
+      <div class="phase-name">Signal Extraction</div>
+      <div class="phase-desc">
+        Distills the combined corpus into structured signal objects: pain point owners, 
+        testimonial roles, integration ecosystems, hiring patterns, named customer industries, 
+        competitor customer bases, and functional purchase drivers. Each signal is tagged 
+        by type and weighted by strategic relevance.
+      </div>
+      <div class="phase-meta">Structured distillation · type tagging · weighting</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">04</div>
+    <div class="phase-body">
+      <div class="phase-name">Candidate Synthesis</div>
+      <div class="phase-desc">
+        The proprietary synthesis engine reconstructs the human landscape from the signal 
+        corpus. It maps pain points to the roles that feel them, outcomes to the roles that 
+        measure them, integrations to the roles that manage them, and competitive comparisons 
+        to the roles that evaluate them. This is the core generative process.
+      </div>
+      <div class="phase-meta">Proprietary synthesis · role reconstruction</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">05</div>
+    <div class="phase-body">
+      <div class="phase-name">Validation & Deduplication</div>
+      <div class="phase-desc">
+        A quality-control pass reviews the generated candidate set against the original 
+        evidence. Removes true duplicates, eliminates generic or non-role entries, adds 
+        missed segments with evidence justification, and re-ranks by priority and 
+        confidence. The result is a clean, comprehensive, non-redundant segment list.
+      </div>
+      <div class="phase-meta">Quality control · deduplication · gap filling</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">06</div>
+    <div class="phase-body">
+      <div class="phase-name">Report Rendering</div>
+      <div class="phase-desc">
+        Compiles everything into a navigable intelligence report with five analytical views, 
+        each filterable and exportable. The raw evidence corpus is preserved alongside the 
+        structured output for audit and downstream consumption.
+      </div>
+      <div class="phase-meta">5 report views · raw evidence archive · export ready</div>
+    </div>
+  </div>
+</div>
+
+<img src="img3.png" alt="Six-Phase Generation Pipeline" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- ARCHITECTURE                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="architecture"></span>
+<h2>Architecture</h2>
+
+<h3>Data Sources</h3>
+
+<p>
+  The engine draws from three primary source categories. The synthesis is only as strong 
+  as the convergence between them.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Source Category</th>
+      <th>What It Provides</th>
+      <th>Trust Level</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Primary Evidence (Module 2)</td>
+      <td>Company's own claims, customer testimonials, stated outcomes, product descriptions, named customers, competitive positioning</td>
+      <td>High for structure — low for objectivity</td>
+    </tr>
+    <tr>
+      <td>Value Translation (Module 3)</td>
+      <td>Functional purchases, emotional purchases, human motivations, perception gaps, and the Magic Line</td>
+      <td>High for motivation — synthesized from convergent evidence</td>
+    </tr>
+    <tr>
+      <td>Independent Verification (External)</td>
+      <td>Customer reviews, forum discussions, competitive comparisons, press coverage, unfiltered market sentiment</td>
+      <td>High for reality — variable for completeness</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Signal Prioritization</h3>
+
+<p>
+  Not all evidence is equal. The extraction phase scores signals by their power to reveal 
+  human roles. A testimonial that names a specific job title carries more weight than a 
+  generic praise statement. A pain point that names who feels it carries more than a 
+  feature description. An integration with a known platform reveals an entire class of 
+  administrators and operators. Hiring signals reveal which teams the company is building 
+  for — and therefore which users they expect.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Scoring Heuristic</div>
+  <p>
+    Signals are scored on role specificity (did the evidence name a real job title?), 
+    source independence (is this the company's voice or the market's?), and ecosystem 
+    reach (does this signal imply an entire class of users through platform affinity?). 
+    The highest-scoring signals drive the synthesis. Lower-scoring signals are preserved 
+    but flagged.
+  </p>
+</div>
+
+<h3>The Synthesis Engine</h3>
+
+<p>
+  The generation core is a proprietary synthesis system that operates on structured signals 
+  rather than raw text. It does not rely on keyword matching or simple classification. Instead, 
+  it reconstructs the human landscape from causal logic: who feels the pain, who benefits 
+  from the outcome, who manages the integration, who evaluates the competitor, and who 
+  has the authority to buy what delivers the result.
+</p>
+
+<p>
+  This reconstruction is governed by an internal ontology of organizational roles — a 
+  structured model of how functional responsibilities, emotional needs, and human motivations 
+  map to specific job titles and archetypes. The ontology is continuously refined by convergent 
+  evidence patterns across the platform's entire corpus of competitive intelligence.
+</p>
+
+<img src="img4.png" alt="Data Source Architecture" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- OUTPUT FORMAT                              -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="output"></span>
+<h2>Output Format</h2>
+
+<p>
+  The final report is organized into five navigable views. Each view serves a different 
+  strategic purpose, from tactical execution to structural analysis. Every segment carries 
+  source attribution and confidence scoring.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>View</th>
+      <th>Contains</th>
+      <th>Source Mix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>All Segments</td><td>Complete ranked list with evidence summary, pain fit, outcome fit, and expandable detail cards</td><td>All</td></tr>
+    <tr><td>Clean Output</td><td>Final array of segment names — ready for copy, export, or downstream ingestion</td><td>All</td></tr>
+    <tr><td>By Category</td><td>Segments organized by functional taxonomy: executive, management, technical, operations, sales, marketing, finance</td><td>Synthesized</td></tr>
+    <tr><td>Evidence Map</td><td>Traceability view showing why each segment was included and what specific data supports it</td><td>All</td></tr>
+    <tr><td>Raw</td><td>Complete structured evidence archive for audit and downstream processing</td><td>All</td></tr>
+  </tbody>
+</table>
+
+<img src="img5.png" alt="Report Interface" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SEGMENT ONTOLOGY                             -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="segment-ontology"></span>
+<h2>Segment Ontology</h2>
+
+<p>
+  The engine classifies every candidate segment along three dimensions. This ontology is 
+  not arbitrary. It reflects the actual structure of B2B purchase decisions. Each dimension 
+  reveals a different kind of strategic opportunity.
+</p>
+
+<h3>Buyer vs. User</h3>
+<p>
+  In most B2B transactions, the person who approves the purchase is not the person who uses 
+  the product daily. The engine distinguishes these explicitly. A <strong>buyer</strong> is a 
+  role with budget authority or approval power. A <strong>user</strong> is a role with operational 
+  contact. <strong>Both</strong> means the same person approves and operates. This distinction 
+  is critical for messaging: buyers care about ROI and risk; users care about workflow and 
+  relief.
+</p>
+
+<h3>Priority Tier</h3>
+<p>
+  Segments are ranked into three tiers. <strong>Primary</strong> targets are clear buyers or 
+  heavy users with strong evidence. <strong>Secondary</strong> targets are likely users or 
+  influencers with moderate evidence. <strong>Tertiary</strong> targets are edge cases, 
+  advocates-from-below, or emerging roles with thin but plausible evidence. The engine 
+  does not discard tertiary segments. It flags them appropriately, because today's edge case 
+  is often tomorrow's main market.
+</p>
+
+<h3>Category Taxonomy</h3>
+<p>
+  Every segment is mapped to a functional category: executive, management, individual contributor, 
+  technical, creative, operations, sales, marketing, or finance. This taxonomy is not about 
+  reporting structure. It is about <em>decision logic</em>. A "sales operations manager" 
+  maps to operations, not sales, because their decision criteria are operational, not 
+  revenue-driven. The engine makes these distinctions based on evidence, not assumption.
+</p>
+
+<img src="img6.png" alt="Segment Ontology Dimensions" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- EVIDENCE TYPES                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="evidence-types"></span>
+<h2>Evidence Types</h2>
+
+<p>
+  Every candidate segment is tagged with the type of evidence that supports it. This 
+  provenance tracking is essential for audit and for strategic decision-making. The engine 
+  recognizes three evidence types, each with different implications for confidence and actionability.
+</p>
+
+<h3>Direct Evidence</h3>
+<p>
+  The segment was explicitly named in primary or independent sources. A customer testimonial 
+  says "I am a VP of Operations." A review site lists the reviewer's title as "Sales 
+  Director." A case study names the customer contact as "Customer Success Manager." Direct 
+  evidence is the strongest signal because it requires no inference. The person told you 
+  who they are.
+</p>
+
+<h3>Inferred Evidence</h3>
+<p>
+  The segment was not explicitly named, but logically follows from the evidence. A pain 
+  point is described as "felt by the team that manages onboarding." The engine infers 
+  "customer onboarding specialists." An outcome is described as "measured by the person 
+  who owns retention." The engine infers "customer success leadership." Inferred evidence 
+  is valid but requires validation. The engine flags it accordingly.
+</p>
+
+<h3>Ecosystem Evidence</h3>
+<p>
+  The segment was inferred from the product's integration ecosystem. If the product integrates 
+  with Salesforce, there are Salesforce administrators and revenue operations managers in the 
+  segment pool. If it integrates with Slack, there are team operations leads and program 
+  managers. If it integrates with Stripe, there are finance operations directors. Ecosystem 
+  evidence is powerful because it reveals an entire class of users through platform affinity. 
+  It is also the most indirect, so the engine scores it carefully.
+</p>
+
+<img src="img7.png" alt="Evidence Type Hierarchy" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- THE VALIDATION LAYER                         -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="validation-layer"></span>
+<h2>The Validation Layer</h2>
+
+<p>
+  Generation without validation produces noise. The Candidate Generator includes a dedicated 
+  quality-control pass that reviews the initial candidate set against the original evidence 
+  corpus and enforces four rules.
+</p>
+
+<h3>Rule 1: No Duplicates</h3>
+<p>
+  The same role described with slightly different wording — "sales ops manager" and "sales 
+  operations manager" — is collapsed into a single entry. The engine keeps the clearest version 
+  and preserves all evidence sources in the detail card.
+</p>
+
+<h3>Rule 2: No Generics</h3>
+<p>
+  Segments like "businesses," "companies," "organizations," or "anyone who needs X" are 
+  removed. Every segment must be a specific human role. If the engine cannot name a role, 
+  it does not include the segment.
+</p>
+
+<h3>Rule 3: No Orphans</h3>
+<p>
+  Every segment must have at least one piece of evidence — direct, inferred, or ecosystem — 
+  that justifies its inclusion. If a segment cannot be traced back to the evidence corpus, 
+  it is removed, regardless of how plausible it seems.
+</p>
+
+<h3>Rule 4: No Misses</h3>
+<p>
+  The validation pass also adds segments that the generation phase may have missed. If the 
+  evidence clearly points to a role that was not generated — for example, a hiring signal 
+  reveals "Senior AI Engineer" but the generation phase did not include "AI engineering leads" — 
+  the validation layer adds it with a clear evidence justification.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Validation as a Feature</div>
+  <p>
+    The validation layer is not a cleanup step. It is a strategic filter. The segments that 
+    survive it are the ones with the strongest evidence. The segments that are added by it 
+    are the ones the generation phase was too conservative to include. The result is a list 
+    that is both rigorous and comprehensive.
+  </p>
+</div>
+
+<img src="img8.png" alt="Validation Layer Flow" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- ECOSYSTEM MAPPING                            -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="ecosystem-mapping"></span>
+<h2>Ecosystem Mapping</h2>
+
+<p>
+  One of the most powerful signals in the generation process is the product's integration 
+  ecosystem. Where a product lives reveals who uses it. The engine maps every integration 
+  to a class of human operators, administrators, and managers.
+</p>
+
+<p>
+  This is not keyword matching. It is structural inference. Salesforce does not just mean 
+  "salespeople." It means revenue operations managers, CRM administrators, sales analysts, 
+  and pipeline architects. Slack does not just mean "teams." It means operations managers, 
+  program leads, internal communications directors, and workflow automation specialists. 
+  Stripe does not just mean "payments." It means finance operations directors, billing 
+  systems managers, and revenue accountants.
+</p>
+
+<p>
+  The engine maintains an internal mapping of platform → role class, continuously refined 
+  by convergent evidence across the platform's entire intelligence corpus. When a product 
+  integrates with a known platform, the engine generates the associated role classes with 
+  ecosystem-level confidence scoring.
+</p>
+
+<img src="img9.png" alt="Integration Ecosystem Map" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CONFIDENCE SCORING                           -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="confidence-scoring"></span>
+<h2>Confidence Scoring</h2>
+
+<p>
+  Not all segments are created equal. The engine scores every candidate on a three-tier 
+  scale based on evidentiary strength. The scoring system is applied consistently across 
+  all five output views.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>Criteria</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>High</strong></td>
+      <td>Directly stated in customer voice and confirmed by independent sources, or convergent across multiple primary signals</td>
+      <td>A testimonial names "VP of Sales" as the buyer; a review site corroborates the same title with different wording</td>
+    </tr>
+    <tr>
+      <td><strong>Medium</strong></td>
+      <td>Strongly implied by primary evidence, or stated in one credible independent source without full convergence</td>
+      <td>A pain point is described as "felt by the onboarding team"; a single review mentions "customer success" in context</td>
+    </tr>
+    <tr>
+      <td><strong>Low</strong></td>
+      <td>Inferred from ecosystem mapping or pattern matching across the corpus, without direct customer voice</td>
+      <td>A Salesforce integration implies "Salesforce administrators"; no customer explicitly names this role</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Confidence is not a measure of importance. A low-confidence segment about an emerging 
+  role — "AI engineering leads" inferred from hiring signals — may be the most strategically 
+  valuable candidate in the list. Confidence simply tells you how much verification the 
+  segment has received — and where to look if you want to verify it further.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Confidence as a Feature</div>
+  <p>
+    Many segmentation tools hide uncertainty. This system surfaces it. A low-confidence 
+    segment with a clear evidence chain is often more actionable than a high-confidence 
+    segment with no chain, because you know exactly what to test and how.
+  </p>
+</div>
+
+<img src="img10.png" alt="Confidence Scoring Visual" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- DATA MODEL                                   -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="data-model"></span>
+<h2>Data Model</h2>
+
+<p>
+  The output is fully structured, designed to feed downstream analysis, visualization, and 
+  generative systems. Every field is typed, every array is bounded, and every nested object 
+  follows a consistent schema. The structure is version-stable and downstream-compatible.
+</p>
+
+<p>
+  The top-level structure organizes the segment list, category summary, and provenance metadata 
+  into a single coherent object, with timestamping and confidence scoring embedded at every 
+  level. The raw evidence corpus is preserved alongside the structured output for audit and 
+  verification.
+</p>
+
+<p>
+  This structure is consumed directly by campaign tools, CRM systems, and custom downstream 
+  workflows. The schema is designed for machine consumption as well as human analysis, with 
+  clean arrays for simple ingestion and detailed objects for deep inspection.
+</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SOURCE TYPES                                 -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="sources"></span>
+<h2>Source Types</h2>
+
+<p>
+  The engine recognizes and tags sources by type, so downstream consumers know whether a 
+  claim came from the company itself, an independent reviewer, or the synthesis process. 
+  This provenance tracking is essential for audit and for strategic decision-making.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Source Type</th>
+      <th>Description</th>
+      <th>Trust Characteristics</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>primary_claim</td><td>Company's own language from website, pricing, or product pages</td><td>High for structure — low for objectivity</td></tr>
+    <tr><td>testimonial</td><td>Direct customer quote from case study, review, or named account</td><td>High for voice — curated by company</td></tr>
+    <tr><td>pain_point</td><td>Problem stated in customer or company language, with role attribution</td><td>High for motivation — check source</td></tr>
+    <tr><td>outcome</td><td>Quantified or specific result claimed by company or customer</td><td>High when quantified — low when vague</td></tr>
+    <tr><td>integration</td><td>Connected platform or tool from integration pages</td><td>High for ecosystem inference</td></tr>
+    <tr><td>hiring_signal</td><td>Open role revealing strategic team direction</td><td>High for future user prediction</td></tr>
+    <tr><td>review_independent</td><td>Third-party review site, forum, or social platform</td><td>High for reality — variable for completeness</td></tr>
+    <tr><td>press_coverage</td><td>News article, funding announcement, or industry analysis</td><td>Medium-high for facts — low for analysis</td></tr>
+    <tr><td>synthesized</td><td>Inferred by the generation engine from convergent evidence</td><td>Low — requires manual verification</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- FOOTER                                       -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="docs-footer">
+  <div>SIGNAL — Candidate Generator</div>
+  <div>Module 4 of the Competitive Intelligence Platform</div>
+</div>
+
+</div><!-- /content -->
+</main><!-- /main -->
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- RIGHT CONTENTS PANEL                       -->
+<!-- ═══════════════════════════════════════════ -->
+<aside class="contents-panel">
+  <div class="contents-title">Contents</div>
+  <a href="#why-generate" class="contents-link active">Why generate candidates?</a>
+  <a href="#how-it-works" class="contents-link level-2">Understanding the value</a>
+  <a href="#architecture" class="contents-link level-2">What the engine produces</a>
+  <a href="#output" class="contents-link level-2">How the pipeline works</a>
+  <a href="#segment-ontology" class="contents-link">Architecture</a>
+  <a href="#evidence-types" class="contents-link">Output Format</a>
+  <a href="#validation-layer" class="contents-link">Segment Ontology</a>
+  <a href="#ecosystem-mapping" class="contents-link">Evidence Types</a>
+  <a href="#confidence-scoring" class="contents-link">The Validation Layer</a>
+  <a href="#data-model" class="contents-link">Ecosystem Mapping</a>
+  <a href="#sources" class="contents-link">Confidence Scoring</a>
+  <a href="#sources" class="contents-link">Data Model</a>
+  <a href="#sources" class="contents-link">Source Types</a>
+</aside>
+
+</div><!-- /docs-shell -->
+
+<script>
+// Smooth scroll + active nav tracking
+const sections = document.querySelectorAll('.section-anchor');
+const contentsLinks = document.querySelectorAll('.contents-link');
+const sidebarLinks = document.querySelectorAll('.sidebar-link');
+
+function onScroll() {
+  let current = '';
+  sections.forEach(sec => {
+    const rect = sec.getBoundingClientRect();
+    if (rect.top <= 140) current = sec.id;
+  });
+
+  contentsLinks.forEach(link => {
+    link.classList.remove('active');
+    const href = link.getAttribute('href');
+    if (href === '#' + current) link.classList.add('active');
+  });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    const href = link.getAttribute('href');
+    if (href === '#' + current) link.classList.add('active');
+  });
+}
+window.addEventListener('scroll', onScroll);
+onScroll();
+</script>
+
+</body>
+</html>

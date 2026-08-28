@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadForge — Phase 3: Precision Distiller & Lookalike Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a0f;--s0:#080d16;--s1:#0c1420;--s2:#101c2c;--s3:#152030;--s4:#1a2838;
+  --border:#1c2d40;--border2:#243850;--text:#c8daea;--text2:#7a9cb8;--dim:#3d5870;--fade:#253545;
+  --amber:#f97316;--amber2:#fb923c;--amber-bg:rgba(249,115,22,.09);--amber-bd:rgba(249,115,22,.24);
+  --cyan:#22d3ee;--cyan-bg:rgba(34,211,238,.07);--cyan-bd:rgba(34,211,238,.22);
+  --green:#4ade80;--green-bg:rgba(74,222,128,.07);--green-bd:rgba(74,222,128,.22);
+  --red:#f87171;--red-bg:rgba(248,113,113,.07);--red-bd:rgba(248,113,113,.22);
+  --purple:#a78bfa;--purple-bg:rgba(167,139,250,.07);--purple-bd:rgba(167,139,250,.22);
+  --yellow:#fbbf24;--yellow-bg:rgba(251,191,36,.07);--yellow-bd:rgba(251,191,36,.22);
+  --pink:#f472b6;--pink-bg:rgba(244,114,182,.07);--pink-bd:rgba(244,114,182,.22);
+  --indigo:#6366f1;--indigo-bg:rgba(99,102,241,.07);--indigo-bd:rgba(99,102,241,.22);
+  --teal:#14b8a6;--teal-bg:rgba(20,184,166,.07);--teal-bd:rgba(20,184,166,.22);
+  --rose:#fb7185;--rose-bg:rgba(251,113,133,.07);--rose-bd:rgba(251,113,133,.22);
+  --grid-line:rgba(34,211,238,.03);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:44px 44px;}
+.topbar{height:46px;background:rgba(8,13,22,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0;z-index:100;position:relative;}
+.logo{font-family:'Oxanium',monospace;font-size:.76rem;font-weight:800;color:var(--amber);letter-spacing:.14em;text-transform:uppercase;}
+.vsep{width:1px;height:18px;background:var(--border);}
+.phase-pill{font-family:'Oxanium',monospace;font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--rose);background:var(--rose-bg);border:1px solid var(--rose-bd);padding:3px 10px;border-radius:20px;}
+.pipe-mini{display:flex;align-items:center;gap:0;margin-left:4px;}
+.pm-step{display:flex;align-items:center;gap:4px;padding:3px 8px;font-family:'Oxanium',monospace;font-size:.56rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--fade);transition:color .3s;white-space:nowrap;}
+.pm-step .pm-dot{width:5px;height:5px;border-radius:50%;background:var(--fade);flex-shrink:0;transition:all .3s;}
+.pm-step.active .pm-dot{background:var(--rose);box-shadow:0 0 6px var(--rose);animation:pulse-dot .8s ease-in-out infinite;}
+.pm-step.done .pm-dot{background:var(--green);}
+.pm-step.active{color:var(--rose);}.pm-step.done{color:var(--green);}
+.pm-arrow{color:var(--border2);font-size:.5rem;}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.65);}}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.topbar-status{display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--dim);}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--fade);}
+.sdot.idle{background:var(--yellow);}.sdot.running{background:var(--rose);animation:sdot-blink .7s ease-in-out infinite;}
+.sdot.done{background:var(--green);}.sdot.err{background:var(--red);}
+@keyframes sdot-blink{0%,100%{opacity:1;}50%{opacity:.15;}}
+.layout{display:flex;height:calc(100vh - 46px);overflow:hidden;}
+.sidebar{width:285px;flex-shrink:0;background:rgba(8,13,22,.93);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;}
+.sidebar::-webkit-scrollbar{width:3px;}.sidebar::-webkit-scrollbar-thumb{background:var(--border2);}
+.sb-sec{border-bottom:1px solid var(--border);}
+.sb-sec-head{padding:9px 13px;display:flex;align-items:center;justify-content:space-between;font-family:'Oxanium',monospace;
+  font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);cursor:pointer;transition:color .15s;user-select:none;}
+.sb-sec-head:hover{color:var(--text2);}
+.sb-sec-body{padding:9px 12px;}
+.sb-row{display:flex;justify-content:space-between;align-items:flex-start;padding:4px 0;border-bottom:1px solid rgba(28,45,64,.4);}
+.sb-row:last-child{border-bottom:none;}
+.sb-k{font-size:.62rem;color:var(--dim);}
+.sb-v{font-size:.64rem;color:var(--text);font-weight:500;text-align:right;word-break:break-all;max-width:148px;}
+.sb-v.c{color:var(--cyan);font-weight:600;}.sb-v.a{color:var(--amber);font-weight:600;}.sb-v.g{color:var(--green);font-weight:600;}
+.sb-v.p{color:var(--purple);font-weight:600;}.sb-v.r{color:var(--rose);font-weight:600;}.sb-v.t{color:var(--teal);font-weight:600;}
+.sb-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;}
+.stag{font-size:.56rem;padding:2px 5px;border-radius:9px;background:var(--s2);border:1px solid var(--border);color:var(--dim);}
+.stag.a{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber2);}
+.stag.c{background:var(--cyan-bg);border-color:var(--cyan-bd);color:var(--cyan);}
+.stag.g{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.stag.p{background:var(--purple-bg);border-color:var(--purple-bd);color:var(--purple);}
+.stag.ro{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose);}
+.stag.t{background:var(--teal-bg);border-color:var(--teal-bd);color:var(--teal);}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px 10px;}
+.metric-tile{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:7px 9px;text-align:center;position:relative;overflow:hidden;}
+.metric-tile::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--border);transition:background .3s;}
+.metric-tile.active::after{background:var(--rose);}.metric-tile.done::after{background:var(--green);}
+.mt-num{font-family:'Oxanium',monospace;font-size:1.15rem;font-weight:800;color:var(--amber);line-height:1;margin-bottom:2px;transition:color .3s;}
+.mt-num.c{color:var(--cyan);}.mt-num.g{color:var(--green);}.mt-num.p{color:var(--purple);}.mt-num.t{color:var(--teal);}.mt-num.r{color:var(--rose);}
+.mt-lbl{font-size:.55rem;color:var(--dim);line-height:1.2;}
+.exec-stats{padding:6px 11px;font-family:'JetBrains Mono',monospace;font-size:.61rem;color:var(--dim);border-top:1px solid var(--border);}
+.exec-stat-row{display:flex;justify-content:space-between;padding:2px 0;}
+.exec-stat-row .v{color:var(--text2);}
+.key-input-row{display:flex;gap:5px;margin-bottom:4px;}
+.key-input{flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:5px 8px;font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text);outline:none;transition:border-color .15s;}
+.key-input:focus{border-color:var(--amber);}.key-input::placeholder{color:var(--fade);}
+.btn-add-key{background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber);border-radius:6px;padding:5px 8px;font-size:.66rem;cursor:pointer;transition:all .15s;font-weight:600;}
+.btn-add-key:hover{background:var(--amber);color:#fff;}
+.key-pill{display:flex;align-items:center;gap:5px;background:var(--s1);border:1px solid var(--border);border-radius:5px;padding:3px 7px;margin-bottom:3px;font-family:'JetBrains Mono',monospace;font-size:.59rem;}
+.key-text{flex:1;color:var(--text2);}.key-usage{color:var(--dim);font-size:.56rem;}.key-health{color:var(--green);font-size:.56rem;}.key-health.err{color:var(--red);}
+.key-del{color:var(--fade);cursor:pointer;padding:0 2px;transition:color .15s;font-weight:bold;}.key-del:hover{color:var(--red);}
+.key-type-label{font-family:'Oxanium',monospace;font-size:.54rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;}
+.key-type-label.groq{color:var(--purple);}.key-type-label.serper{color:var(--cyan);}
+.key-sep{height:6px;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.exec-progress-bar{height:2px;background:var(--border);flex-shrink:0;overflow:hidden;}
+.exec-progress-fill{height:100%;background:linear-gradient(90deg,var(--rose),var(--amber),var(--cyan));transition:width .4s;width:0%;}
+.tabbar{display:flex;align-items:center;background:rgba(8,13,22,.96);border-bottom:1px solid var(--border);padding:0 13px;flex-shrink:0;gap:0;}
+.tab{padding:10px 12px;font-family:'Oxanium',monospace;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:5px;}
+.tab:hover{color:var(--text2);}.tab.active{color:var(--rose);border-bottom-color:var(--rose);}
+.tab .tc{font-size:.52rem;background:var(--s2);border:1px solid var(--border);padding:1px 4px;border-radius:7px;color:var(--dim);min-width:17px;text-align:center;}
+.tab.active .tc{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose);}
+.tab-actions{margin-left:auto;display:flex;gap:5px;align-items:center;}
+.btn-sm{padding:5px 10px;border-radius:7px;font-family:'Oxanium',monospace;font-size:.58rem;font-weight:700;letter-spacing:.05em;cursor:pointer;transition:all .15s;border:none;}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--dim);}
+.btn-ghost:hover{border-color:var(--rose);color:var(--rose);}
+.btn-run{background:linear-gradient(135deg,#c45208,var(--amber));color:#fff;box-shadow:0 2px 12px rgba(249,115,22,.3);font-size:.63rem;}
+.btn-run:hover{box-shadow:0 4px 20px rgba(249,115,22,.5);transform:translateY(-1px);}
+.btn-run:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-pause{background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber);}
+.btn-pause:hover{background:var(--amber);color:#fff;}
+.btn-stop{background:var(--red-bg);border:1px solid var(--red-bd);color:var(--red);}
+.btn-stop:hover{background:var(--red);color:#fff;}
+.tab-content{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.tab-pane{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.tab-pane.active{display:flex;}
+.scrollable{overflow-y:auto;flex:1;padding:15px 17px;}
+.scrollable::-webkit-scrollbar{width:3px;}.scrollable::-webkit-scrollbar-thumb{background:var(--border2);}
+.no-data-panel,.ready-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:50px 40px;text-align:center;}
+.no-data-icon{font-size:2rem;opacity:.35;}
+.no-data-title{font-family:'Oxanium',monospace;font-size:1.05rem;font-weight:700;color:var(--text2);}
+.no-data-sub{font-size:.75rem;color:var(--dim);max-width:340px;line-height:1.6;}
+.btn-back{background:transparent;border:1px solid var(--border2);color:var(--dim);padding:7px 16px;border-radius:8px;font-family:'Oxanium',monospace;font-size:.66rem;font-weight:700;letter-spacing:.06em;cursor:pointer;}
+.btn-back:hover{border-color:var(--text2);color:var(--text2);}
+.btn-execute{background:linear-gradient(135deg,#c45208,var(--amber));color:#fff;border:none;padding:13px 46px;border-radius:11px;font-family:'Oxanium',monospace;font-size:.86rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;box-shadow:0 4px 28px rgba(249,115,22,.3);}
+.btn-execute:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(249,115,22,.45);}
+.btn-execute:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+.cfg-checklist{width:100%;max-width:370px;display:flex;flex-direction:column;gap:4px;}
+.cfg-check{display:flex;align-items:center;gap:9px;padding:7px 11px;background:var(--s1);border:1px solid var(--border);border-radius:8px;font-size:.72rem;}
+.cfg-check .ck{width:14px;height:14px;border-radius:50%;border:1.5px solid;display:flex;align-items:center;justify-content:center;font-size:.51rem;flex-shrink:0;}
+.cfg-check.ok .ck{border-color:var(--green);color:var(--green);background:var(--green-bg);}
+.cfg-check.warn .ck{border-color:var(--yellow);color:var(--yellow);}
+.cfg-check.err .ck{border-color:var(--red);color:var(--red);background:var(--red-bg);}
+.cfg-check.ok{color:var(--text);}.cfg-check.warn{color:var(--yellow);}.cfg-check.err{color:var(--text2);}
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:11px;}
+.dash-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.dash-card-h{padding:7px 11px;background:var(--s2);border-bottom:1px solid var(--border);font-family:'Oxanium',monospace;font-size:.59rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:5px;}
+.dash-card-b{padding:10px 12px;}
+.pipe-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:11px;}
+.pipe-stat{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+.pipe-num{font-family:'Oxanium',monospace;font-size:1.35rem;font-weight:800;color:var(--amber);line-height:1;margin-bottom:2px;}
+.pipe-lbl{font-size:.57rem;color:var(--dim);}
+.funnel-wrap{display:flex;flex-direction:column;gap:3px;margin:7px 0;}
+.funnel-step{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:var(--s0);transition:all .2s;}
+.funnel-step.active{border-color:var(--rose);background:var(--rose-bg);}
+.funnel-step.done{border-color:var(--green);background:var(--green-bg);}
+.funnel-step .f-num{font-family:'Oxanium',monospace;font-size:.98rem;font-weight:800;min-width:32px;text-align:center;}
+.funnel-step.active .f-num{color:var(--rose);}.funnel-step.done .f-num{color:var(--green);}
+.funnel-step .f-label{font-size:.68rem;font-weight:500;flex:1;}
+.funnel-step .f-pct{font-size:.56rem;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+.funnel-arrow{text-align:center;color:var(--dim);font-size:.65rem;padding:1px 0;}
+.log-terminal{flex:1;background:var(--s0);font-family:'JetBrains Mono',monospace;font-size:.66rem;line-height:1.7;padding:11px 14px;overflow-y:auto;}
+.log-terminal::-webkit-scrollbar{width:3px;}.log-terminal::-webkit-scrollbar-thumb{background:var(--border2);}
+.ll{display:flex;gap:7px;word-break:break-all;animation:ll-in .1s ease;}
+@keyframes ll-in{from{opacity:0;transform:translateX(-3px);}to{opacity:1;transform:none;}}
+.lt{color:var(--fade);flex-shrink:0;user-select:none;font-size:.58rem;}
+.lm{flex:1;}
+.l-hd .lm{color:var(--amber2);font-weight:600;}.l-step .lm{color:var(--rose);}.l-ok .lm{color:var(--green);}
+.l-warn .lm{color:var(--yellow);}.l-err .lm{color:var(--red);}.l-data .lm{color:var(--purple);}
+.l-api .lm{color:var(--amber);}.l-info .lm{color:var(--text2);}.l-sep .lm{color:var(--border2);}
+.l-dim .lm{color:var(--dim);padding-left:10px;}.l-result .lm{color:var(--text);padding-left:10px;}
+.l-signal .lm{color:var(--pink);padding-left:10px;}.l-enrich .lm{color:var(--teal);padding-left:10px;}
+.l-intel .lm{color:var(--indigo);padding-left:10px;}.l-lookalike .lm{color:var(--rose);padding-left:10px;font-weight:500;}
+.l-dna .lm{color:var(--cyan);padding-left:10px;}.l-filter .lm{color:var(--yellow);padding-left:10px;}
+.l-distill .lm{color:var(--green);padding-left:10px;}.l-kill .lm{color:var(--red);padding-left:10px;}
+.log-bottom-bar{padding:6px 13px;background:var(--s0);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim);}
+.cursor-blink{display:inline-block;width:6px;height:10px;background:var(--rose);vertical-align:middle;animation:cur .9s step-end infinite;margin-left:2px;}
+@keyframes cur{0%,100%{opacity:1;}50%{opacity:0;}}
+.leads-toolbar{padding:7px 12px;background:var(--s0);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;flex-shrink:0;flex-wrap:wrap;}
+.af-btn{padding:3px 7px;border-radius:11px;font-family:'Oxanium',monospace;font-size:.56rem;font-weight:700;letter-spacing:.05em;cursor:pointer;border:1px solid var(--border2);color:var(--dim);background:transparent;transition:all .12s;text-transform:uppercase;}
+.af-btn.all.active,.af-btn.all:hover{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber);}
+.af-btn.prim.active,.af-btn.prim:hover{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.af-btn.sec.active,.af-btn.sec:hover{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber2);}
+.af-btn.tert.active,.af-btn.tert:hover{background:var(--purple-bg);border-color:var(--purple-bd);color:var(--purple);}
+.af-btn.look.active,.af-btn.look:hover{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose);}
+.sort-select,.score-min-sel{background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:3px 6px;font-family:'JetBrains Mono',monospace;font-size:.61rem;color:var(--text2);outline:none;cursor:pointer;}
+.leads-stats{display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono',monospace;font-size:.59rem;color:var(--dim);padding:4px 12px;background:var(--s1);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap;}
+.leads-stats .sv{color:var(--text2);}.leads-stats .sv.g{color:var(--green);}
+.leads-list{display:flex;flex-direction:column;gap:7px;overflow-y:auto;flex:1;padding:9px 12px;}
+.leads-list::-webkit-scrollbar{width:3px;}.leads-list::-webkit-scrollbar-thumb{background:var(--border2);}
+.empty-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:1;color:var(--dim);font-size:.74rem;text-align:center;}
+.empty-tab-icon{font-size:1.5rem;opacity:.3;}
+.lead-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:border-color .15s,box-shadow .2s;animation:lead-in .2s ease forwards;}
+@keyframes lead-in{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+.lead-card:hover{border-color:var(--border2);box-shadow:0 3px 16px rgba(0,0,0,.3);}
+.lead-card.tier-primary{border-left:3px solid var(--green);}
+.lead-card.tier-secondary{border-left:3px solid var(--amber);}
+.lead-card.tier-tertiary{border-left:3px solid var(--purple);}
+.lead-card.tier-lookalike{border-left:3px solid var(--rose);box-shadow:0 0 10px rgba(251,113,133,.08);}
+.lead-card.enriched-card{border-color:var(--teal-bd);}
+.lc-top{padding:9px 13px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;}
+.lc-domain{font-family:'Oxanium',monospace;font-size:.82rem;font-weight:700;color:var(--text);flex:1;}
+.lc-score{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.lc-score-num{font-family:'Oxanium',monospace;font-size:.82rem;font-weight:800;min-width:28px;text-align:right;}
+.s90{color:var(--green);}.s70{color:var(--amber2);}.s50{color:var(--yellow);}.s30{color:var(--text2);}
+.lc-score-bar{width:52px;height:3px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.lc-score-fill{height:100%;border-radius:2px;transition:width .6s ease;}
+.fill-90{background:linear-gradient(90deg,var(--cyan),var(--green));}.fill-70{background:linear-gradient(90deg,var(--amber),var(--amber2));}
+.fill-50{background:var(--yellow);}.fill-30{background:var(--dim);}
+.lc-meta{padding:0 13px 8px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.match-badge{font-family:'Oxanium',monospace;font-size:.52rem;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:9px;text-transform:uppercase;}
+.mb-primary{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.mb-secondary{background:var(--amber-bg);color:var(--amber2);border:1px solid var(--amber-bd);}
+.mb-tertiary{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-bd);}
+.mb-lookalike{background:var(--rose-bg);color:var(--rose);border:1px solid var(--rose-bd);}
+.enrich-badge{font-family:'Oxanium',monospace;font-size:.51rem;font-weight:700;padding:1px 5px;border-radius:7px;background:var(--teal-bg);border:1px solid var(--teal-bd);color:var(--teal);}
+.sim-badge{display:inline-flex;align-items:center;gap:3px;font-size:.51rem;padding:2px 5px;border-radius:7px;background:var(--rose-bg);border:1px solid var(--rose-bd);color:var(--rose);}
+.sim-num{font-family:'Oxanium',monospace;font-weight:800;}
+.sig-pill{font-size:.55rem;padding:1px 5px;border-radius:6px;background:var(--s2);border:1px solid var(--border);color:var(--dim);}
+.sig-pill.hiring{background:var(--cyan-bg);border-color:var(--cyan-bd);color:var(--cyan);}
+.sig-pill.funding{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.sig-pill.pain{background:var(--red-bg);border-color:var(--red-bd);color:var(--red);}
+.sig-pill.intent{background:var(--indigo-bg);border-color:var(--indigo-bd);color:var(--indigo);}
+.sig-pill.change{background:var(--yellow-bg);border-color:var(--yellow-bd);color:var(--yellow);}
+.sig-pill.email{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber2);}
+.sig-pill.dm{background:var(--purple-bg);border-color:var(--purple-bd);color:var(--purple);}
+.sig-pill.competitor{background:var(--pink-bg);border-color:var(--pink-bd);color:var(--pink);}
+.lc-detail{border-top:1px solid var(--border);padding:10px 13px;display:none;}
+.lc-detail.open{display:block;}
+.detail-snippet{font-size:.69rem;color:var(--text2);line-height:1.55;margin-bottom:7px;padding:7px 9px;background:var(--s0);border-radius:7px;border:1px solid var(--border);font-style:italic;}
+.detail-row{display:flex;gap:6px;margin-bottom:4px;font-size:.67rem;}
+.detail-label{color:var(--dim);flex-shrink:0;width:82px;}.detail-val{color:var(--text2);flex:1;word-break:break-all;}
+.detail-val.em{color:var(--amber2);font-weight:500;}.detail-val.tl{color:var(--teal);font-weight:500;}.detail-val.ro{color:var(--rose);}
+.why-now-box{background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:7px;padding:8px 10px;font-size:.7rem;color:var(--amber2);margin-top:6px;line-height:1.6;}
+.why-now-title{font-family:'Oxanium',monospace;font-size:.56rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--amber);margin-bottom:3px;}
+.why-now-item{padding-left:11px;position:relative;margin-bottom:2px;}
+.why-now-item::before{content:'→';position:absolute;left:0;color:var(--amber);}
+.outreach-box{background:var(--teal-bg);border:1px solid var(--teal-bd);border-radius:7px;padding:7px 10px;font-size:.68rem;color:var(--teal);margin-top:5px;line-height:1.6;}
+.outreach-title{font-family:'Oxanium',monospace;font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.lookalike-explain{background:var(--rose-bg);border:1px solid var(--rose-bd);border-radius:7px;padding:8px 10px;font-size:.69rem;color:var(--rose);margin-top:5px;line-height:1.6;}
+.le-title{font-family:'Oxanium',monospace;font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.score-breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px;}
+.sbd-item{background:var(--s0);border:1px solid var(--border);border-radius:6px;padding:5px 6px;text-align:center;}
+.sbd-label{font-size:.51rem;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;}
+.sbd-val{font-family:'Oxanium',monospace;font-size:.76rem;font-weight:700;}
+.sbd-val.firm{color:var(--cyan);}.sbd-val.tech{color:var(--purple);}.sbd-val.intent{color:var(--green);}.sbd-val.look{color:var(--rose);}
+.lc-actions{display:flex;gap:5px;margin-top:7px;padding-top:7px;border-top:1px solid var(--border);}
+.btn-lc{flex:1;padding:5px;border-radius:6px;font-family:'Oxanium',monospace;font-size:.57rem;font-weight:700;letter-spacing:.04em;cursor:pointer;border:1px solid var(--border2);color:var(--text2);background:transparent;transition:all .12s;text-align:center;}
+.btn-lc:hover{border-color:var(--amber);color:var(--amber);}
+.btn-lc.enrich{background:var(--teal-bg);border-color:var(--teal-bd);color:var(--teal);}
+.btn-lc.enrich:hover{background:var(--teal);color:#fff;}
+.btn-lc.skip{background:var(--red-bg);border-color:var(--red-bd);color:var(--red);}
+.btn-lc.skip:hover{background:var(--red);color:#fff;}
+.btn-lc.keep{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.btn-lc.keep:hover{background:var(--green);color:#fff;}
+.look-panel{padding:15px 17px;display:flex;flex-direction:column;gap:11px;}
+.look-seed-box{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.look-seed-title{font-family:'Oxanium',monospace;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--rose);margin-bottom:8px;}
+.seed-mode-row{display:flex;gap:6px;margin-bottom:8px;}
+.seed-mode-btn{flex:1;padding:7px;border-radius:7px;font-family:'Oxanium',monospace;font-size:.57rem;font-weight:700;letter-spacing:.04em;cursor:pointer;border:1px solid var(--border2);color:var(--dim);background:transparent;transition:all .12s;text-align:center;}
+.seed-mode-btn:hover{border-color:var(--rose);color:var(--rose);}
+.seed-mode-btn.active{background:var(--rose-bg);border-color:var(--rose-bd);color:var(--rose);}
+.seed-textarea{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:7px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--text);outline:none;resize:vertical;min-height:60px;}
+.seed-textarea:focus{border-color:var(--rose);}.seed-textarea::placeholder{color:var(--fade);}
+.dna-extract-box{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.dna-title{font-family:'Oxanium',monospace;font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--cyan);margin-bottom:8px;}
+.dna-traits{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;}
+.dna-trait{padding:2px 8px;border-radius:10px;font-size:.58rem;background:var(--s2);border:1px solid var(--border);color:var(--text2);}
+.dna-trait.strong{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.dna-trait.medium{background:var(--yellow-bg);border-color:var(--yellow-bd);color:var(--yellow);}
+.export-panel{padding:15px 17px;display:flex;flex-direction:column;gap:11px;}
+.export-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.export-card-title{font-family:'Oxanium',monospace;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--amber);margin-bottom:7px;}
+.export-card-desc{font-size:.7rem;color:var(--text2);line-height:1.6;margin-bottom:9px;}
+.export-btn-row{display:flex;gap:6px;flex-wrap:wrap;}
+.export-btn{padding:7px 13px;border-radius:8px;font-family:'Oxanium',monospace;font-size:.59rem;font-weight:700;letter-spacing:.04em;cursor:pointer;border:none;transition:all .15s;}
+.export-btn.csv{background:var(--green-bg);border:1px solid var(--green-bd);color:var(--green);}
+.export-btn.csv:hover{background:var(--green);color:#fff;}
+.export-btn.json{background:var(--cyan-bg);border:1px solid var(--cyan-bd);color:var(--cyan);}
+.export-btn.json:hover{background:var(--cyan);color:#fff;}
+.export-btn.md{background:var(--purple-bg);border:1px solid var(--purple-bd);color:var(--purple);}
+.export-btn.md:hover{background:var(--purple);color:#fff;}
+.export-btn.action{background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber2);}
+.export-btn.action:hover{background:var(--amber);color:#fff;}
+.ap-item{display:flex;gap:6px;padding:5px 0;border-bottom:1px solid rgba(28,45,64,.3);}
+.ap-item:last-child{border-bottom:none;}
+.ap-num{font-family:'Oxanium',monospace;font-size:.61rem;font-weight:800;color:var(--amber);min-width:17px;}
+.ap-text{flex:1;font-size:.7rem;color:var(--text2);}
+.intel-area{width:100%;background:var(--s0);border:1px solid var(--border);border-radius:7px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--text2);line-height:1.6;min-height:180px;resize:vertical;outline:none;}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--s3);border:1px solid var(--border2);border-radius:9px;padding:8px 14px;font-size:.71rem;color:var(--text);z-index:999;opacity:0;transition:opacity .2s;pointer-events:none;font-family:'JetBrains Mono',monospace;}
+.toast.show{opacity:1;}
+.hidden{display:none!important;}
+.spin{display:inline-block;width:9px;height:9px;border:1.5px solid var(--border2);border-top-color:var(--rose);border-radius:50%;animation:sp .65s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+select option{background:var(--s2);color:var(--text);}
+@media(max-width:820px){.sidebar{display:none;}.dash-grid{grid-template-columns:1fr 1fr;}.pipe-stat-grid{grid-template-columns:1fr 1fr;}.score-breakdown{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span class="logo">LeadForge</span>
+  <div class="vsep"></div>
+  <span class="phase-pill">Phase 3 — Precision Distiller</span>
+  <div class="pipe-mini">
+    <div class="pm-step done" id="pm-p1"><div class="pm-dot"></div>P1</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step done" id="pm-p2"><div class="pm-dot"></div>P2</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-filter"><div class="pm-dot"></div>Filter</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-distill"><div class="pm-dot"></div>Distill</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-enrich"><div class="pm-dot"></div>Enrich</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-dna"><div class="pm-dot"></div>DNA</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-lookalike"><div class="pm-dot"></div>Lookalike</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-intel"><div class="pm-dot"></div>Intel</div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-status">
+      <div class="sdot idle" id="sdot"></div>
+      <span id="status-txt">Awaiting execution</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-sec">
+    <div class="sb-sec-head" onclick="toggleSbSec(this)">📋 Pipeline Brief <span>▾</span></div>
+    <div class="sb-sec-body" id="sb-brief"><div style="font-size:.63rem;color:var(--dim);text-align:center;padding:8px 0;">Loading...</div></div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-head" onclick="toggleSbSec(this)">📊 Live Metrics <span>▾</span></div>
+    <div class="metric-grid">
+      <div class="metric-tile" id="mt-in"><div class="mt-num" id="mv-in">0</div><div class="mt-lbl">P2 Leads In</div></div>
+      <div class="metric-tile" id="mt-filtered"><div class="mt-num c" id="mv-filtered">0</div><div class="mt-lbl">Filtered</div></div>
+      <div class="metric-tile" id="mt-distilled"><div class="mt-num g" id="mv-distilled">0</div><div class="mt-lbl">Distilled</div></div>
+      <div class="metric-tile" id="mt-enriched"><div class="mt-num t" id="mv-enriched">0</div><div class="mt-lbl">Enriched</div></div>
+      <div class="metric-tile" id="mt-lookalikes"><div class="mt-num r" id="mv-lookalikes">0</div><div class="mt-lbl">Lookalikes</div></div>
+      <div class="metric-tile" id="mt-final"><div class="mt-num p" id="mv-final">0</div><div class="mt-lbl">Final Pack</div></div>
+    </div>
+    <div class="exec-stats">
+      <div class="exec-stat-row"><span>Stage</span><span class="v" id="ev-stage">Idle</span></div>
+      <div class="exec-stat-row"><span>Queue</span><span class="v" id="ev-queue">0 / 0</span></div>
+      <div class="exec-stat-row"><span>Killed</span><span class="v" id="ev-killed">0</span></div>
+      <div class="exec-stat-row"><span>Elapsed</span><span class="v" id="ev-elapsed">0s</span></div>
+    </div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-head" onclick="toggleSbSec(this)">🔑 API Keys <span>▾</span></div>
+    <div class="sb-sec-body">
+      <div class="key-type-label groq">⚡ Groq Keys</div>
+      <div id="groq-keys-list"></div>
+      <div class="key-input-row">
+        <input type="password" class="key-input" id="groq-key-inp" placeholder="gsk_...">
+        <button class="btn-add-key" onclick="addGroqKey()">+ Add</button>
+      </div>
+      <div class="key-sep"></div>
+      <div class="key-type-label serper">🔍 Serper Keys</div>
+      <div id="serper-keys-list"></div>
+      <div class="key-input-row">
+        <input type="password" class="key-input" id="serper-key-inp" placeholder="Serper key...">
+        <button class="btn-add-key" onclick="addSerperKey()">+ Add</button>
+      </div>
+    </div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-head" onclick="toggleSbSec(this)">⚙ Config <span>▾</span></div>
+    <div class="sb-sec-body">
+      <div class="sb-row"><span class="sb-k">Filter mode</span>
+        <select id="cfg-filter-mode" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.62rem;">
+          <option value="strict">Strict</option><option value="adaptive" selected>Adaptive</option>
+        </select>
+      </div>
+      <div class="sb-row"><span class="sb-k">Min score</span>
+        <input type="number" id="cfg-min-score" value="45" min="0" max="100" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.62rem;width:52px;text-align:right;">
+      </div>
+      <div class="sb-row"><span class="sb-k">Distill target</span>
+        <input type="number" id="cfg-distill-target" value="30" min="5" max="150" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.62rem;width:52px;text-align:right;">
+      </div>
+      <div class="sb-row"><span class="sb-k">Enrich depth</span>
+        <select id="cfg-enrich" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.62rem;">
+          <option value="light">Light</option><option value="deep" selected>Deep</option>
+        </select>
+      </div>
+      <div class="sb-row"><span class="sb-k">Lookalike mode</span>
+        <select id="cfg-lookalike-mode" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.62rem;">
+          <option value="auto" selected>Auto seeds</option><option value="manual">Manual seeds</option>
+        </select>
+      </div>
+      <div class="sb-row"><span class="sb-k">Lookalike target</span>
+        <input type="number" id="cfg-lookalike-count" value="50" min="10" max="200" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.62rem;width:52px;text-align:right;">
+      </div>
+      <div class="sb-row"><span class="sb-k">AI Intel</span>
+        <select id="cfg-intel" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.62rem;">
+          <option value="none">None</option><option value="basic" selected>Basic</option><option value="deep">Deep (AI)</option>
+        </select>
+      </div>
+      <div class="sb-row"><span class="sb-k">Concurrency</span>
+        <select id="cfg-concurrency" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.62rem;">
+          <option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div><!-- /sidebar -->
+
+<!-- MAIN -->
+<div class="main">
+  <div class="exec-progress-bar"><div class="exec-progress-fill" id="exec-prog"></div></div>
+  <div class="tabbar">
+    <div class="tab active" data-tab="dash" onclick="switchTab('dash')">🏠 Dashboard</div>
+    <div class="tab" data-tab="log" onclick="switchTab('log')">▶ Log <span class="tc" id="tc-log">0</span></div>
+    <div class="tab" data-tab="leads" onclick="switchTab('leads')">✦ Leads <span class="tc" id="tc-leads">0</span></div>
+    <div class="tab" data-tab="lookalike" onclick="switchTab('lookalike')">🔮 Lookalike <span class="tc" id="tc-look">0</span></div>
+    <div class="tab" data-tab="export" onclick="switchTab('export')">📤 Export</div>
+    <div class="tab-actions">
+      <button class="btn-sm btn-ghost hidden" id="btn-pause" onclick="togglePause()">Pause</button>
+      <button class="btn-sm btn-stop hidden" id="btn-stop" onclick="stopExec()">Stop</button>
+      <button class="btn-sm btn-run" id="btn-run" onclick="startExecution()">⚡ Execute Phase 3</button>
+    </div>
+  </div>
+  <div class="tab-content">
+    <!-- DASHBOARD -->
+    <div class="tab-pane active" id="tab-dash">
+      <div class="scrollable" id="dash-content"></div>
+    </div>
+    <!-- LOG -->
+    <div class="tab-pane" id="tab-log">
+      <div class="log-terminal" id="log-term"></div>
+      <div class="log-bottom-bar">
+        <span id="log-count-txt">0 events</span>
+        <span><span class="cursor-blink" id="log-cursor"></span></span>
+      </div>
+    </div>
+    <!-- LEADS -->
+    <div class="tab-pane" id="tab-leads">
+      <div class="leads-toolbar">
+        <div style="display:flex;gap:4px;">
+          <button class="af-btn all active" onclick="filterLeads(this,'all')">All</button>
+          <button class="af-btn prim" onclick="filterLeads(this,'primary')">Primary</button>
+          <button class="af-btn sec" onclick="filterLeads(this,'secondary')">Secondary</button>
+          <button class="af-btn tert" onclick="filterLeads(this,'tertiary')">Tertiary</button>
+          <button class="af-btn look" onclick="filterLeads(this,'lookalike')">Lookalike</button>
+        </div>
+        <select class="sort-select" id="sort-select" onchange="renderLeads()">
+          <option value="score">Score ↓</option>
+          <option value="domain">Domain A-Z</option>
+          <option value="signals">Signals ↓</option>
+          <option value="intent">Intent ↓</option>
+          <option value="lookalike">Lookalike% ↓</option>
+        </select>
+        <select class="score-min-sel" id="score-min-sel" onchange="renderLeads()">
+          <option value="0">Min: All</option>
+          <option value="40">Min: 40</option>
+          <option value="55">Min: 55</option>
+          <option value="70">Min: 70</option>
+          <option value="80">Min: 80</option>
+        </select>
+      </div>
+      <div class="leads-stats" id="leads-stats"></div>
+      <div class="leads-list" id="leads-list">
+        <div class="empty-tab"><div class="empty-tab-icon">✦</div>Run Phase 3 to distill & expand leads</div>
+      </div>
+    </div>
+    <!-- LOOKALIKE -->
+    <div class="tab-pane" id="tab-lookalike">
+      <div class="scrollable"><div class="look-panel" id="look-panel">
+        <div class="empty-tab"><div class="empty-tab-icon">🔮</div>Lookalike engine will appear here after execution</div>
+      </div></div>
+    </div>
+    <!-- EXPORT -->
+    <div class="tab-pane" id="tab-export">
+      <div class="scrollable"><div class="export-panel" id="export-panel">
+        <div class="empty-tab"><div class="empty-tab-icon">📤</div>Run execution first to unlock export</div>
+      </div></div>
+    </div>
+  </div>
+</div><!-- /main -->
+</div><!-- /layout -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// LEADFORGE PHASE 3 — PRECISION DISTILLER & LOOKALIKE ENGINE
+// ═══════════════════════════════════════════════════════════
+
+const SERPER_ENDPOINT = 'https://google.serper.dev/search';
+const GROQ_ENDPOINT   = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODEL      = 'llama-3.3-70b-versatile';
+
+// ─── JUNK DOMAIN BLOCKLIST ───
+const JUNK_DOMAINS = new Set([
+  'reddit.com','wikipedia.org','twitter.com','x.com','facebook.com','instagram.com','youtube.com','tiktok.com',
+  'github.com','gitlab.com','stackoverflow.com','medium.com','substack.com','quora.com','yelp.com',
+  'glassdoor.com','indeed.com','ziprecruiter.com','monster.com','lever.co','greenhouse.io','workday.com',
+  'clutch.co','g2.com','capterra.com','getapp.com','softwareadvice.com','trustpilot.com',
+  'crunchbase.com','angellist.co','pitchbook.com','techcrunch.com','venturebeat.com',
+  'forbes.com','businessinsider.com','inc.com','entrepreneur.com','fastcompany.com',
+  'wsj.com','nytimes.com','bloomberg.com','reuters.com','wired.com','theverge.com',
+  'producthunt.com','news.ycombinator.com','indiehackers.com',
+  'amazon.com','ebay.com','walmart.com','apple.com','google.com','microsoft.com',
+  'salesforce.com','oracle.com','sap.com','hubspot.com','zendesk.com','shopify.com',
+  'stripe.com','notion.so','figma.com','slack.com','dropbox.com','twilio.com',
+  'linkedin.com','lnkd.in','blogger.com','wordpress.com','tumblr.com',
+  'meetup.com','eventbrite.com','businesswire.com','prnewswire.com',
+]);
+
+const PAIN_KWS   = ['frustrated','struggling','pain','challenge','problem','issue','difficult','bottleneck','inefficient','manual','workaround','hate','disappointed','limitation','missing','alternative','replacement','switching','migrating','moving away','broken','slow','expensive'];
+const CHANGE_KWS = ['hiring','new role','expanding','growing team','launched','announced','funding round','seed','series a','series b','raised','investment','backed by','acquired','merger','pivot','rebranded'];
+const INTENT_KWS = ['looking for','seeking','need','want','evaluating','considering','comparison','vs','versus','better than','alternative to','recommendation','suggest','tool for','software for','platform for'];
+
+// ─── STATE ───
+const ST = {
+  phase1: null, phase2Leads: [], persona: null,
+  filteredLeads: [], distilledLeads: [], enrichedLeads: [],
+  lookalikeDNA: null, lookalikeCandidates: [], finalLeads: [],
+  killedLeads: [],
+  apiKeys: { groq:[], serper:[], groqIdx:0, serperIdx:0, serperUsage:{}, groqUsage:{} },
+  status: 'idle', startTime: null,
+  exec: { stopReq:false, pauseReq:false, paused:false },
+  metrics: { in:0, filtered:0, distilled:0, enriched:0, lookalikes:0, final:0, killed:0 },
+  logCount: 0, elapsedTimer: null,
+  activeFilter: 'all',
+};
+
+// ─── SEMAPHORE ───
+class Semaphore {
+  constructor(max){this.max=max;this.cur=0;this.q=[];}
+  async acquire(){if(this.cur<this.max){this.cur++;return;}await new Promise(r=>this.q.push(r));this.cur++;}
+  release(){this.cur--;if(this.q.length)this.q.shift()();}
+}
+
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+// ─── INIT ───
+window.addEventListener('DOMContentLoaded', () => {
+  loadAPIKeys();
+  loadPhase1Data();
+  loadPhase2Data();
+  loadFinalLeads();
+  renderSidebar();
+  renderLookalikePanel();
+  renderExportPanel();
+  startElapsedTimer();
+});
+
+function loadPhase1Data() {
+  try {
+    const raw = localStorage.getItem('leadforge_phase1');
+    if (!raw) return;
+    ST.phase1 = JSON.parse(raw);
+    // Inherit API keys from phase1
+    if (ST.phase1.api_keys) {
+      const ak = ST.phase1.api_keys;
+      if (ak.groq) ST.apiKeys.groq = [...new Set([...ST.apiKeys.groq, ...(Array.isArray(ak.groq)?ak.groq:[ak.groq])])];
+      if (ak.serper) ST.apiKeys.serper = [...new Set([...ST.apiKeys.serper, ...(Array.isArray(ak.serper)?ak.serper:[ak.serper])])];
+    }
+    // Also try leadforge_keys
+    const kraw = localStorage.getItem('leadforge_keys');
+    if (kraw) {
+      const k = JSON.parse(kraw);
+      if (k.ai_key?.startsWith('gsk_') && !ST.apiKeys.groq.includes(k.ai_key)) ST.apiKeys.groq.push(k.ai_key);
+      if (k.serper_key && !ST.apiKeys.serper.includes(k.serper_key)) ST.apiKeys.serper.push(k.serper_key);
+    }
+    saveAPIKeys();
+    renderKeyLists();
+  } catch(e) { console.error('phase1 load error', e); }
+}
+
+function loadPhase2Data() {
+  try {
+    const raw = localStorage.getItem('leadforge_leads_phase2');
+    if (!raw) { showNoDashboard(); return; }
+    ST.phase2Leads = JSON.parse(raw) || [];
+    ST.metrics.in = ST.phase2Leads.length;
+    setMetric('in', ST.metrics.in);
+    showReadyDashboard();
+    setPipeStep('pm-p1','done'); setPipeStep('pm-p2','done');
+    setStatus('idle', `${ST.phase2Leads.length} Phase 2 leads loaded — ready`);
+  } catch(e) {
+    console.error('phase2 load error', e);
+    showNoDashboard();
+  }
+}
+
+function loadFinalLeads() {
+  try {
+    const raw = localStorage.getItem('leadforge_phase3_final');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data && data.leads && data.leads.length > 0) {
+      ST.finalLeads = data.leads;
+      ST.lookalikeCandidates = data.leads.filter(l => l.isLookalike);
+      ST.metrics.final = data.leads.length;
+      ST.metrics.lookalikes = ST.lookalikeCandidates.length;
+      updateAllMetrics();
+      renderLeads();
+      renderLookalikePanel();
+      renderExportPanel();
+      updateTabCounts();
+    }
+  } catch(e) {}
+}
+
+// ─── API KEYS ───
+function loadAPIKeys() {
+  try {
+    const raw = localStorage.getItem('lf_p2_keys') || localStorage.getItem('lf_p3_keys');
+    if (raw) { const k = JSON.parse(raw); ST.apiKeys.groq = k.groq||[]; ST.apiKeys.serper = k.serper||[]; }
+  } catch(e) {}
+  renderKeyLists();
+}
+function saveAPIKeys() {
+  localStorage.setItem('lf_p3_keys', JSON.stringify({ groq: ST.apiKeys.groq, serper: ST.apiKeys.serper }));
+}
+function addGroqKey() {
+  const inp = document.getElementById('groq-key-inp');
+  const k = inp.value.trim();
+  if (!k) return toast('Enter a key');
+  if (ST.apiKeys.groq.includes(k)) return toast('Key already added');
+  ST.apiKeys.groq.push(k); inp.value = '';
+  saveAPIKeys(); renderKeyLists(); toast('Groq key added'); updateReadyCheck();
+}
+function addSerperKey() {
+  const inp = document.getElementById('serper-key-inp');
+  const k = inp.value.trim();
+  if (!k) return toast('Enter a key');
+  if (ST.apiKeys.serper.includes(k)) return toast('Key already added');
+  ST.apiKeys.serper.push(k); inp.value = '';
+  saveAPIKeys(); renderKeyLists(); toast('Serper key added'); updateReadyCheck();
+}
+function removeKey(type, idx) {
+  if (type==='groq') ST.apiKeys.groq.splice(idx,1);
+  else ST.apiKeys.serper.splice(idx,1);
+  saveAPIKeys(); renderKeyLists(); updateReadyCheck();
+}
+function renderKeyLists() {
+  renderKeyList('groq-keys-list', ST.apiKeys.groq, 'groq');
+  renderKeyList('serper-keys-list', ST.apiKeys.serper, 'serper');
+}
+function renderKeyList(elId, keys, type) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!keys.length) { el.innerHTML = `<div style="font-size:.6rem;color:var(--dim);padding:3px 0;">No keys added</div>`; return; }
+  el.innerHTML = keys.map((k,i) => {
+    const usage = type==='serper' ? (ST.apiKeys.serperUsage[k]||0) : (ST.apiKeys.groqUsage[k]||0);
+    const shown = k.slice(0,8)+'…'+k.slice(-4);
+    return `<div class="key-pill"><span class="key-text">${esc(shown)}</span><span class="key-usage">${usage} uses</span><span class="key-health">✓</span><span class="key-del" onclick="removeKey('${type}',${i})">✕</span></div>`;
+  }).join('');
+}
+function nextGroqKey() {
+  const k = ST.apiKeys.groq;
+  if (!k.length) throw new Error('No Groq keys configured');
+  let best=0, bestU=Infinity;
+  for (let i=0;i<k.length;i++) { const u=ST.apiKeys.groqUsage[k[i]]||0; if(u<bestU){bestU=u;best=i;} }
+  const key=k[best]; ST.apiKeys.groqUsage[key]=(ST.apiKeys.groqUsage[key]||0)+1; return key;
+}
+function nextSerperKey() {
+  const k = ST.apiKeys.serper;
+  if (!k.length) throw new Error('No Serper keys. Add one in sidebar.');
+  const key = k[ST.apiKeys.serperIdx % k.length];
+  ST.apiKeys.serperIdx = (ST.apiKeys.serperIdx+1) % k.length;
+  ST.apiKeys.serperUsage[key] = (ST.apiKeys.serperUsage[key]||0)+1;
+  return key;
+}
+
+// ─── LOGGING ───
+function ts() { const n=new Date(); return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`; }
+function log(msg, cls='l-info') {
+  const el = document.getElementById('log-term');
+  if (!el) return;
+  ST.logCount++;
+  const div = document.createElement('div');
+  div.className = `ll ${cls}`;
+  div.innerHTML = `<span class="lt">${ts()}</span><span class="lm">${esc(msg)}</span>`;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+  document.getElementById('log-count-txt').textContent = `${ST.logCount} events`;
+  updateTabCount('tc-log', ST.logCount);
+}
+function logHd(msg)    { log('══ '+msg+' ══', 'l-hd'); }
+function logSep()      { log('─'.repeat(52), 'l-sep'); }
+function logOk(msg)    { log(msg, 'l-ok'); }
+function logWarn(msg)  { log('⚠ '+msg, 'l-warn'); }
+function logErr(msg)   { log('✗ '+msg, 'l-err'); }
+function logStep(msg)  { log(msg, 'l-step'); }
+function logAPI(msg)   { log(msg, 'l-api'); }
+function logData(msg)  { log(msg, 'l-data'); }
+function logDNA(msg)   { log(msg, 'l-dna'); }
+function logLook(msg)  { log(msg, 'l-lookalike'); }
+function logEnrich(msg){ log(msg, 'l-enrich'); }
+function logIntel(msg) { log(msg, 'l-intel'); }
+function logFilter(msg){ log(msg, 'l-filter'); }
+function logDistill(m) { log(m, 'l-distill'); }
+function logKill(msg)  { log(msg, 'l-kill'); }
+
+// ─── UI HELPERS ───
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab===name));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id===`tab-${name}`));
+}
+function toggleSbSec(head) {
+  const body = head.nextElementSibling;
+  if (!body) return;
+  const hidden = body.style.display === 'none';
+  body.style.display = hidden ? '' : 'none';
+  head.querySelector('span').textContent = hidden ? '▾' : '▸';
+}
+function setPipeStep(id, state) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('active','done');
+  if (state) el.classList.add(state);
+}
+function setStatus(state, txt) {
+  const dot = document.getElementById('sdot');
+  const span = document.getElementById('status-txt');
+  dot.className = `sdot ${state}`;
+  span.textContent = txt;
+}
+function setMetric(key, val) {
+  const el = document.getElementById(`mv-${key}`);
+  if (el) el.textContent = val;
+}
+function updateAllMetrics() {
+  Object.entries(ST.metrics).forEach(([k,v]) => setMetric(k, v));
+}
+function updateTabCount(id, n) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = n;
+}
+function updateTabCounts() {
+  updateTabCount('tc-leads', ST.finalLeads.length);
+  updateTabCount('tc-look', ST.lookalikeCandidates.length);
+  updateTabCount('tc-log', ST.logCount);
+}
+function setProgress(pct) {
+  const el = document.getElementById('exec-prog');
+  if (el) el.style.width = `${Math.min(100,pct)}%`;
+}
+function startElapsedTimer() {
+  setInterval(() => {
+    if (ST.startTime && ST.status === 'running') {
+      const s = Math.floor((Date.now()-ST.startTime)/1000);
+      document.getElementById('ev-elapsed').textContent = s >= 60 ? `${Math.floor(s/60)}m${s%60}s` : `${s}s`;
+    }
+  }, 1000);
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+function getCfg(id) {
+  const el = document.getElementById(`cfg-${id}`);
+  if (!el) return null;
+  const v = el.value;
+  return isNaN(v) ? v : Number(v);
+}
+function updateReadyCheck() { if (ST.phase2Leads.length > 0) showReadyDashboard(); }
+
+// ─── DOMAIN HELPERS ───
+function extractDomain(url) {
+  try { return new URL(url.startsWith('http')?url:'https://'+url).hostname.toLowerCase().replace(/^www\./,''); }
+  catch { return url.toLowerCase().replace(/^www\./,''); }
+}
+function isJunk(domain) {
+  if (JUNK_DOMAINS.has(domain)) return true;
+  if (['.gov','.edu','.mil'].some(s=>domain.endsWith(s))) return true;
+  if (/^(blog|news|forum|wiki|press|media|magazine|directory|listing)\./.test(domain)) return true;
+  return false;
+}
+function extractEmails(text) {
+  const re = /[\w.+-]+@[\w-]+\.\w{2,}/g;
+  return [...new Set((text.match(re)||[]).filter(e => !e.includes('example') && !e.includes('noreply') && !e.includes('no-reply')))];
+}
+function detectSignals(text) {
+  const t = text.toLowerCase(); const sigs = [];
+  if (PAIN_KWS.some(k=>t.includes(k))) sigs.push('pain');
+  if (CHANGE_KWS.some(k=>t.includes(k))) sigs.push('change');
+  if (INTENT_KWS.some(k=>t.includes(k))) sigs.push('intent');
+  if (/hiring|job opening|we.re growing|join our team/.test(t)) sigs.push('hiring');
+  if (/raised|funding|seed|series [abc]|investor/.test(t)) sigs.push('funding');
+  if (/expand|scaling|growing|launched|announces/.test(t)) sigs.push('growth');
+  if (/ceo|founder|co-founder|president|owner/.test(t)) sigs.push('dm');
+  if (extractEmails(text).length > 0) sigs.push('email');
+  if (/competitor|alternative|vs |versus/.test(t)) sigs.push('competitor');
+  return [...new Set(sigs)];
+}
+
+// ─── DASHBOARD ───
+function showNoDashboard() {
+  document.getElementById('dash-content').innerHTML = `
+  <div class="no-data-panel">
+    <div class="no-data-icon">⚠</div>
+    <div class="no-data-title">Phase 2 Data Not Found</div>
+    <div class="no-data-sub">Phase 3 requires completed Phase 2 leads. Run ph2.html first, then return here.</div>
+    <button class="btn-back" onclick="window.location.href='ph2_1.html'">← Back to Phase 2</button>
+  </div>`;
+  setStatus('err','No Phase 2 data');
+  document.getElementById('btn-run').disabled = true;
+}
+
+function showReadyDashboard() {
+  const p1 = ST.phase1 || {};
+  const leads = ST.phase2Leads;
+  const hasGroq = ST.apiKeys.groq.length > 0;
+  const hasSerper = ST.apiKeys.serper.length > 0;
+  const avgScore = leads.length ? Math.round(leads.reduce((s,l)=>s+(l.priority_score||0),0)/leads.length) : 0;
+  const highQ = leads.filter(l=>(l.priority_score||0)>=70).length;
+  const enriched = leads.filter(l=>l.enriched).length;
+  const archs = p1.archetypes||[];
+  const primary = archs.filter(a=>a.priority==='PRIMARY');
+
+  document.getElementById('dash-content').innerHTML = `
+  <div style="padding:18px 20px;">
+  <div class="pipe-stat-grid">
+    <div class="pipe-stat"><div class="pipe-num">${leads.length}</div><div class="pipe-lbl">P2 Leads In</div></div>
+    <div class="pipe-stat"><div class="pipe-num" style="color:var(--green)">${highQ}</div><div class="pipe-lbl">High Quality (≥70)</div></div>
+    <div class="pipe-stat"><div class="pipe-num" style="color:var(--cyan)">${avgScore}</div><div class="pipe-lbl">Avg Score</div></div>
+    <div class="pipe-stat"><div class="pipe-num" style="color:var(--teal)">${enriched}</div><div class="pipe-lbl">Pre-Enriched</div></div>
+  </div>
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="dash-card-h" style="color:var(--rose);">🔬 Filtration Plan</div>
+      <div class="dash-card-b">
+        <div class="funnel-wrap" id="dash-funnel">
+          <div class="funnel-step" id="fn-input"><span class="f-num">${leads.length}</span><span class="f-label">Phase 2 Leads</span><span class="f-pct">100%</span></div>
+          <div class="funnel-arrow">↓</div>
+          <div class="funnel-step" id="fn-filter"><span class="f-num" id="fn-filter-n">~${Math.round(leads.length*.65)}</span><span class="f-label">After Filtration</span><span class="f-pct">est.</span></div>
+          <div class="funnel-arrow">↓</div>
+          <div class="funnel-step" id="fn-distill"><span class="f-num" id="fn-distill-n">~${getCfg('distill-target')}</span><span class="f-label">Distilled Best</span><span class="f-pct">target</span></div>
+          <div class="funnel-arrow">↓</div>
+          <div class="funnel-step" id="fn-look"><span class="f-num" id="fn-look-n">~${getCfg('lookalike-count')}</span><span class="f-label">Lookalike Expansion</span><span class="f-pct">target</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-h" style="color:var(--amber);">📋 ICP Context</div>
+      <div class="dash-card-b" style="font-size:.69rem;line-height:1.6;">
+        <div style="margin-bottom:5px;"><span style="color:var(--dim);">Company:</span> <span style="color:var(--text);font-weight:600;">${esc(p1.company||'Unknown')}</span></div>
+        <div style="margin-bottom:5px;"><span style="color:var(--dim);">Product:</span> <span style="color:var(--text2);">${esc(p1.product?.tagline||p1.product?.name||'—')}</span></div>
+        <div style="margin-bottom:5px;"><span style="color:var(--dim);">ICP Score:</span> <span style="color:var(--amber);font-weight:700;">${p1.icp_validation?.score||'—'}</span></div>
+        <div><span style="color:var(--dim);">Primary Archetypes:</span><br>
+        ${primary.slice(0,2).map(a=>`<span style="color:var(--green);font-size:.64rem;">• ${esc(a.name)}</span><br>`).join('')||'<span style="color:var(--dim);">None defined</span>'}</div>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-h" style="color:var(--cyan);">✅ Pre-flight Check</div>
+      <div class="dash-card-b">
+        <div class="cfg-checklist">
+          <div class="cfg-check ${leads.length>0?'ok':'err'}"><div class="ck">${leads.length>0?'✓':'✗'}</div>Phase 2 leads (${leads.length})</div>
+          <div class="cfg-check ${p1.company?'ok':'warn'}"><div class="ck">${p1.company?'✓':'!'}  </div>Phase 1 context ${p1.company?'loaded':'missing'}</div>
+          <div class="cfg-check ${hasSerper?'ok':'err'}" id="chk-serper"><div class="ck">${hasSerper?'✓':'✗'}</div>Serper key ${hasSerper?'ready':'required'}</div>
+          <div class="cfg-check ${hasGroq?'ok':'warn'}" id="chk-groq"><div class="ck">${hasGroq?'✓':'!'}  </div>Groq key ${hasGroq?'ready':'optional (AI off)'}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ready-panel" style="padding:20px 0;">
+    <div style="font-family:'Oxanium',monospace;font-size:1rem;font-weight:700;color:var(--text);">Phase 3 Intelligence Engine Ready</div>
+    <div style="font-size:.78rem;color:var(--text2);max-width:500px;text-align:center;line-height:1.65;">
+      Filtration → Distillation → Deep Enrichment → <strong style="color:var(--rose);">Lookalike Expansion</strong><br>
+      The lookalike engine will extract firmographic DNA from your best leads and hunt for dozens of structurally similar companies you've never thought to search for.
+    </div>
+    <button class="btn-execute" id="btn-execute-main" onclick="startExecution()" ${!hasSerper?'disabled':''}>
+      ⚡ Execute Phase 3
+    </button>
+    ${!hasSerper?'<div style="background:var(--red-bg);border:1px solid var(--red-bd);border-radius:8px;padding:8px 14px;font-size:.72rem;color:var(--red);">⚠ Add a Serper key in the sidebar to enable execution</div>':''}
+  </div>
+  </div>`;
+}
+function renderSidebar() {
+  const p = ST.phase1;
+  const el = document.getElementById('sb-brief');
+  if (!el) return;
+  if (!p) { el.innerHTML = '<div style="font-size:.62rem;color:var(--dim);">No Phase 1 data</div>'; return; }
+  const inds = (p.icp?.industries||[]).slice(0,3);
+  const locs = (p.icp?.locations||[]).slice(0,2);
+  const dms  = (p.decision_makers?.primary||[]).slice(0,3);
+  el.innerHTML = `
+    <div class="sb-row"><span class="sb-k">Company</span><span class="sb-v">${esc(p.company||'?')}</span></div>
+    <div class="sb-row"><span class="sb-k">Tier</span><span class="sb-v a">${(p.tier||'—').replace('_',' ')}</span></div>
+    <div class="sb-row"><span class="sb-k">ICP Score</span><span class="sb-v g">${p.icp_validation?.score||'—'}</span></div>
+    <div class="sb-row"><span class="sb-k">Archetypes</span><span class="sb-v c">${(p.archetypes||[]).length}</span></div>
+    <div style="margin-top:6px;"><div class="sb-k" style="margin-bottom:3px;">Industries</div>
+      <div class="sb-tags">${inds.map(i=>`<span class="stag a">${esc(i)}</span>`).join('')||'<span class="stag">—</span>'}</div></div>
+    <div style="margin-top:5px;"><div class="sb-k" style="margin-bottom:3px;">Locations</div>
+      <div class="sb-tags">${locs.map(l=>`<span class="stag c">${esc(l)}</span>`).join('')||'<span class="stag">—</span>'}</div></div>
+    <div style="margin-top:5px;"><div class="sb-k" style="margin-bottom:3px;">Decision Makers</div>
+      <div class="sb-tags">${dms.map(d=>`<span class="stag g">${esc(d)}</span>`).join('')||'<span class="stag">—</span>'}</div></div>`;
+}
+
+// ─── EXECUTION CONTROLS ───
+function showExecControls(show) {
+  document.getElementById('btn-pause').classList.toggle('hidden',!show);
+  document.getElementById('btn-stop').classList.toggle('hidden',!show);
+  document.getElementById('btn-run').disabled = show;
+}
+function togglePause() {
+  if (!ST.exec.paused) {
+    ST.exec.pauseReq = true; ST.exec.paused = true;
+    document.getElementById('btn-pause').textContent = 'Resume';
+    setStatus('running','Paused — click Resume');
+    log('⏸ Execution paused by user', 'l-warn');
+  } else {
+    ST.exec.pauseReq = false; ST.exec.paused = false;
+    document.getElementById('btn-pause').textContent = 'Pause';
+    setStatus('running','Resuming...');
+    log('▶ Execution resumed', 'l-ok');
+  }
+}
+function stopExec() {
+  ST.exec.stopReq = true;
+  document.getElementById('btn-stop').disabled = true;
+  log('⏹ Stop requested — finishing current batch...', 'l-warn');
+  setStatus('idle','Stopping...');
+}
+async function waitIfPaused() {
+  while (ST.exec.paused && !ST.exec.stopReq) { await sleep(300); }
+}
+
+// ════════════════════════════════════════════════════════════
+// MAIN EXECUTION PIPELINE
+// ════════════════════════════════════════════════════════════
+async function startExecution() {
+  if (!ST.phase2Leads.length) return toast('No Phase 2 leads to process');
+  if (!ST.apiKeys.serper.length) return toast('Add a Serper key first');
+
+  switchTab('log');
+  ST.status = 'running';
+  ST.startTime = Date.now();
+  ST.exec.stopReq = false; ST.exec.pauseReq = false; ST.exec.paused = false;
+  ST.filteredLeads=[]; ST.distilledLeads=[]; ST.enrichedLeads=[];
+  ST.lookalikeCandidates=[]; ST.finalLeads=[]; ST.killedLeads=[];
+  ST.metrics = { in:ST.phase2Leads.length, filtered:0, distilled:0, enriched:0, lookalikes:0, final:0, killed:0 };
+  ST.logCount = 0;
+  document.getElementById('log-term').innerHTML = '';
+  setProgress(0);
+  setStatus('running','Initializing...');
+  showExecControls(true);
+
+  logSep();
+  logHd('LEADFORGE PHASE 3 — PRECISION DISTILLER & LOOKALIKE ENGINE v1.0');
+  logSep();
+  log(`[CONFIG] Filter: ${getCfg('filter-mode')} | Min score: ${getCfg('min-score')} | Distill: ${getCfg('distill-target')} leads`,'l-info');
+  log(`[CONFIG] Enrich: ${getCfg('enrich')} | Lookalike: ${getCfg('lookalike-count')} targets | Intel: ${getCfg('intel')}`,'l-info');
+  log(`[CONFIG] Groq keys: ${ST.apiKeys.groq.length} | Serper keys: ${ST.apiKeys.serper.length}`,'l-info');
+  log(`[INPUT] ${ST.phase2Leads.length} Phase 2 leads loaded into pipeline`,'l-info');
+  logSep();
+
+  try {
+    // STEP 1 — FILTRATION
+    if (ST.exec.stopReq) { finalize(); return; }
+    await runFiltration();
+    setProgress(12);
+    if (ST.exec.stopReq) { finalize(); return; }
+
+    // STEP 2 — DISTILLATION
+    await runDistillation();
+    setProgress(22);
+    if (ST.exec.stopReq) { finalize(); return; }
+
+    // STEP 3 — DEEP ENRICHMENT
+    await runDeepEnrichment();
+    setProgress(42);
+    if (ST.exec.stopReq) { finalize(); return; }
+
+    // STEP 4 — DNA EXTRACTION
+    await runDNAExtraction();
+    setProgress(52);
+    if (ST.exec.stopReq) { finalize(); return; }
+
+    // STEP 5 — LOOKALIKE ENGINE
+    await runLookalikeEngine();
+    setProgress(80);
+    if (ST.exec.stopReq) { finalize(); return; }
+
+    // STEP 6 — FINAL SCORING & INTEL
+    await runFinalScoring();
+    setProgress(95);
+
+    finalize();
+  } catch(e) {
+    logErr(`Pipeline error: ${e.message}`);
+    console.error(e);
+    finalize(true);
+  }
+}
+
+function finalize(hasError=false) {
+  setProgress(100);
+  const allLeads = [...ST.enrichedLeads, ...ST.lookalikeCandidates];
+  ST.finalLeads = allLeads.sort((a,b)=>(b.finalScore||0)-(a.finalScore||0));
+  ST.metrics.final = ST.finalLeads.length;
+  updateAllMetrics();
+
+  // Save to localStorage
+  try {
+    localStorage.setItem('leadforge_phase3_final', JSON.stringify({
+      leads: ST.finalLeads,
+      dna: ST.lookalikeDNA,
+      meta: { timestamp: Date.now(), total: ST.finalLeads.length, lookalikes: ST.lookalikeCandidates.length },
+    }));
+    logOk(`✓ Saved ${ST.finalLeads.length} leads to localStorage`);
+  } catch(e) { logWarn(`Storage write error: ${e.message}`); }
+
+  logSep();
+  logHd(hasError ? 'PHASE 3 COMPLETED (with errors)' : 'PHASE 3 COMPLETE ✓');
+  log(`  Total final leads: ${ST.finalLeads.length}`,'l-ok');
+  log(`  Distilled originals: ${ST.enrichedLeads.length}`,'l-ok');
+  log(`  Lookalike discoveries: ${ST.lookalikeCandidates.length}`,'l-ok');
+  logSep();
+
+  ST.status = 'done';
+  setStatus('done', `Done — ${ST.finalLeads.length} leads in pack`);
+  showExecControls(false);
+  document.getElementById('btn-run').disabled = false;
+  document.getElementById('btn-run').textContent = '↺ Re-run Phase 3';
+
+  renderLeads();
+  renderLookalikePanel();
+  renderExportPanel();
+  updateTabCounts();
+  setPipeStep('pm-intel','done');
+  toast(`Phase 3 complete — ${ST.finalLeads.length} leads ready`);
+}
+
+// ════════════════════════════════════════════════════════════
+// STEP 1 — FILTRATION ENGINE
+// ════════════════════════════════════════════════════════════
+async function runFiltration() {
+  setPipeStep('pm-filter','active');
+  logSep();
+  logHd('STEP 1 — FILTRATION ENGINE');
+  log('  Applying inclusion/exclusion criteria from Phase 1...','l-step');
+  await sleep(150);
+
+  const p1 = ST.phase1 || {};
+  const exclusions    = (p1.exclusions||[]).map(e=>e.toLowerCase());
+  const inclInds      = (p1.icp?.industries||[]).map(i=>i.toLowerCase());
+  const inclLocs      = (p1.icp?.locations||[]);
+  const minEmp        = p1.icp?.min_employees || 0;
+  const maxEmp        = p1.icp?.max_employees || 999999;
+  const competitors   = (p1.competitors?.main||[]).map(c=>c.toLowerCase());
+  const filterMode    = getCfg('filter-mode');
+  const minScore      = getCfg('min-score');
+
+  let kept=0, killed=0, killReasons={};
+
+  for (const lead of ST.phase2Leads) {
+    await waitIfPaused();
+    if (ST.exec.stopReq) break;
+
+    const domain   = lead.domain || extractDomain(lead.primary_url||'');
+    const text     = `${lead.company_name||''} ${domain} ${(lead.signals||[]).join(' ')} ${lead.why_now||''}`.toLowerCase();
+    const score    = lead.priority_score || 0;
+    const signals  = lead.signals || [];
+
+    let pass = true, reason = '';
+
+    // HARD KILLS
+    if (isJunk(domain)) {
+      pass=false; reason='junk domain';
+    } else if (exclusions.some(ex => domain.includes(ex) || text.includes(ex))) {
+      pass=false; reason='exclusion match';
+    } else if (score < minScore) {
+      pass=false; reason=`score ${score} < min ${minScore}`;
+    }
+
+    // ADAPTIVE MODE — relax rules for high-signal leads
+    if (!pass && filterMode === 'adaptive') {
+      const highSignal = signals.some(s=>['pain','intent','funding','hiring'].includes(s));
+      if (highSignal && score >= minScore * 0.8 && reason !== 'junk domain' && reason !== 'exclusion match') {
+        pass = true; reason = '';
+        logFilter(`  ~ Adaptive rescue: ${domain} (${reason} → high signal)`);
+      }
+    }
+
+    if (pass) {
+      ST.filteredLeads.push({ ...lead, domain, filterPass: true });
+      kept++;
+    } else {
+      ST.killedLeads.push({ ...lead, domain, filterPass: false, killReason: reason });
+      killReasons[reason] = (killReasons[reason]||0)+1;
+      killed++;
+    }
+
+    document.getElementById('ev-queue').textContent = `${kept+killed} / ${ST.phase2Leads.length}`;
+    document.getElementById('ev-killed').textContent = killed;
+  }
+
+  ST.metrics.filtered = ST.filteredLeads.length;
+  setMetric('filtered', ST.metrics.filtered);
+  logOk(`  ✓ Filtration complete: ${kept} kept, ${killed} killed`);
+  if (Object.keys(killReasons).length > 0) {
+    Object.entries(killReasons).forEach(([r,c]) => logFilter(`    → ${r}: ${c}`));
+  }
+  // Update funnel
+  const fnEl = document.getElementById('fn-filter-n');
+  if (fnEl) fnEl.textContent = kept;
+  const fnStep = document.getElementById('fn-filter');
+  if (fnStep) fnStep.classList.add('done');
+  setPipeStep('pm-filter','done');
+  await sleep(100);
+}
+
+// ════════════════════════════════════════════════════════════
+// STEP 2 — DISTILLATION ENGINE
+// ════════════════════════════════════════════════════════════
+async function runDistillation() {
+  setPipeStep('pm-distill','active');
+  logSep();
+  logHd('STEP 2 — DISTILLATION ENGINE');
+  await sleep(100);
+
+  const leads = ST.filteredLeads;
+  const target = getCfg('distill-target') || 30;
+
+  // Analyze quality distribution
+  const scores = leads.map(l=>l.priority_score||0);
+  const avg = scores.length ? scores.reduce((a,b)=>a+b,0)/scores.length : 0;
+  const pct70plus = scores.filter(s=>s>=70).length / (scores.length||1);
+  const pct55plus = scores.filter(s=>s>=55).length / (scores.length||1);
+
+  log(`  Quality distribution: avg=${avg.toFixed(1)}, ≥70: ${(pct70plus*100).toFixed(0)}%, ≥55: ${(pct55plus*100).toFixed(0)}%`,'l-info');
+
+  let cutoff = 45;
+  if (pct70plus >= 0.4) {
+    // Mostly high quality — be generous
+    cutoff = 55;
+    logDistill('  ✦ High-quality distribution detected — using generous cut (≥55)');
+  } else if (pct55plus < 0.3) {
+    // Most are low quality — be ruthless
+    cutoff = Math.max(35, avg - 5);
+    logDistill(`  ⚡ Low-quality distribution detected — aggressive cut (≥${cutoff.toFixed(0)})`);
+  } else {
+    logDistill(`  ~ Standard distribution — balanced cut (≥${cutoff})`);
+  }
+
+  // Sort by score desc, then by signal richness
+  const scored = leads.slice().sort((a,b) => {
+    const scoreDiff = (b.priority_score||0) - (a.priority_score||0);
+    if (Math.abs(scoreDiff) > 5) return scoreDiff;
+    const sigA = (a.signals||[]).filter(s=>['pain','intent','funding'].includes(s)).length;
+    const sigB = (b.signals||[]).filter(s=>['pain','intent','funding'].includes(s)).length;
+    return sigB - sigA;
+  });
+
+  // Apply cut
+  const passing = scored.filter(l => (l.priority_score||0) >= cutoff);
+
+  // If still above target, take top N with diversity preservation
+  let distilled;
+  if (passing.length <= target * 1.3) {
+    distilled = passing;
+  } else {
+    // Diversity: ensure archetypes are represented
+    distilled = [];
+    const archetypeSeen = {};
+    // First pass: take top lead per archetype
+    for (const lead of passing) {
+      const arch = lead.archetype_match || 'general';
+      if (!archetypeSeen[arch]) {
+        archetypeSeen[arch] = true;
+        distilled.push(lead);
+      }
+      if (distilled.length >= Math.ceil(target * 0.4)) break;
+    }
+    // Second pass: fill with remaining top scorers
+    for (const lead of passing) {
+      if (!distilled.includes(lead)) distilled.push(lead);
+      if (distilled.length >= target) break;
+    }
+  }
+
+  ST.distilledLeads = distilled;
+  ST.metrics.distilled = distilled.length;
+  setMetric('distilled', distilled.length);
+  logDistill(`  ✓ Distilled to ${distilled.length} leads (cut: ≥${cutoff.toFixed(0)}, in: ${passing.length})`);
+
+  const fnEl = document.getElementById('fn-distill-n');
+  if (fnEl) fnEl.textContent = distilled.length;
+  const fnStep = document.getElementById('fn-distill');
+  if (fnStep) fnStep.classList.add('done');
+  setPipeStep('pm-distill','done');
+  await sleep(100);
+}
+
+// ════════════════════════════════════════════════════════════
+// STEP 3 — DEEP ENRICHMENT (WATERFALL)
+// ════════════════════════════════════════════════════════════
+async function runDeepEnrichment() {
+  setPipeStep('pm-enrich','active');
+  logSep();
+  logHd('STEP 3 — DEEP ENRICHMENT (WATERFALL)');
+
+  const leads = ST.distilledLeads;
+  const depth = getCfg('enrich');
+  const concurrency = getCfg('concurrency') || 3;
+  const sem = new Semaphore(concurrency);
+
+  log(`  Enriching ${leads.length} leads with depth: ${depth}`, 'l-step');
+  log(`  Waterfall: Primary search → LinkedIn signals → Recent news → Email pattern → AI Intel`, 'l-info');
+  await sleep(150);
+
+  const p1 = ST.phase1 || {};
+  const dmTitles = [...(p1.decision_makers?.primary||[]),...(p1.decision_makers?.secondary||[])];
+  const competitors = p1.competitors?.main || [];
+
+  let enriched = 0;
+  const enrichPromises = leads.map(async (lead) => {
+    await sem.acquire();
+    await waitIfPaused();
+    if (ST.exec.stopReq) { sem.release(); return lead; }
+    try {
+      const result = await enrichLead(lead, p1, dmTitles, competitors, depth);
+      enriched++;
+      ST.metrics.enriched = enriched;
+      setMetric('enriched', enriched);
+      logEnrich(`  ✓ [${enriched}/${leads.length}] ${lead.domain} → ${result.enrichment?.emails?.length||0} emails, ${result.enrichment?.contacts?.length||0} contacts`);
+    } catch(e) {
+      logWarn(`  ! Enrich failed for ${lead.domain}: ${e.message}`);
+    }
+    sem.release();
+    return lead;
+  });
+
+  await Promise.all(enrichPromises);
+
+  ST.enrichedLeads = ST.distilledLeads.map(l => ({
+    ...l,
+    isLookalike: false,
+    lookalikeSimilarity: 0,
+    lookalikeSeedDomain: null,
+    finalScore: computeFinalScore(l),
+  }));
+
+  logOk(`  ✓ Enrichment complete: ${enriched}/${leads.length} enriched`);
+  setPipeStep('pm-enrich','done');
+  await sleep(100);
+}
+
+async function enrichLead(lead, p1, dmTitles, competitors, depth) {
+  const domain = lead.domain;
+  const enrichment = lead.enrichment || {};
+
+  // WATERFALL TIER 1: Scrape primary URL for contact info
+  if (!enrichment.emails || enrichment.emails.length === 0) {
+    try {
+      const query = `site:${domain} (contact OR about OR team) email`;
+      const results = await searchSerper(query, 5);
+      const allText = (results.organic||[]).map(r=>`${r.snippet||''} ${r.title||''}`).join(' ');
+      const emails = extractEmails(allText);
+      const newDMs = dmTitles.filter(dm => allText.toLowerCase().includes(dm.toLowerCase()));
+      const newComps = competitors.filter(c => allText.toLowerCase().includes(c.toLowerCase()));
+      if (!lead.enrichment) lead.enrichment = {};
+      lead.enrichment.emails = [...new Set([...(lead.detected_emails||[]), ...emails])].slice(0,5);
+      lead.enrichment.contacts = [...new Set([...(lead.detected_titles||[]), ...newDMs])].slice(0,5);
+      lead.enrichment.competitorMentions = [...new Set([...(lead.competitor_mentions||[]), ...newComps])];
+      lead.enrichment.emailPattern = guessEmailPattern(lead.enrichment.emails, domain);
+      lead.enrichment.confidence = emails.length > 0 ? 'high' : 'medium';
+      lead.enrichment.sources = ['serper-contact'];
+    } catch(e) {}
+    await sleep(120);
+  }
+
+  // WATERFALL TIER 2: Deep search for key contacts
+  if (depth === 'deep') {
+    try {
+      const query = `"${domain}" site:linkedin.com/in (${(dmTitles.slice(0,3).join(' OR '))||'CEO OR Founder'}) -job`;
+      const results = await searchSerper(query, 5);
+      const contacts = (results.organic||[]).map(r => ({
+        name: r.title?.replace(/ - LinkedIn/i,'').replace(/ \|.*$/,'').trim(),
+        url: r.link,
+        snippet: r.snippet,
+      })).filter(c => c.name && c.name.length > 3 && c.name.length < 60);
+      if (!lead.enrichment) lead.enrichment = {};
+      lead.enrichment.linkedInContacts = contacts.slice(0,3);
+      if (contacts.length > 0) lead.enrichment.sources = [...(lead.enrichment.sources||[]), 'linkedin'];
+    } catch(e) {}
+    await sleep(120);
+  }
+
+  // WATERFALL TIER 3: Recent news signals
+  if (depth === 'deep') {
+    try {
+      const query = `"${domain}" OR "${lead.company_name||domain}" (funding OR hiring OR launched OR acquired OR expanded) 2024 OR 2025`;
+      const results = await searchSerper(query, 5);
+      const news = (results.organic||[]).slice(0,3).map(r => ({
+        title: r.title, snippet: r.snippet, url: r.link,
+      }));
+      const newsText = news.map(n=>`${n.title} ${n.snippet}`).join(' ');
+      const newSignals = detectSignals(newsText);
+      if (!lead.enrichment) lead.enrichment = {};
+      lead.enrichment.recentNews = news;
+      lead.signals = [...new Set([...(lead.signals||[]), ...newSignals])];
+      lead.signal_count = lead.signals.length;
+      if (news.length > 0) lead.enrichment.sources = [...(lead.enrichment.sources||[]), 'news'];
+    } catch(e) {}
+    await sleep(100);
+  }
+
+  // WATERFALL TIER 4: AI Intel generation (if Groq available)
+  const intelMode = getCfg('intel');
+  if (intelMode !== 'none' && ST.apiKeys.groq.length > 0 && !lead.intelligence?.whyNow) {
+    try {
+      lead.intelligence = await generateLeadIntel(lead, p1, intelMode);
+      lead.enrichment = lead.enrichment || {};
+      lead.enrichment.sources = [...(lead.enrichment.sources||[]), 'ai-intel'];
+    } catch(e) {}
+    await sleep(80);
+  }
+
+  lead.enriched = true;
+  return lead;
+}
+
+function guessEmailPattern(emails, domain) {
+  if (!emails || emails.length === 0) return { pattern: 'first@domain', confidence: 'low' };
+  const domEmails = emails.filter(e => e.includes(`@${domain}`));
+  if (domEmails.length === 0) return { pattern: 'first.last@domain', confidence: 'low' };
+  const local = domEmails[0].split('@')[0];
+  if (/^[a-z]+\.[a-z]+$/.test(local)) return { pattern: 'first.last@domain', example: domEmails[0], confidence: 'high' };
+  if (/^[a-z][a-z]+$/.test(local) && local.length > 4) return { pattern: 'firstlast@domain', example: domEmails[0], confidence: 'medium' };
+  return { pattern: 'first@domain', example: domEmails[0], confidence: 'medium' };
+}
+
+async function generateLeadIntel(lead, p1, depth) {
+  const key = nextGroqKey();
+  const systemPrompt = `You are a B2B sales intelligence analyst. Given a lead and seller context, generate precise outreach intel. Return ONLY valid JSON, no markdown.`;
+  const userPrompt = `SELLER: ${p1.company||''} sells ${p1.product?.tagline||''}
+ICP: ${(p1.icp?.industries||[]).join(', ')}
+PAIN: ${p1.goals?.biggest_pain_point||''}
+LEAD: ${lead.domain} (${lead.company_name||lead.domain})
+SIGNALS: ${(lead.signals||[]).join(', ')}
+WHY_NOW_P2: ${lead.why_now||''}
+PAINS_DETECTED: ${(lead.detected_pains||[]).join(', ')}
+ARCHETYPE: ${lead.archetype_match||'Unknown'}
+
+Return JSON: {"whyNow":"one precise sentence why this lead matters NOW","recentChanges":"what just changed at this company","painPoints":["specific pain 1","specific pain 2"],"outreachAngle":"best personalized angle","urgency":"high/medium/low","recommendedChannel":"email/linkedin/phone","personalizationHook":"one killer hook line","riskFlags":"any red flags"}`;
+
+  const resp = await fetch(GROQ_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: GROQ_MODEL, messages: [{ role:'system',content:systemPrompt},{role:'user',content:userPrompt}], max_tokens: 600, temperature: 0.25 })
+  });
+  if (!resp.ok) throw new Error(`Groq ${resp.status}`);
+  const json = await resp.json();
+  const raw = json.choices?.[0]?.message?.content || '';
+  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
+  if (s === -1) throw new Error('No JSON');
+  return JSON.parse(raw.slice(s,e+1));
+}
+
+// ════════════════════════════════════════════════════════════
+// STEP 4 — DNA EXTRACTION
+// ════════════════════════════════════════════════════════════
+async function runDNAExtraction() {
+  setPipeStep('pm-dna','active');
+  logSep();
+  logHd('STEP 4 — LOOKALIKE DNA EXTRACTION');
+
+  const seeds = pickLookalikeSeedLeads();
+  log(`  Selected ${seeds.length} seed leads for DNA extraction`, 'l-step');
+  seeds.forEach(s => logDNA(`    → Seed: ${s.domain} (score:${s.priority_score||0})`));
+
+  await sleep(150);
+
+  const p1 = ST.phase1 || {};
+  const dna = extractDNA(seeds, p1);
+
+  logDNA(`  Industry: ${dna.industries.join(', ')}`);
+  logDNA(`  Tech signals: ${dna.techSignals.join(', ')}`);
+  logDNA(`  Pain themes: ${dna.painThemes.join(', ')}`);
+  logDNA(`  Trigger signals: ${dna.triggerSignals.join(', ')}`);
+  logDNA(`  Domain patterns: ${dna.domainPatterns.join(', ')}`);
+  logDNA(`  Size tier: ${dna.sizeTier}`);
+
+  // AI-enhance DNA if Groq available
+  if (ST.apiKeys.groq.length > 0) {
+    log('  Sending DNA to Groq for intelligent expansion...', 'l-api');
+    try {
+      const enhanced = await enhanceDNAWithAI(dna, seeds, p1);
+      Object.assign(dna, enhanced);
+      logDNA(`  AI expanded: ${(enhanced.additionalPatterns||[]).length} additional patterns`);
+      logDNA(`  Lookalike search themes: ${(enhanced.searchThemes||[]).join(', ')}`);
+    } catch(e) {
+      logWarn(`  DNA AI enhancement failed: ${e.message}`);
+    }
+  }
+
+  ST.lookalikeDNA = dna;
+  setPipeStep('pm-dna','done');
+  logOk(`  ✓ DNA extraction complete — ${Object.keys(dna).length} trait vectors ready`);
+  await sleep(100);
+}
+
+function pickLookalikeSeedLeads() {
+  const mode = getCfg('lookalike-mode');
+  let leads = ST.enrichedLeads;
+
+  if (mode === 'manual') {
+    const ta = document.getElementById('manual-seeds-ta');
+    if (ta && ta.value.trim()) {
+      const domains = ta.value.trim().split(/[\n,]+/).map(d=>d.trim()).filter(d=>d.length>3);
+      if (domains.length > 0) {
+        const manual = domains.slice(0,15).map(d => ({
+          domain: extractDomain(d),
+          priority_score: 80,
+          signals: [],
+          archetype_match: 'Manual Seed',
+        }));
+        logData(`  [Manual] Using ${manual.length} user-defined seed domains`);
+        return manual;
+      }
+    }
+  }
+
+  // Auto: top scoring leads with strong signals
+  const seedable = leads.filter(l => (l.priority_score||0) >= 55).slice().sort((a,b) => {
+    const weightedA = (a.priority_score||0) + (a.signals||[]).filter(s=>['pain','intent','funding'].includes(s)).length * 8;
+    const weightedB = (b.priority_score||0) + (b.signals||[]).filter(s=>['pain','intent','funding'].includes(s)).length * 8;
+    return weightedB - weightedA;
+  });
+
+  // Ensure diversity across archetypes
+  const seeds = []; const seenArch = {};
+  for (const l of seedable) {
+    const arch = l.archetype_match || 'general';
+    if (!seenArch[arch] || seenArch[arch] < 3) {
+      seeds.push(l);
+      seenArch[arch] = (seenArch[arch]||0)+1;
+    }
+    if (seeds.length >= 10) break;
+  }
+  // Fallback: just top 10
+  if (seeds.length < 5) return seedable.slice(0, 10);
+  return seeds;
+}
+
+function extractDNA(seeds, p1) {
+  const p1Industries = (p1.icp?.industries||[]).map(i=>i.toLowerCase());
+  const p1Competitors = (p1.competitors?.main||[]);
+
+  // Aggregate traits from seeds + P1
+  const industries = new Set(p1Industries);
+  const techSignals = new Set();
+  const painThemes = new Set();
+  const triggerSignals = new Set();
+  const domainPatterns = new Set();
+  const searchKeywords = new Set();
+
+  seeds.forEach(s => {
+    const text = `${s.domain||''} ${(s.detected_pains||[]).join(' ')} ${s.why_now||''} ${(s.signals||[]).join(' ')}`.toLowerCase();
+    const dom = s.domain || '';
+
+    // Domain TLD pattern
+    if (dom.endsWith('.io')) domainPatterns.add('.io (tech-forward)');
+    else if (dom.endsWith('.co')) domainPatterns.add('.co (startup-style)');
+    else if (dom.endsWith('.com')) domainPatterns.add('.com (established)');
+
+    // Pain themes
+    PAIN_KWS.filter(kw => text.includes(kw)).forEach(kw => painThemes.add(kw));
+
+    // Tech signals
+    if (/saas|platform|software|api|integration/.test(text)) techSignals.add('SaaS/Software');
+    if (/salesforce|hubspot|crm/.test(text)) techSignals.add('CRM-dependent');
+    if (/stripe|revenue|arr|mrr/.test(text)) techSignals.add('Revenue-tracked');
+    if (/automation|workflow|process/.test(text)) techSignals.add('Automation-seeking');
+
+    // Trigger signals
+    (s.signals||[]).forEach(sig => triggerSignals.add(sig));
+    if (s.enrichment?.recentNews?.length > 0) triggerSignals.add('recent-news');
+    if ((s.detected_pains||[]).length > 0) triggerSignals.add('pain-detected');
+  });
+
+  // Search keywords from ICP
+  p1Industries.forEach(i => searchKeywords.add(i));
+  (p1.decision_makers?.primary||[]).forEach(d => searchKeywords.add(d));
+
+  const archetypeDistrib = {};
+  seeds.forEach(s => {
+    const a = s.archetype_match||'general';
+    archetypeDistrib[a] = (archetypeDistrib[a]||0)+1;
+  });
+
+  const topArchetypes = Object.entries(archetypeDistrib).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
+
+  const avgScore = seeds.length ? seeds.reduce((s,l)=>s+(l.priority_score||0),0)/seeds.length : 60;
+  const sizeTier = avgScore >= 75 ? 'high-fit' : avgScore >= 55 ? 'mid-fit' : 'exploratory';
+
+  return {
+    industries: [...industries].slice(0,5),
+    techSignals: [...techSignals].slice(0,6),
+    painThemes: [...painThemes].slice(0,5),
+    triggerSignals: [...triggerSignals].slice(0,6),
+    domainPatterns: [...domainPatterns].slice(0,4),
+    topArchetypes,
+    sizeTier,
+    seedDomains: seeds.map(s=>s.domain).slice(0,8),
+    searchKeywords: [...searchKeywords].slice(0,8),
+    competitors: p1Competitors.slice(0,5),
+    avgSeedScore: Math.round(avgScore),
+    searchThemes: [],
+    additionalPatterns: [],
+  };
+}
+
+async function enhanceDNAWithAI(dna, seeds, p1) {
+  const key = nextGroqKey();
+  const systemPrompt = `You are a world-class B2B market intelligence analyst specializing in lookalike modeling. Given seed companies and their DNA, generate highly creative, non-obvious search strategies to find structurally identical prospects. Think laterally. Return ONLY valid JSON.`;
+
+  const seedSummary = seeds.slice(0,6).map(s => `${s.domain}: score=${s.priority_score||0}, signals=${(s.signals||[]).join(',')}, arch=${s.archetype_match||'?'}, pain=${(s.detected_pains||[]).slice(0,2).join(',')}`).join('\n');
+
+  const userPrompt = `SELLER: ${p1.company||''} — ${p1.product?.tagline||''}
+PRODUCT USP: ${p1.product?.usp||''}
+TARGET INDUSTRIES: ${(p1.icp?.industries||[]).join(', ')}
+DECISION MAKERS: ${(p1.decision_makers?.primary||[]).join(', ')}
+COMPETITORS: ${(p1.competitors?.main||[]).join(', ')}
+PAIN BEING SOLVED: ${p1.goals?.biggest_pain_point||''}
+
+SEED LEADS DNA:
+${seedSummary}
+
+EXTRACTED DNA:
+- Industries: ${dna.industries.join(', ')}
+- Pain themes: ${dna.painThemes.join(', ')}
+- Tech signals: ${dna.techSignals.join(', ')}
+- Trigger signals: ${dna.triggerSignals.join(', ')}
+- Avg score: ${dna.avgSeedScore}
+
+GENERATE:
+1. 8-12 creative Google search THEMES (not full dorks, just strategic angles) to find lookalike companies
+2. 4-6 non-obvious industry adjacencies to search
+3. 3-5 specific pain signals that would make a perfect lookalike
+4. 3-4 job title dorks that reveal the exact company profile
+5. 2-3 tech stack clues that indicate lookalike fit
+
+Return ONLY this JSON:
+{"searchThemes":[],"industryAdjacencies":[],"painSignals":[],"jobTitleSignals":[],"techStackClues":[],"additionalPatterns":[],"lookalikeDescription":"one sentence describing the perfect lookalike"}`;
+
+  const resp = await fetch(GROQ_ENDPOINT, {
+    method:'POST',
+    headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json'},
+    body:JSON.stringify({ model:GROQ_MODEL, messages:[{role:'system',content:systemPrompt},{role:'user',content:userPrompt}], max_tokens:1200, temperature:0.3 })
+  });
+  if (!resp.ok) throw new Error(`Groq ${resp.status}`);
+  const json = await resp.json();
+  const raw = json.choices?.[0]?.message?.content || '';
+  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
+  if (s === -1) throw new Error('No JSON in AI DNA response');
+  return JSON.parse(raw.slice(s,e+1));
+}
+
+// ════════════════════════════════════════════════════════════
+// STEP 5 — LOOKALIKE ENGINE (THE KILLER FEATURE)
+// ════════════════════════════════════════════════════════════
+async function runLookalikeEngine() {
+  setPipeStep('pm-lookalike','active');
+  logSep();
+  logHd('STEP 5 — LOOKALIKE ENGINE: PROACTIVE DISCOVERY');
+  logLook('  Generating precision lookalike queries from DNA...');
+  await sleep(200);
+
+  const dna = ST.lookalikeDNA;
+  const p1  = ST.phase1 || {};
+  const target = getCfg('lookalike-count') || 50;
+
+  // Generate lookalike search dorks from DNA
+  const dorks = generateLookalikeDorks(dna, p1);
+  logLook(`  Generated ${dorks.length} targeted lookalike dorks`);
+  dorks.slice(0,5).forEach(d => logLook(`    ← ${d.query.slice(0,80)}`));
+
+  await sleep(150);
+
+  // Execute lookalike searches
+  const sem = new Semaphore(getCfg('concurrency') || 3);
+  const seenDomains = new Set([
+    ...ST.enrichedLeads.map(l=>l.domain),
+    ...Array.from(JUNK_DOMAINS),
+    ...(dna.seedDomains||[]),
+  ]);
+
+  const candidatePool = [];
+  let searchesDone = 0;
+
+  const searchPromises = dorks.map(async (dork) => {
+    await sem.acquire();
+    await waitIfPaused();
+    if (ST.exec.stopReq || candidatePool.length >= target * 3) { sem.release(); return; }
+
+    try {
+      const results = await searchSerper(dork.query, 8);
+      const organic = results.organic || [];
+      searchesDone++;
+
+      for (const r of organic) {
+        const domain = extractDomain(r.link||'');
+        if (!domain || seenDomains.has(domain) || isJunk(domain)) continue;
+
+        seenDomains.add(domain);
+        const signals = detectSignals(`${r.title||''} ${r.snippet||''}`);
+        const simScore = computeLookalikeSimilarity(domain, r.title||'', r.snippet||'', dna, p1);
+
+        if (simScore >= 28) {
+          candidatePool.push({
+            domain,
+            primary_url: r.link,
+            company_name: domain.split('.')[0],
+            priority_score: simScore,
+            score_breakdown: { firmographic: Math.min(100,simScore+5), technographic: Math.round(simScore*0.8), intent: Math.round(simScore*0.9) },
+            archetype_match: dork.archetypeHint || 'Lookalike',
+            archetype_name: dork.archetypeHint || 'Lookalike Discovery',
+            signal_count: signals.length,
+            signals,
+            source_dork: dork.query,
+            dork_category: dork.category,
+            dork_signal_type: dork.signalType,
+            detected_emails: [],
+            detected_titles: [],
+            detected_pains: [],
+            why_now: dork.whyNowHint || `Matches DNA of your best ${dna.avgSeedScore}-score leads`,
+            snippet: r.snippet||'',
+            timestamp: Date.now(),
+            enriched: false,
+            enrichment: {},
+            isLookalike: true,
+            lookalikeSimilarity: simScore,
+            lookalikeSeedDomain: dork.seedDomain || dna.seedDomains?.[0] || null,
+            lookalikeDNAMatch: generateDNAMatchExplanation(domain, r.title||'', r.snippet||'', dna),
+            finalScore: simScore,
+          });
+        }
+
+        document.getElementById('ev-queue').textContent = `${searchesDone} searches | ${candidatePool.length} candidates`;
+        setMetric('lookalikes', candidatePool.length);
+      }
+      logLook(`  [${searchesDone}/${dorks.length}] ${dork.category}: found ${organic.length} results → ${candidatePool.length} total candidates`);
+    } catch(e) {
+      logWarn(`  ! Lookalike search failed: ${e.message.slice(0,80)}`);
+    }
+    sem.release();
+  });
+
+  await Promise.all(searchPromises);
+  logLook(`  ✓ Raw lookalike search complete: ${candidatePool.length} candidates from ${searchesDone} searches`);
+
+  if (candidatePool.length === 0 && ST.apiKeys.serper.length > 0) {
+    logWarn('  ! No candidates found — running fallback broad searches');
+    await runLookalikeFallback(dna, p1, seenDomains, candidatePool);
+  }
+
+  // Score, dedupe, and select top lookalikes
+  const sorted = candidatePool.slice().sort((a,b) => b.lookalikeSimilarity - a.lookalikeSimilarity);
+
+  // Post-process with AI for top candidates
+  if (ST.apiKeys.groq.length > 0 && sorted.length > 0) {
+    logLook('  Enriching top lookalike candidates with AI...');
+    const topN = sorted.slice(0, Math.min(15, sorted.length));
+    for (let i=0; i<topN.length; i++) {
+      await waitIfPaused();
+      if (ST.exec.stopReq) break;
+      try {
+        const intel = await generateLookalikeIntel(topN[i], dna, p1);
+        topN[i].intelligence = intel;
+        topN[i].why_now = intel.whyNow || topN[i].why_now;
+        topN[i].lookalikeDNAMatch = intel.dnaMatch || topN[i].lookalikeDNAMatch;
+        logLook(`    ✓ AI intel: ${topN[i].domain} — "${intel.whyNow?.slice(0,60)||''}..."`);
+      } catch(e) {}
+      await sleep(80);
+    }
+  }
+
+  // Enrich lookalikes (contact search)
+  const toEnrich = sorted.slice(0, Math.min(target, sorted.length));
+  log(`  Enriching ${toEnrich.length} lookalike candidates for contact info...`, 'l-enrich');
+  const enrichSem = new Semaphore(getCfg('concurrency')||3);
+  let enrichedCount = 0;
+  await Promise.all(toEnrich.map(async (lead) => {
+    await enrichSem.acquire();
+    await waitIfPaused();
+    if (!ST.exec.stopReq) {
+      try { await enrichLookalikeContacts(lead, p1); enrichedCount++; } catch(e) {}
+    }
+    enrichSem.release();
+  }));
+  logLook(`  ✓ Enriched ${enrichedCount} lookalike contacts`);
+
+  ST.lookalikeCandidates = toEnrich;
+  ST.metrics.lookalikes = toEnrich.length;
+  setMetric('lookalikes', toEnrich.length);
+
+  const fnEl = document.getElementById('fn-look-n');
+  if (fnEl) fnEl.textContent = toEnrich.length;
+  const fnStep = document.getElementById('fn-look');
+  if (fnStep) fnStep.classList.add('done');
+
+  logOk(`  ✓ Lookalike engine complete: ${toEnrich.length} high-similarity prospects discovered`);
+  setPipeStep('pm-lookalike','done');
+  await sleep(100);
+}
+
+// ─── GENERATE LOOKALIKE DORKS ───
+function generateLookalikeDorks(dna, p1) {
+  const dorks = [];
+  const NEG = '-blog -news -forum -wikipedia -medium -quora -linkedin -indeed -glassdoor';
+  const inds = dna.industries || [];
+  const pains = dna.painThemes || [];
+  const techs = dna.techSignals || [];
+  const searchThemes = dna.searchThemes || [];
+  const comps = dna.competitors || [];
+  const locs = (p1.icp?.locations||['United States']).slice(0,3);
+  const dms  = (p1.decision_makers?.primary||['CEO','Founder']).slice(0,3);
+  const adjInd = dna.industryAdjacencies || [];
+  const jobSigs = dna.jobTitleSignals || [];
+  const techClues = dna.techStackClues || [];
+  const topArch = dna.topArchetypes?.[0] || '';
+
+  function add(query, cat, signalType, hint, whyNow, seedDomain) {
+    dorks.push({ query, category:cat, signalType, archetypeHint:hint||topArch, whyNowHint:whyNow, seedDomain });
+  }
+
+  // TIER 1: Direct industry pain hunters
+  inds.forEach(ind => {
+    locs.slice(0,2).forEach(loc => {
+      pains.slice(0,3).forEach(pain => {
+        add(`"${ind}" "${pain}" company "${loc}" -blog -news ${NEG}`, 'PAIN_HUNT', 'PAIN', null, `${ind} company in ${loc} experiencing ${pain}`);
+        add(`"${ind}" (alternative OR "looking for" OR "need better") "${pain}" ${NEG}`, 'INTENT_HUNT', 'INTENT', null, `Active buying intent for ${ind} solution`);
+      });
+      add(`"${ind}" startup "${loc}" ("growing team" OR hiring OR expanding) 2024 2025 ${NEG}`, 'CHANGE_HUNT', 'CHANGE', null, `Growing ${ind} company in ${loc}`);
+    });
+    add(`"${ind}" ("struggling with" OR "frustrated with" OR "manual process") ${NEG}`, 'PAIN_DIRECT', 'PAIN');
+    add(`"${ind}" (software OR platform OR solution) pricing OR demo OR "free trial" ${NEG}`, 'INTENT_DIRECT', 'INTENT');
+  });
+
+  // TIER 2: Competitor displacement signals (HIGH VALUE)
+  comps.forEach(comp => {
+    inds.forEach(ind => {
+      add(`"${ind}" "${comp}" (alternative OR "moving away" OR "replace" OR "switch" OR "vs") ${NEG}`, 'COMPETITOR_DISPLACEMENT', 'PAIN', null, `Company evaluating ${comp} alternative`);
+      add(`"${ind}" "not happy with ${comp}" OR "disappointed ${comp}" OR "${comp} limitation" ${NEG}`, 'COMPETITOR_PAIN', 'PAIN');
+      add(`"${ind}" "${comp} vs" OR "compare ${comp}" OR "${comp} review" ${NEG}`, 'COMPETITOR_EVAL', 'INTENT');
+    });
+    add(`"${comp} alternative" ("for" OR "instead") company ${NEG}`, 'COMP_ALT', 'INTENT');
+    add(`site:reddit.com OR site:quora.com "${comp}" problem OR frustration OR disappointed ${inds[0]||''}`, 'SOCIAL_PAIN', 'PAIN');
+  });
+
+  // TIER 3: Job posting signals (companies hiring = signal of growth + readiness)
+  dms.forEach(dm => {
+    inds.forEach(ind => {
+      add(`"${ind}" "head of ${dm.toLowerCase()}" OR "${dm}" hiring 2024 2025 ${NEG}`, 'HIRING_SIGNAL', 'CHANGE');
+      add(`site:linkedin.com/in "${dm.toLowerCase()}" "${ind}" "growing" OR "scaling" -job`, 'LINKEDIN_HUNT', 'CHANGE');
+    });
+  });
+  jobSigs.forEach(sig => {
+    add(`"${sig}" hiring startup ${inds[0]||''} 2024 2025 -job -career -glassdoor`, 'JOB_SIGNAL', 'CHANGE');
+  });
+
+  // TIER 4: Tech stack crossover (companies using adjacent tools = similar profile)
+  techs.forEach(tech => {
+    inds.forEach(ind => {
+      add(`"${ind}" "${tech.toLowerCase().replace('/','')||''}" ("pain" OR "workflow" OR "integration" OR "automate") ${NEG}`, 'TECH_SIGNAL', 'INTENT');
+    });
+  });
+  techClues.forEach(clue => {
+    add(`"${inds[0]||''}" "${clue}" (problem OR frustration OR alternative) ${NEG}`, 'TECH_CLUE', 'PAIN');
+  });
+
+  // TIER 5: Community signals (Reddit, HN, Slack = real pain)
+  inds.forEach(ind => {
+    pains.slice(0,2).forEach(pain => {
+      add(`site:reddit.com "${ind}" "${pain}" 2024 2025`, 'COMMUNITY_PAIN', 'PAIN');
+    });
+    add(`site:news.ycombinator.com "${ind}" problem OR struggling OR alternative 2024`, 'HN_SIGNAL', 'PAIN');
+    add(`site:indiehackers.com "${ind}" (pain OR problem OR "looking for") ${NEG}`, 'IH_SIGNAL', 'PAIN');
+  });
+
+  // TIER 6: AI-generated search themes (most creative, from DNA AI enhancement)
+  searchThemes.forEach((theme, i) => {
+    inds.slice(0,2).forEach(ind => {
+      const query = `"${ind}" ${theme} company ${NEG}`;
+      if (query.length < 200) add(query, 'AI_THEME', 'INTENT', null, `AI-identified lookalike theme: ${theme}`);
+    });
+  });
+
+  // TIER 7: Adjacent industry expansion
+  adjInd.forEach(adjI => {
+    add(`"${adjI}" (software OR SaaS OR platform) startup ${NEG}`, 'ADJACENT_IND', 'STATIC');
+    locs.slice(0,1).forEach(loc => {
+      add(`"${adjI}" "${loc}" company ("contact us" OR about) ${NEG}`, 'ADJACENT_LOC', 'STATIC');
+    });
+  });
+
+  // TIER 8: Funding + expansion signals (best timing)
+  inds.forEach(ind => {
+    add(`"${ind}" ("raised" OR "seed funding" OR "series a" OR "angel investment") 2024 2025 -techcrunch -forbes ${NEG}`, 'FUNDING', 'CHANGE', null, 'Recently funded, ready to invest in solutions');
+    add(`"${ind}" ("launched" OR "expanded" OR "opened" OR "new market") 2024 2025 ${NEG}`, 'EXPANSION', 'CHANGE');
+    add(`"${ind}" ("first hire" OR "growing team" OR "new office") 2024 2025 ${NEG}`, 'GROWTH', 'CHANGE');
+  });
+
+  // TIER 9: Niche directories and associations
+  inds.forEach(ind => {
+    add(`site:clutch.co "${ind}" company reviews`, 'DIRECTORY', 'STATIC');
+    add(`site:crunchbase.com/organization "${ind}" startup`, 'CRUNCHBASE', 'CHANGE');
+    add(`"${ind}" association OR "industry group" OR community members ${NEG}`, 'ASSOC', 'STATIC');
+  });
+
+  // TIER 10: Seed domain-specific expansion
+  dna.seedDomains?.slice(0,3).forEach(seedDom => {
+    add(`related:${seedDom} ${NEG}`, 'RELATED_SITE', 'STATIC', null, `Company similar to your best lead ${seedDom}`, seedDom);
+    add(`link:${seedDom} company ${NEG}`, 'BACKLINK_HUNT', 'STATIC', null, `In same ecosystem as ${seedDom}`, seedDom);
+    inds.forEach(ind => {
+      add(`"${ind}" "${seedDom.split('.')[0]}" alternative OR similar ${NEG}`, 'SEED_SIMILAR', 'INTENT', null, `Explicitly positioned as similar to ${seedDom}`, seedDom);
+    });
+  });
+
+  // Dedupe and shuffle for variety
+  const seen = new Set();
+  const deduped = dorks.filter(d => {
+    const k = d.query.slice(0,80);
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+
+  // Sort: competitor displacement first, then pain, then others
+  const priority = { COMPETITOR_DISPLACEMENT:0, COMPETITOR_PAIN:1, PAIN_HUNT:2, PAIN_DIRECT:3, INTENT_HUNT:4, AI_THEME:5, FUNDING:6, HIRING_SIGNAL:7 };
+  deduped.sort((a,b) => (priority[a.category]??10) - (priority[b.category]??10));
+
+  return deduped.slice(0, 80);
+}
+
+function computeLookalikeSimilarity(domain, title, snippet, dna, p1) {
+  const text = `${domain} ${title} ${snippet}`.toLowerCase();
+  let score = 0;
+
+  // Industry match (highest weight)
+  const indMatches = dna.industries.filter(i => text.includes(i.toLowerCase())).length;
+  score += indMatches * 20;
+
+  // Pain theme match
+  const painMatches = dna.painThemes.filter(p => text.includes(p)).length;
+  score += painMatches * 12;
+
+  // Tech signal match
+  const techMatches = dna.techSignals.filter(t => text.toLowerCase().includes(t.toLowerCase())).length;
+  score += techMatches * 10;
+
+  // Trigger signals
+  const detected = detectSignals(`${title} ${snippet}`);
+  if (detected.includes('pain')) score += 14;
+  if (detected.includes('intent')) score += 16;
+  if (detected.includes('funding')) score += 12;
+  if (detected.includes('hiring')) score += 10;
+  if (detected.includes('change')) score += 8;
+  if (detected.includes('email')) score += 5;
+
+  // Competitor mention (very strong signal)
+  if (dna.competitors?.some(c => text.includes(c.toLowerCase()))) score += 20;
+
+  // Domain TLD bonus
+  if (dna.domainPatterns?.some(p => p.includes('.io')) && domain.endsWith('.io')) score += 6;
+  if (dna.domainPatterns?.some(p => p.includes('.co')) && domain.endsWith('.co')) score += 5;
+
+  // AI search theme match
+  if (dna.searchThemes?.some(t => t.split(' ').some(w => w.length>4 && text.includes(w.toLowerCase())))) score += 8;
+
+  // Keyword matches from p1
+  const dms = (p1.decision_makers?.primary||[]);
+  if (dms.some(dm => text.includes(dm.toLowerCase()))) score += 8;
+
+  return Math.min(98, Math.max(0, score));
+}
+
+function generateDNAMatchExplanation(domain, title, snippet, dna) {
+  const text = `${domain} ${title} ${snippet}`.toLowerCase();
+  const matches = [];
+
+  dna.industries.forEach(i => { if (text.includes(i.toLowerCase())) matches.push(`${i} industry match`); });
+  dna.painThemes.forEach(p => { if (text.includes(p)) matches.push(`"${p}" pain signal`); });
+  dna.techSignals.forEach(t => { if (text.includes(t.toLowerCase())) matches.push(`${t} tech profile`); });
+  if (dna.competitors?.some(c => text.includes(c.toLowerCase()))) matches.push('competitor overlap');
+
+  const detected = detectSignals(`${title} ${snippet}`);
+  if (detected.includes('hiring')) matches.push('actively hiring');
+  if (detected.includes('funding')) matches.push('recently funded');
+  if (detected.includes('pain')) matches.push('pain indicators');
+
+  return matches.slice(0,4).join(' · ') || 'profile similarity';
+}
+
+async function generateLookalikeIntel(lead, dna, p1) {
+  const key = nextGroqKey();
+  const sys = `You are an elite B2B sales analyst. Given a lookalike lead and the DNA of best customers, generate 3-sentence max intelligence. Return ONLY valid JSON.`;
+  const prompt = `SELLER: ${p1.company||''} | PRODUCT: ${p1.product?.tagline||''}
+LOOKALIKE: ${lead.domain} (similarity: ${lead.lookalikeSimilarity}%)
+SNIPPET: ${lead.snippet||''}
+DNA MATCH: ${lead.lookalikeDNAMatch||''}
+SEED DNA: industries=${dna.industries.join(',')}, pains=${dna.painThemes.join(',')}, triggers=${dna.triggerSignals.join(',')}
+SEED DESCRIPTION: ${dna.lookalikeDescription||'top performing lookalike'}
+
+Return JSON: {"whyNow":"why approach this company right now (1 sentence)","dnaMatch":"what makes this a lookalike (1 sentence)","outreachAngle":"best personalized opening (1 sentence)","confidence":"high/medium/low"}`;
+
+  const resp = await fetch(GROQ_ENDPOINT, {
+    method:'POST',
+    headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json'},
+    body:JSON.stringify({ model:GROQ_MODEL, messages:[{role:'system',content:sys},{role:'user',content:prompt}], max_tokens:300, temperature:0.25 })
+  });
+  if (!resp.ok) throw new Error(`Groq ${resp.status}`);
+  const json = await resp.json();
+  const raw = json.choices?.[0]?.message?.content||'';
+  const s=raw.indexOf('{'), e=raw.lastIndexOf('}');
+  if (s===-1) throw new Error('No JSON');
+  return JSON.parse(raw.slice(s,e+1));
+}
+
+async function enrichLookalikeContacts(lead, p1) {
+  if (!ST.apiKeys.serper.length) return;
+  const domain = lead.domain;
+  const dmTitles = (p1.decision_makers?.primary||['CEO','Founder']).slice(0,2);
+  try {
+    const q = `site:${domain} (contact OR about OR team) email ${dmTitles.slice(0,2).join(' OR ')}`;
+    const res = await searchSerper(q, 4);
+    const text = (res.organic||[]).map(r=>`${r.snippet||''} ${r.title||''}`).join(' ');
+    lead.detected_emails = extractEmails(text).slice(0,3);
+    lead.enrichment = {
+      emails: lead.detected_emails,
+      emailPattern: guessEmailPattern(lead.detected_emails, domain),
+      contacts: dmTitles.filter(dm => text.toLowerCase().includes(dm.toLowerCase())).slice(0,3),
+      confidence: lead.detected_emails.length > 0 ? 'high' : 'low',
+    };
+    lead.enriched = lead.detected_emails.length > 0;
+  } catch(e) {}
+  await sleep(80);
+}
+
+async function runLookalikeFallback(dna, p1, seenDomains, candidatePool) {
+  const inds = dna.industries.slice(0,2);
+  const locs = (p1.icp?.locations||['United States']).slice(0,2);
+  const fallbackQueries = [
+    ...inds.map(i => `"${i}" company "contact us" site:.com -blog -news`),
+    ...inds.map(i => `"${i}" startup site:.io OR site:.co 2024 2025`),
+    ...locs.map(l => `"${inds[0]||'software'}" company "${l}" about site:.com`),
+  ];
+  for (const q of fallbackQueries.slice(0,4)) {
+    if (ST.exec.stopReq) break;
+    try {
+      const res = await searchSerper(q, 8);
+      for (const r of (res.organic||[])) {
+        const domain = extractDomain(r.link||'');
+        if (!domain || seenDomains.has(domain) || isJunk(domain)) continue;
+        seenDomains.add(domain);
+        const simScore = computeLookalikeSimilarity(domain, r.title||'', r.snippet||'', dna, p1);
+        if (simScore >= 20) {
+          candidatePool.push({
+            domain, primary_url: r.link, company_name: domain.split('.')[0],
+            priority_score: simScore, score_breakdown: { firmographic: simScore, technographic: Math.round(simScore*.7), intent: Math.round(simScore*.8) },
+            archetype_match: 'Fallback Lookalike', signal_count: 0, signals: detectSignals(r.snippet||''),
+            source_dork: q, dork_category: 'FALLBACK',
+            detected_emails:[], detected_titles:[], detected_pains:[], why_now: 'Fallback discovery — manual review recommended',
+            snippet: r.snippet||'', timestamp: Date.now(), enriched:false, enrichment:{},
+            isLookalike:true, lookalikeSimilarity: simScore, lookalikeSeedDomain:null, finalScore:simScore,
+            lookalikeDNAMatch: generateDNAMatchExplanation(domain, r.title||'', r.snippet||'', dna),
+          });
+          setMetric('lookalikes', candidatePool.length);
+        }
+      }
+    } catch(e) {}
+    await sleep(120);
+  }
+  logLook(`  Fallback complete: ${candidatePool.length} total candidates`);
+}
+
+// ════════════════════════════════════════════════════════════
+// STEP 6 — FINAL SCORING
+// ════════════════════════════════════════════════════════════
+async function runFinalScoring() {
+  setPipeStep('pm-intel','active');
+  logSep();
+  logHd('STEP 6 — FINAL SCORING & INTELLIGENCE PACK');
+  await sleep(100);
+
+  const allLeads = [...ST.enrichedLeads, ...ST.lookalikeCandidates];
+
+  allLeads.forEach(lead => {
+    lead.finalScore = computeFinalScore(lead);
+  });
+
+  allLeads.sort((a,b) => b.finalScore - a.finalScore);
+
+  log(`  Final pack: ${allLeads.length} leads scored`,'l-info');
+  const topScore = allLeads[0]?.finalScore||0;
+  const avgFinal = allLeads.length ? Math.round(allLeads.reduce((s,l)=>s+l.finalScore,0)/allLeads.length) : 0;
+  logOk(`  ✓ Top score: ${topScore} | Avg: ${avgFinal} | Lookalikes: ${ST.lookalikeCandidates.length}`);
+
+  logSep();
+  logHd('FINAL INTELLIGENCE PACK — TOP 10 LEADS');
+  allLeads.slice(0,10).forEach((l,i) => {
+    const tag = l.isLookalike ? `🔮 ${l.lookalikeSimilarity}% sim` : '✦ Original';
+    logOk(`  ${i+1}. ${l.domain} [${l.finalScore}] ${tag} — ${(l.signals||[]).slice(0,3).join(', ')}`);
+    if (l.intelligence?.whyNow) logIntel(`      Why Now: ${l.intelligence.whyNow}`);
+    if (l.intelligence?.outreachAngle) logIntel(`      Angle: ${l.intelligence.outreachAngle}`);
+  });
+
+  await sleep(100);
+}
+
+function computeFinalScore(lead) {
+  const isLook = lead.isLookalike;
+  const base = lead.priority_score || 0;
+  const sb = lead.score_breakdown || {};
+  const firmographic = sb.firmographic || base;
+  const technographic = sb.technographic || base * 0.8;
+  const intent = sb.intent || base * 0.9;
+  const lookalikeSim = isLook ? (lead.lookalikeSimilarity||0) : 0;
+
+  const W = { firmographic:0.28, technographic:0.22, intent:0.32, lookalike:0.08, bonus:0.10 };
+
+  // Bonus points
+  let bonus = 0;
+  if ((lead.detected_emails||[]).length > 0) bonus += 8;
+  if ((lead.enrichment?.linkedInContacts||[]).length > 0) bonus += 6;
+  if ((lead.enrichment?.recentNews||[]).length > 0) bonus += 7;
+  if (lead.intelligence?.whyNow) bonus += 5;
+  if ((lead.signals||[]).includes('pain')) bonus += 5;
+  if ((lead.signals||[]).includes('funding')) bonus += 7;
+  if ((lead.signals||[]).includes('hiring')) bonus += 4;
+  if (lead.enriched) bonus += 3;
+  bonus = Math.min(20, bonus);
+
+  const raw = firmographic * W.firmographic + technographic * W.technographic + intent * W.intent + lookalikeSim * W.lookalike + bonus * W.bonus * 10;
+  return Math.min(100, Math.max(0, Math.round(raw)));
+}
+
+// ─── SERPER API ───
+async function searchSerper(query, num=8) {
+  const key = nextSerperKey();
+  const resp = await fetch(SERPER_ENDPOINT, {
+    method:'POST',
+    headers:{'X-API-KEY':key,'Content-Type':'application/json'},
+    body:JSON.stringify({ q:query, num, gl:'us', hl:'en' })
+  });
+  if (!resp.ok) { const t=await resp.text().catch(()=>''); throw new Error(`Serper ${resp.status}: ${t.slice(0,120)}`); }
+  return resp.json();
+}
+
+// ════════════════════════════════════════════════════════════
+// UI RENDERING — LEADS
+// ════════════════════════════════════════════════════════════
+function filterLeads(btn, filter) {
+  document.querySelectorAll('.af-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ST.activeFilter = filter;
+  renderLeads();
+}
+
+function renderLeads() {
+  const grid = document.getElementById('leads-list');
+  if (!grid) return;
+
+  let leads = ST.finalLeads;
+  if (!leads || !leads.length) {
+    grid.innerHTML = `<div class="empty-tab"><div class="empty-tab-icon">✦</div>Run execution to distill & discover leads</div>`;
+    document.getElementById('leads-stats').innerHTML = '';
+    return;
+  }
+
+  const filter = ST.activeFilter || 'all';
+  const sort = document.getElementById('sort-select')?.value || 'score';
+  const minScore = parseInt(document.getElementById('score-min-sel')?.value||'0');
+
+  let filtered = leads.filter(l => {
+    if (l.finalScore < minScore) return false;
+    if (filter === 'all') return true;
+    if (filter === 'lookalike') return l.isLookalike;
+    if (filter === 'primary') return !l.isLookalike && (l.archetype_match||'').toLowerCase().includes('primary') || l.archetype_name?.toLowerCase().includes('primary');
+    if (filter === 'secondary') return !l.isLookalike && (l.archetype_match||'').toLowerCase().includes('secondary');
+    if (filter === 'tertiary') return !l.isLookalike && !(l.archetype_match||'').toLowerCase().match(/primary|secondary/);
+    return true;
+  });
+
+  if (sort === 'domain') filtered.sort((a,b) => a.domain.localeCompare(b.domain));
+  else if (sort === 'signals') filtered.sort((a,b) => (b.signal_count||0)-(a.signal_count||0));
+  else if (sort === 'intent') filtered.sort((a,b) => (b.score_breakdown?.intent||0)-(a.score_breakdown?.intent||0));
+  else if (sort === 'lookalike') filtered.sort((a,b) => (b.lookalikeSimilarity||0)-(a.lookalikeSimilarity||0));
+  else filtered.sort((a,b) => (b.finalScore||0)-(a.finalScore||0));
+
+  const statsEl = document.getElementById('leads-stats');
+  const stats = {
+    total: filtered.length,
+    lookalikes: filtered.filter(l=>l.isLookalike).length,
+    enriched: filtered.filter(l=>l.enriched).length,
+    withEmail: filtered.filter(l=>(l.detected_emails||l.enrichment?.emails||[]).length>0).length,
+    avgScore: filtered.length ? Math.round(filtered.reduce((s,l)=>s+(l.finalScore||0),0)/filtered.length) : 0,
+  };
+  statsEl.innerHTML = `<span>Showing <span class="sv g">${stats.total}</span></span>
+    <span>Lookalikes: <span class="sv">${stats.lookalikes}</span></span>
+    <span>Enriched: <span class="sv">${stats.enriched}</span></span>
+    <span>w/ Email: <span class="sv">${stats.withEmail}</span></span>
+    <span>Avg Score: <span class="sv">${stats.avgScore}</span></span>`;
+
+  grid.innerHTML = filtered.slice(0,150).map((lead,i) => renderLeadCard(lead, i)).join('');
+  updateTabCount('tc-leads', ST.finalLeads.length);
+}
+
+function renderLeadCard(lead, idx) {
+  const score = lead.finalScore || lead.priority_score || 0;
+  const scoreClass = score>=80?'s90':score>=65?'s70':score>=50?'s50':'s30';
+  const fillClass  = score>=80?'fill-90':score>=65?'fill-70':score>=50?'fill-50':'fill-30';
+  const tierClass  = lead.isLookalike ? 'tier-lookalike' : (lead.archetype_match||'').toLowerCase().includes('primary') ? 'tier-primary' : (lead.archetype_match||'').toLowerCase().includes('secondary') ? 'tier-secondary' : 'tier-tertiary';
+  const enrichClass = lead.enriched ? 'enriched-card' : '';
+  const emails = lead.detected_emails || lead.enrichment?.emails || [];
+  const sigs = (lead.signals||[]).slice(0,4);
+  const arch = lead.archetype_match || 'General';
+  const archBadge = lead.isLookalike ? `<span class="match-badge mb-lookalike">🔮 Lookalike</span>` :
+    arch.toLowerCase().includes('primary') ? `<span class="match-badge mb-primary">● Primary</span>` :
+    arch.toLowerCase().includes('secondary') ? `<span class="match-badge mb-secondary">● Secondary</span>` :
+    `<span class="match-badge mb-tertiary">● Tertiary</span>`;
+
+  const simBadge = lead.isLookalike ? `<span class="sim-badge"><span class="sim-num">${lead.lookalikeSimilarity||0}%</span> similar</span>` : '';
+  const enrichBadge = lead.enriched ? `<span class="enrich-badge">enriched</span>` : '';
+  const emailBadge = emails.length > 0 ? `<span class="sig-pill email">📧 ${emails.length} email${emails.length>1?'s':''}</span>` : '';
+
+  const sigPills = sigs.map(s => `<span class="sig-pill ${s}">${s}</span>`).join('');
+  const whyNow = lead.intelligence?.whyNow || lead.why_now || '';
+  const outreachAngle = lead.intelligence?.outreachAngle || '';
+  const pains = (lead.detected_pains||[]).slice(0,2);
+  const comps = (lead.competitor_mentions||[]).slice(0,2);
+  const sb = lead.score_breakdown || {};
+
+  return `<div class="lead-card ${tierClass} ${enrichClass}" id="lc-${idx}">
+  <div class="lc-top" onclick="toggleLeadDetail(${idx})">
+    <span class="lc-domain">${esc(lead.domain)}</span>
+    <div class="lc-score">
+      <span class="lc-score-num ${scoreClass}">${score}</span>
+      <div class="lc-score-bar"><div class="lc-score-fill ${fillClass}" style="width:${score}%"></div></div>
+    </div>
+  </div>
+  <div class="lc-meta">
+    ${archBadge}${simBadge}${enrichBadge}${emailBadge}${sigPills}
+  </div>
+  <div class="lc-detail" id="lcd-${idx}">
+    ${lead.snippet ? `<div class="detail-snippet">${esc(lead.snippet.slice(0,220))}</div>` : ''}
+    <div class="detail-row"><span class="detail-label">URL</span><span class="detail-val"><a href="${esc(lead.primary_url||'https://'+lead.domain)}" target="_blank" style="color:var(--cyan)">${esc(lead.primary_url||lead.domain)}</a></span></div>
+    <div class="detail-row"><span class="detail-label">Archetype</span><span class="detail-val em">${esc(arch)}</span></div>
+    ${emails.length > 0 ? `<div class="detail-row"><span class="detail-label">Emails</span><span class="detail-val tl">${emails.map(e=>esc(e)).join(', ')}</span></div>` : ''}
+    ${lead.enrichment?.contacts?.length > 0 ? `<div class="detail-row"><span class="detail-label">Contacts</span><span class="detail-val">${(lead.enrichment.contacts||[]).join(', ')}</span></div>` : ''}
+    ${lead.enrichment?.emailPattern ? `<div class="detail-row"><span class="detail-label">Email Pattern</span><span class="detail-val em">${esc(lead.enrichment.emailPattern?.pattern||'')}</span></div>` : ''}
+    ${pains.length > 0 ? `<div class="detail-row"><span class="detail-label">Pain Signals</span><span class="detail-val ro">${pains.map(p=>esc(p)).join(', ')}</span></div>` : ''}
+    ${comps.length > 0 ? `<div class="detail-row"><span class="detail-label">Competitors</span><span class="detail-val">${comps.map(c=>esc(c)).join(', ')}</span></div>` : ''}
+    ${lead.enrichment?.linkedInContacts?.length ? `<div class="detail-row"><span class="detail-label">LinkedIn</span><span class="detail-val">${lead.enrichment.linkedInContacts.map(c=>`<a href="${esc(c.url||'#')}" target="_blank" style="color:var(--cyan)">${esc(c.name||'')}</a>`).join(', ')}</span></div>` : ''}
+    <div class="score-breakdown">
+      <div class="sbd-item"><div class="sbd-label">Firmographic</div><div class="sbd-val firm">${sb.firmographic||0}</div></div>
+      <div class="sbd-item"><div class="sbd-label">Technographic</div><div class="sbd-val tech">${sb.technographic||0}</div></div>
+      <div class="sbd-item"><div class="sbd-label">Intent</div><div class="sbd-val intent">${sb.intent||0}</div></div>
+      <div class="sbd-item"><div class="sbd-label">Final</div><div class="sbd-val look">${score}</div></div>
+    </div>
+    ${whyNow ? `<div class="why-now-box">
+      <div class="why-now-title">⚡ Why This Lead NOW?</div>
+      <div class="why-now-item">${esc(whyNow)}</div>
+      ${outreachAngle ? `<div style="margin-top:4px;font-style:italic;color:var(--text2);">${esc(outreachAngle)}</div>` : ''}
+    </div>` : ''}
+    ${lead.isLookalike && lead.lookalikeDNAMatch ? `<div class="lookalike-explain">
+      <div class="le-title">🔮 Lookalike DNA Match</div>
+      <div>Similarity: <strong>${lead.lookalikeSimilarity}%</strong> — ${esc(lead.lookalikeDNAMatch)}</div>
+      ${lead.lookalikeSeedDomain ? `<div style="margin-top:3px;font-size:.67rem;color:var(--dim);">Seeded from: ${esc(lead.lookalikeSeedDomain)}</div>` : ''}
+    </div>` : ''}
+    ${lead.enrichment?.recentNews?.length > 0 ? `<div class="outreach-box">
+      <div class="outreach-title">📰 Recent News</div>
+      ${lead.enrichment.recentNews.slice(0,2).map(n=>`<div>${esc(n.title||'')} — <span style="color:var(--dim);font-size:.65rem;">${esc((n.snippet||'').slice(0,80))}</span></div>`).join('')}
+    </div>` : ''}
+    <div class="lc-actions">
+      <button class="btn-lc" onclick="openLead('${esc(lead.primary_url||'https://'+lead.domain)}')">🌐 Visit</button>
+      <button class="btn-lc enrich" onclick="enrichSingle(${lead._idx||0}, '${esc(lead.domain)}')">🔍 Deep Enrich</button>
+      <button class="btn-lc keep" onclick="copyLeadInfo(${JSON.stringify({domain:lead.domain,score,emails:emails.slice(0,2),why:whyNow}).replace(/"/g,'&quot;')})">📋 Copy</button>
+      <button class="btn-lc skip" onclick="removeLead('${esc(lead.domain)}')">✗ Remove</button>
+    </div>
+  </div>
+</div>`;
+}
+
+function toggleLeadDetail(idx) {
+  const el = document.getElementById(`lcd-${idx}`);
+  if (el) el.classList.toggle('open');
+}
+function openLead(url) { window.open(url,'_blank'); }
+function removeLead(domain) {
+  ST.finalLeads = ST.finalLeads.filter(l => l.domain !== domain);
+  renderLeads();
+  toast(`Removed ${domain}`);
+}
+function copyLeadInfo(info) {
+  try {
+    const txt = `Domain: ${info.domain}\nScore: ${info.score}\nEmails: ${info.emails?.join(', ')||'N/A'}\nWhy Now: ${info.why||'N/A'}`;
+    navigator.clipboard.writeText(txt);
+    toast('Copied to clipboard!');
+  } catch(e) { toast('Copy failed'); }
+}
+async function enrichSingle(idx, domain) {
+  if (!ST.apiKeys.serper.length) return toast('No Serper key');
+  toast(`Enriching ${domain}...`);
+  const lead = ST.finalLeads.find(l => l.domain === domain);
+  if (!lead) return;
+  try {
+    await enrichLead(lead, ST.phase1||{}, (ST.phase1?.decision_makers?.primary||['CEO']), (ST.phase1?.competitors?.main||[]), 'deep');
+    lead.finalScore = computeFinalScore(lead);
+    renderLeads();
+    toast(`${domain} enriched!`);
+  } catch(e) { toast(`Enrich failed: ${e.message}`); }
+}
+
+// ════════════════════════════════════════════════════════════
+// LOOKALIKE PANEL
+// ════════════════════════════════════════════════════════════
+function renderLookalikePanel() {
+  const el = document.getElementById('look-panel');
+  if (!el) return;
+
+  const dna = ST.lookalikeDNA;
+  const candidates = ST.lookalikeCandidates;
+
+  let html = `
+  <div class="look-seed-box">
+    <div class="look-seed-title">🌱 Lookalike Seed Configuration</div>
+    <div class="seed-mode-row">
+      <button class="seed-mode-btn active" id="smb-auto" onclick="setSeedMode('auto',this)">Auto Seeds (Top Leads)</button>
+      <button class="seed-mode-btn" id="smb-manual" onclick="setSeedMode('manual',this)">Manual Seeds (Paste Domains)</button>
+    </div>
+    <div id="manual-seeds-wrap" style="display:none;">
+      <textarea class="seed-textarea" id="manual-seeds-ta" placeholder="Paste your best customer domains, one per line or comma-separated:&#10;acme.com&#10;betaflow.io&#10;growthco.com"></textarea>
+      <div style="font-size:.63rem;color:var(--dim);margin-top:4px;">These will be used as DNA seeds for the lookalike engine</div>
+    </div>`;
+
+  if (dna) {
+    html += `
+  </div>
+  <div class="dna-extract-box">
+    <div class="dna-title">🧬 Extracted Firmographic DNA</div>
+    <div style="font-size:.67rem;color:var(--text2);margin-bottom:7px;">${esc(dna.lookalikeDescription||'DNA profile for lookalike matching')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <div>
+        <div style="font-size:.58rem;color:var(--dim);font-family:'Oxanium',monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Industries</div>
+        <div class="dna-traits">${dna.industries.map(i=>`<span class="dna-trait strong">${esc(i)}</span>`).join('')}</div>
+      </div>
+      <div>
+        <div style="font-size:.58rem;color:var(--dim);font-family:'Oxanium',monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Pain Themes</div>
+        <div class="dna-traits">${dna.painThemes.map(p=>`<span class="dna-trait medium">${esc(p)}</span>`).join('')}</div>
+      </div>
+      <div>
+        <div style="font-size:.58rem;color:var(--dim);font-family:'Oxanium',monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Tech Signals</div>
+        <div class="dna-traits">${dna.techSignals.map(t=>`<span class="dna-trait">${esc(t)}</span>`).join('')}</div>
+      </div>
+      <div>
+        <div style="font-size:.58rem;color:var(--dim);font-family:'Oxanium',monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Trigger Signals</div>
+        <div class="dna-traits">${dna.triggerSignals.map(t=>`<span class="dna-trait medium">${esc(t)}</span>`).join('')}</div>
+      </div>
+    </div>
+    ${dna.searchThemes?.length > 0 ? `
+    <div style="margin-top:6px;">
+      <div style="font-size:.58rem;color:var(--dim);font-family:'Oxanium',monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">🤖 AI Search Themes</div>
+      <div class="dna-traits">${dna.searchThemes.slice(0,6).map(t=>`<span class="dna-trait strong">${esc(t)}</span>`).join('')}</div>
+    </div>` : ''}
+    <div style="margin-top:8px;font-size:.65rem;color:var(--dim);border-top:1px solid var(--border);padding-top:7px;">
+      Seeds used: <span style="color:var(--cyan);">${(dna.seedDomains||[]).join(', ')||'auto-selected'}</span>
+      | Avg seed score: <span style="color:var(--amber);">${dna.avgSeedScore||0}</span>
+    </div>`;
+  } else {
+    html += `</div>
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px 16px;text-align:center;color:var(--dim);font-size:.74rem;">
+    DNA will be extracted and displayed after execution
+  </div>`;
+  }
+
+  if (candidates.length > 0) {
+    html += `
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div style="font-family:'Oxanium',monospace;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--rose);">🔮 Lookalike Discoveries (${candidates.length})</div>
+      <div style="font-size:.62rem;color:var(--dim);">Sorted by similarity</div>
+    </div>
+    ${candidates.slice().sort((a,b)=>b.lookalikeSimilarity-a.lookalikeSimilarity).slice(0,30).map(c => `
+    <div style="background:var(--s1);border:1px solid var(--rose-bd);border-radius:9px;padding:10px 13px;margin-bottom:7px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+        <span style="font-family:'Oxanium',monospace;font-size:.8rem;font-weight:700;color:var(--text);">${esc(c.domain)}</span>
+        <span style="margin-left:auto;font-family:'Oxanium',monospace;font-size:.75rem;font-weight:800;color:var(--rose);">${c.lookalikeSimilarity}%</span>
+        <div style="width:50px;height:3px;background:var(--s3);border-radius:2px;overflow:hidden;"><div style="height:100%;width:${c.lookalikeSimilarity}%;background:linear-gradient(90deg,var(--rose),var(--purple));border-radius:2px;"></div></div>
+      </div>
+      ${c.intelligence?.whyNow ? `<div style="font-size:.69rem;color:var(--amber2);margin-bottom:4px;">${esc(c.intelligence.whyNow)}</div>` : ''}
+      <div style="font-size:.65rem;color:var(--dim);margin-bottom:4px;">${esc(c.lookalikeDNAMatch||'')}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        ${(c.signals||[]).slice(0,3).map(s=>`<span class="sig-pill ${s}">${s}</span>`).join('')}
+        ${(c.detected_emails||[]).length>0?`<span class="sig-pill email">📧 ${c.detected_emails.length}</span>`:''}
+        ${c.enrichment?.contacts?.length>0?`<span class="sig-pill dm">👤 ${c.enrichment.contacts.length}</span>`:''}
+      </div>
+      ${c.intelligence?.outreachAngle ? `<div style="margin-top:5px;font-size:.67rem;color:var(--teal);font-style:italic;">"${esc(c.intelligence.outreachAngle)}"</div>` : ''}
+    </div>`).join('')}
+  </div>`;
+  }
+
+  el.innerHTML = html;
+  updateTabCount('tc-look', candidates.length);
+}
+
+function setSeedMode(mode, btn) {
+  document.querySelectorAll('.seed-mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const wrap = document.getElementById('manual-seeds-wrap');
+  if (wrap) wrap.style.display = mode==='manual' ? '' : 'none';
+  document.getElementById('cfg-lookalike-mode').value = mode;
+}
+
+// ════════════════════════════════════════════════════════════
+// EXPORT PANEL
+// ════════════════════════════════════════════════════════════
+function renderExportPanel() {
+  const el = document.getElementById('export-panel');
+  if (!el) return;
+  const total = ST.finalLeads.length;
+  const lookalikes = ST.lookalikeCandidates.length;
+  const withEmail = ST.finalLeads.filter(l=>(l.detected_emails||l.enrichment?.emails||[]).length>0).length;
+
+  el.innerHTML = `
+  <div class="export-card">
+    <div class="export-card-title">📦 Intelligence Pack Summary</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;">
+      <div style="background:var(--s0);border:1px solid var(--border);border-radius:8px;padding:9px;text-align:center;">
+        <div style="font-family:'Oxanium',monospace;font-size:1.3rem;font-weight:800;color:var(--amber);">${total}</div>
+        <div style="font-size:.58rem;color:var(--dim);">Total Leads</div>
+      </div>
+      <div style="background:var(--s0);border:1px solid var(--border);border-radius:8px;padding:9px;text-align:center;">
+        <div style="font-family:'Oxanium',monospace;font-size:1.3rem;font-weight:800;color:var(--rose);">${lookalikes}</div>
+        <div style="font-size:.58rem;color:var(--dim);">Lookalikes</div>
+      </div>
+      <div style="background:var(--s0);border:1px solid var(--border);border-radius:8px;padding:9px;text-align:center;">
+        <div style="font-family:'Oxanium',monospace;font-size:1.3rem;font-weight:800;color:var(--teal);">${withEmail}</div>
+        <div style="font-size:.58rem;color:var(--dim);">With Email</div>
+      </div>
+    </div>
+    <div class="export-btn-row">
+      <button class="export-btn csv" onclick="exportCSV()">📊 Export CSV</button>
+      <button class="export-btn json" onclick="exportJSON()">📋 Export JSON</button>
+      <button class="export-btn md" onclick="exportMarkdown()">📝 Export Brief</button>
+      <button class="export-btn action" onclick="exportActionPlan()">⚡ Action Plan</button>
+    </div>
+  </div>
+  <div class="export-card">
+    <div class="export-card-title">⚡ Action Plan</div>
+    <div class="export-card-desc">Strategic recommendations based on your Phase 3 findings:</div>
+    <div id="action-plan-content">${generateActionPlanHTML()}</div>
+  </div>
+  <div class="export-card">
+    <div class="export-card-title">🧠 Founder Intelligence Brief</div>
+    <div class="export-card-desc">Export a markdown brief you can forward to your team or use as a sales playbook.</div>
+    <textarea class="intel-area" id="brief-ta" readonly>${generateBriefText()}</textarea>
+    <div class="export-btn-row" style="margin-top:8px;">
+      <button class="export-btn md" onclick="copyBrief()">📋 Copy Brief</button>
+    </div>
+  </div>`;
+}
+
+function generateActionPlanHTML() {
+  const total = ST.finalLeads.length;
+  if (!total) return '<div style="color:var(--dim);font-size:.72rem;">Run execution to generate action plan</div>';
+  const topLeads = ST.finalLeads.slice(0,5);
+  const lookalikes = ST.lookalikeCandidates.length;
+  const withEmail = ST.finalLeads.filter(l=>(l.detected_emails||l.enrichment?.emails||[]).length>0).length;
+
+  const steps = [
+    `Prioritize the ${Math.min(5,topLeads.length)} highest-scoring leads (scores ${topLeads.map(l=>l.finalScore).join(', ')}) for immediate outreach`,
+    `${lookalikes} lookalike discoveries ready — start with similarity ≥70% for warmest responses`,
+    `${withEmail} leads have verified emails — begin cadence with personalized openers referencing their specific signals`,
+    `Review AI-generated "Why Now" briefs for each top-10 lead before crafting outreach`,
+    `Use identified pain themes (${(ST.lookalikeDNA?.painThemes||[]).slice(0,2).join(', ')}) as primary message anchors`,
+    `Test 2-3 outreach angles across different archetype segments to find highest-converting message`,
+    total > 20 ? `Remaining ${total - 10} leads suitable for automated sequence with lighter personalization` : null,
+  ].filter(Boolean);
+
+  return steps.map((s,i) => `<div class="ap-item"><span class="ap-num">${i+1}</span><span class="ap-text">${esc(s)}</span></div>`).join('');
+}
+
+function generateBriefText() {
+  const p1 = ST.phase1 || {};
+  const total = ST.finalLeads.length;
+  const look = ST.lookalikeCandidates.length;
+  const top5 = ST.finalLeads.slice(0,5);
+
+  if (!total) return 'No leads generated yet. Run Phase 3 execution first.';
+
+  return `# LeadForge Phase 3 Intelligence Brief
+Company: ${p1.company||'Unknown'} | Generated: ${new Date().toLocaleDateString()}
+
+## Summary
+- Total leads in pack: ${total}
+- Lookalike discoveries: ${look}
+- Distilled originals: ${ST.enrichedLeads.length}
+- Avg score: ${total ? Math.round(ST.finalLeads.reduce((s,l)=>s+(l.finalScore||0),0)/total) : 0}
+
+## DNA Profile (Lookalike Model)
+Industries: ${(ST.lookalikeDNA?.industries||[]).join(', ')||'N/A'}
+Pain themes: ${(ST.lookalikeDNA?.painThemes||[]).join(', ')||'N/A'}
+Tech signals: ${(ST.lookalikeDNA?.techSignals||[]).join(', ')||'N/A'}
+
+## Top 10 Leads
+${ST.finalLeads.slice(0,10).map((l,i) => {
+  const emails = (l.detected_emails||l.enrichment?.emails||[]);
+  return `${i+1}. ${l.domain} [Score: ${l.finalScore}${l.isLookalike?` | ${l.lookalikeSimilarity}% lookalike`:''}]
+   Signals: ${(l.signals||[]).join(', ')||'none'}
+   Email: ${emails.length ? emails[0] : 'not found'}
+   Why Now: ${l.intelligence?.whyNow || l.why_now || 'N/A'}
+   Outreach Angle: ${l.intelligence?.outreachAngle || 'N/A'}`;
+}).join('\n\n')}
+
+## Lookalike Discoveries (Top 5)
+${ST.lookalikeCandidates.slice(0,5).map((l,i) => `${i+1}. ${l.domain} [${l.lookalikeSimilarity}% similar]
+   DNA Match: ${l.lookalikeDNAMatch||'N/A'}
+   Why: ${l.intelligence?.whyNow||l.why_now||'N/A'}`).join('\n\n')}
+
+---
+Generated by LeadForge Phase 3 | ${new Date().toISOString()}`;
+}
+
+function copyBrief() {
+  const ta = document.getElementById('brief-ta');
+  if (ta) { navigator.clipboard.writeText(ta.value).then(()=>toast('Brief copied!')).catch(()=>toast('Copy failed')); }
+}
+
+function exportCSV() {
+  if (!ST.finalLeads.length) return toast('No leads to export');
+  const headers = ['domain','company_name','score','is_lookalike','lookalike_similarity','archetype','signals','emails','why_now','outreach_angle','url'];
+  const rows = ST.finalLeads.map(l => {
+    const emails = (l.detected_emails||l.enrichment?.emails||[]).join('|');
+    return [
+      l.domain, l.company_name||l.domain, l.finalScore||0,
+      l.isLookalike?'yes':'no', l.lookalikeSimilarity||0,
+      l.archetype_match||'', (l.signals||[]).join('|'),
+      emails, (l.intelligence?.whyNow||l.why_now||'').replace(/,/g,';'),
+      (l.intelligence?.outreachAngle||'').replace(/,/g,';'),
+      l.primary_url||`https://${l.domain}`,
+    ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+  });
+  downloadFile([headers.join(','), ...rows].join('\n'), `leadforge_p3_${Date.now()}.csv`, 'text/csv');
+  toast(`Exported ${ST.finalLeads.length} leads to CSV`);
+}
+
+function exportJSON() {
+  if (!ST.finalLeads.length) return toast('No leads to export');
+  const data = {
+    meta: { generated: new Date().toISOString(), total: ST.finalLeads.length, lookalikes: ST.lookalikeCandidates.length },
+    dna: ST.lookalikeDNA,
+    leads: ST.finalLeads,
+  };
+  downloadFile(JSON.stringify(data, null, 2), `leadforge_p3_${Date.now()}.json`, 'application/json');
+  toast('Exported JSON');
+}
+
+function exportMarkdown() {
+  downloadFile(generateBriefText(), `leadforge_brief_${Date.now()}.md`, 'text/markdown');
+  toast('Exported Markdown brief');
+}
+
+function exportActionPlan() {
+  const text = `# LeadForge Phase 3 Action Plan\n\n${ST.finalLeads.slice(0,5).map((l,i)=>`## ${i+1}. ${l.domain} [Score: ${l.finalScore}]\n**Why Now:** ${l.intelligence?.whyNow||l.why_now||'N/A'}\n**Angle:** ${l.intelligence?.outreachAngle||'N/A'}\n**Emails:** ${(l.detected_emails||[]).join(', ')||'Not found'}\n`).join('\n')}`;
+  downloadFile(text, `leadforge_action_${Date.now()}.md`, 'text/markdown');
+  toast('Action plan exported');
+}
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ─── MISC ───
+function updateLeadIdx() {
+  ST.finalLeads.forEach((l,i) => l._idx = i);
+}
+
+</script>
+</body>
+</html>

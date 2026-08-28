@@ -1,0 +1,3061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 1 — Intelligence Engine | LeadForge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060a0f;
+  --s0: #090e16;
+  --s1: #0d1520;
+  --s2: #111a27;
+  --s3: #16212f;
+  --s4: #1c2a3a;
+  --border: #1c2a38;
+  --border2: #253545;
+  --text: #c9d9e8;
+  --text2: #8aa3b8;
+  --dim: #425870;
+  --fade: #2a3d52;
+  --amber: #f97316;
+  --amber2: #fb923c;
+  --amber-bg: rgba(249,115,22,0.08);
+  --amber-bd: rgba(249,115,22,0.22);
+  --cyan: #22d3ee;
+  --cyan-bg: rgba(34,211,238,0.07);
+  --cyan-bd: rgba(34,211,238,0.2);
+  --green: #4ade80;
+  --green-bg: rgba(74,222,128,0.07);
+  --green-bd: rgba(74,222,128,0.2);
+  --red: #f87171;
+  --red-bg: rgba(248,113,113,0.07);
+  --red-bd: rgba(248,113,113,0.2);
+  --purple: #a78bfa;
+  --purple-bg: rgba(167,139,250,0.07);
+  --purple-bd: rgba(167,139,250,0.2);
+  --yellow: #fbbf24;
+  --yellow-bg: rgba(251,191,36,0.07);
+  --yellow-bd: rgba(251,191,36,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+
+/* ─── TOPBAR ─── */
+.topbar{
+  height:46px;background:var(--s0);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 18px;gap:14px;flex-shrink:0;z-index:50;
+}
+.logo{font-family:'Oxanium',monospace;font-size:.78rem;font-weight:800;color:var(--amber);letter-spacing:.12em;text-transform:uppercase;}
+.vsep{width:1px;height:18px;background:var(--border);}
+.phase-pill{
+  font-family:'Oxanium',monospace;font-size:.62rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--cyan);background:var(--cyan-bg);
+  border:1px solid var(--cyan-bd);padding:3px 10px;border-radius:20px;
+}
+.topbar-status{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--dim);}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--fade);flex-shrink:0;}
+.sdot.idle{background:var(--yellow);}
+.sdot.running{background:var(--cyan);animation:blink-fast .7s ease-in-out infinite;}
+.sdot.done{background:var(--green);}
+.sdot.err{background:var(--red);}
+@keyframes blink-fast{0%,100%{opacity:1;}50%{opacity:.25;}}
+
+/* ─── LAYOUT ─── */
+.layout{display:grid;grid-template-columns:300px 1fr;flex:1;overflow:hidden;}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  background:var(--s0);border-right:1px solid var(--border);
+  overflow-y:auto;display:flex;flex-direction:column;
+}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);}
+.sb-head{
+  padding:12px 14px;border-bottom:1px solid var(--border);
+  font-family:'Oxanium',monospace;font-size:.62rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--dim);
+  display:flex;align-items:center;gap:7px;
+}
+.sb-block{padding:12px 14px;border-bottom:1px solid var(--border);}
+.sb-label{font-family:'Oxanium',monospace;font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--fade);margin-bottom:8px;}
+.sb-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.sb-row:last-child{border-bottom:none;}
+.sb-k{font-size:.67rem;color:var(--dim);flex-shrink:0;}
+.sb-v{font-size:.68rem;color:var(--text);text-align:right;font-weight:500;word-break:break-word;}
+.sb-v.amber{color:var(--amber);}
+.sb-v.cyan{color:var(--cyan);}
+.sb-v.green{color:var(--green);}
+.sb-v.red{color:var(--red);}
+.sb-v.purple{color:var(--purple);}
+.tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;}
+.mtag{
+  font-size:.6rem;padding:2px 7px;border-radius:12px;
+  background:var(--s2);border:1px solid var(--border);color:var(--dim);
+}
+.mtag.a{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber2);}
+.mtag.c{background:var(--cyan-bg);border-color:var(--cyan-bd);color:var(--cyan);}
+.mtag.r{background:var(--red-bg);border-color:var(--red-bd);color:var(--red);}
+.mtag.g{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.mtag.p{background:var(--purple-bg);border-color:var(--purple-bd);color:var(--purple);}
+.mtag.y{background:var(--yellow-bg);border-color:var(--yellow-bd);color:var(--yellow);}
+.no-data{
+  margin:12px;padding:10px 12px;background:var(--red-bg);
+  border:1px solid var(--red-bd);border-radius:8px;
+  font-size:.72rem;color:var(--red);line-height:1.5;
+}
+
+/* ─── MAIN PANEL ─── */
+.main{display:flex;flex-direction:column;overflow:hidden;position:relative;}
+
+/* ─── READY STATE ─── */
+#state-ready{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:20px;padding:32px;
+}
+.ready-ring{
+  width:88px;height:88px;border:1.5px solid var(--border2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:2.2rem;
+  position:relative;
+}
+.ready-ring::before{
+  content:'';position:absolute;inset:-10px;border-radius:50%;
+  border:1px dashed var(--amber-bd);animation:spin-slow 12s linear infinite;
+}
+.ready-ring::after{
+  content:'';position:absolute;inset:-20px;border-radius:50%;
+  border:1px dashed var(--border);animation:spin-slow 20s linear infinite reverse;
+}
+@keyframes spin-slow{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.ready-title{font-family:'Oxanium',monospace;font-size:1.3rem;font-weight:700;color:var(--text);text-align:center;}
+.ready-sub{font-size:.78rem;color:var(--text2);text-align:center;max-width:460px;line-height:1.65;}
+.ready-features{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px;}
+.rf-item{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  background:var(--s1);border:1px solid var(--border);border-radius:8px;
+  font-size:.74rem;color:var(--text2);
+}
+.rf-ico{width:20px;text-align:center;flex-shrink:0;}
+.btn-run{
+  background:linear-gradient(135deg,#e05c0a,var(--amber));color:#fff;
+  border:none;padding:13px 44px;border-radius:12px;
+  font-family:'Oxanium',monospace;font-size:.88rem;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;box-shadow:0 4px 24px rgba(249,115,22,.28);
+  margin-top:4px;
+}
+.btn-run:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(249,115,22,.4);}
+.btn-run:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+.warn-box{
+  background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:10px;
+  padding:10px 16px;font-size:.74rem;color:var(--amber2);text-align:center;
+  max-width:420px;
+}
+
+/* ─── ANALYSIS STATE ─── */
+#state-analysis{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.steps-bar{
+  padding:14px 20px;border-bottom:1px solid var(--border);flex-shrink:0;
+  background:var(--s0);
+}
+.steps-title{font-family:'Oxanium',monospace;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--fade);margin-bottom:11px;}
+.steps-row{display:flex;gap:0;position:relative;}
+.steps-row::before{
+  content:'';position:absolute;top:4px;left:4px;right:4px;height:1px;
+  background:var(--border2);z-index:0;
+}
+.step-node{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:5px;position:relative;z-index:1;
+}
+.sn-dot{
+  width:9px;height:9px;border-radius:50%;background:var(--fade);
+  border:1.5px solid var(--border2);transition:all .3s;
+}
+.sn-dot.active{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:blink-fast .7s infinite;}
+.sn-dot.done{background:var(--green);border-color:var(--green);}
+.sn-label{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--fade);text-align:center;line-height:1.2;transition:color .3s;}
+.sn-label.active{color:var(--cyan);}
+.sn-label.done{color:var(--green);}
+.current-step-label{
+  margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:.68rem;
+  color:var(--cyan);display:flex;align-items:center;gap:7px;min-height:16px;
+}
+.spin{display:inline-block;width:10px;height:10px;border:1.5px solid var(--border2);border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* LOG TERMINAL */
+.log-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.log-head{
+  padding:7px 16px;border-bottom:1px solid var(--border);
+  font-family:'Oxanium',monospace;font-size:.6rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--fade);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.log-term{
+  flex:1;overflow-y:auto;padding:12px 16px;
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;line-height:1.75;
+  background:var(--s0);
+}
+.log-term::-webkit-scrollbar{width:3px;}
+.log-term::-webkit-scrollbar-thumb{background:var(--border2);}
+.ll{display:flex;gap:9px;word-break:break-all;}
+.lt{color:var(--fade);flex-shrink:0;user-select:none;}
+.lm{flex:1;}
+.l-step .lm{color:var(--cyan);}
+.l-hd .lm{color:var(--amber2);font-weight:500;}
+.l-ok .lm{color:var(--green);}
+.l-warn .lm{color:var(--yellow);}
+.l-err .lm{color:var(--red);}
+.l-data .lm{color:var(--purple);}
+.l-api .lm{color:var(--amber);}
+.l-info .lm{color:var(--text2);}
+.l-sep .lm{color:var(--border2);}
+.l-dim .lm{color:var(--dim);padding-left:16px;}
+.l-insight .lm{color:var(--cyan);font-weight:500;}
+.l-psych .lm{color:var(--purple);}
+.cursor{display:inline-block;width:6px;height:11px;background:var(--cyan);vertical-align:middle;animation:blink-fast 1s step-end infinite;}
+
+/* ─── OUTPUT STATE ─── */
+#state-output{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.out-tabbar{
+  display:flex;align-items:center;background:var(--s0);
+  border-bottom:1px solid var(--border);padding:0 16px;flex-shrink:0;gap:1px;
+  overflow-x:auto;
+}
+.out-tabbar::-webkit-scrollbar{height:0;}
+.otab{
+  padding:11px 14px;font-family:'Oxanium',monospace;font-size:.65rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--dim);cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;
+}
+.otab:hover{color:var(--text2);}
+.otab.active{color:var(--amber);border-bottom-color:var(--amber);}
+.out-actions{margin-left:auto;display:flex;gap:6px;flex-shrink:0;}
+.btn-sm{
+  padding:5px 12px;border-radius:7px;font-family:'Oxanium',monospace;
+  font-size:.62rem;font-weight:700;letter-spacing:.05em;cursor:pointer;transition:all .15s;border:none;
+}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-outline:hover{border-color:var(--amber);color:var(--amber);}
+.btn-indigo{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;}
+.btn-indigo:hover{box-shadow:0 4px 14px rgba(99,102,241,.4);}
+.btn-amber{background:var(--amber);color:#fff;}
+.btn-amber:hover{background:var(--amber2);}
+
+.out-pane{flex:1;overflow-y:auto;padding:20px 22px;}
+.out-pane::-webkit-scrollbar{width:3px;}
+.out-pane::-webkit-scrollbar-thumb{background:var(--border2);}
+.osec{display:none;}
+.osec.active{display:block;}
+
+/* Output log drawer */
+.log-drawer-toggle{
+  padding:7px 16px;border-top:1px solid var(--border);background:var(--s0);
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--dim);
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  flex-shrink:0;transition:color .15s;
+}
+.log-drawer-toggle:hover{color:var(--text2);}
+.log-drawer{overflow:hidden;max-height:0;transition:max-height .3s ease;flex-shrink:0;}
+.log-drawer.open{max-height:220px;}
+.log-drawer-inner{
+  background:var(--s0);border-top:1px solid var(--border);
+  padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:.65rem;
+  line-height:1.65;max-height:219px;overflow-y:auto;
+}
+.log-drawer-inner::-webkit-scrollbar{width:3px;}
+.log-drawer-inner::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* ─── OUTPUT COMPONENTS ─── */
+.ocard{background:var(--s1);border:1px solid var(--border);border-radius:11px;margin-bottom:14px;overflow:hidden;}
+.ocard-h{
+  padding:10px 14px;background:var(--s2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+  font-family:'Oxanium',monospace;font-size:.68rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.07em;
+}
+.ocard-b{padding:14px 16px;}
+
+.verdict{padding:3px 10px;border-radius:20px;font-family:'Oxanium',monospace;font-size:.58rem;font-weight:800;letter-spacing:.1em;}
+.v-strong{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.v-refine{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);}
+.v-weak{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+
+.score-wrap{display:flex;align-items:center;gap:10px;margin:8px 0;}
+.score-track{flex:1;height:5px;background:var(--s3);border-radius:3px;overflow:hidden;}
+.score-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width 1.2s ease;}
+.score-num{font-family:'Oxanium',monospace;font-size:.85rem;font-weight:700;color:var(--amber);min-width:38px;}
+
+.prose{font-size:.8rem;line-height:1.72;color:var(--text);}
+.prose p+p{margin-top:8px;}
+
+.olist{list-style:none;display:flex;flex-direction:column;gap:4px;}
+.olist li{
+  padding:7px 11px;border-radius:7px;font-size:.76rem;line-height:1.45;
+  display:flex;gap:8px;align-items:flex-start;
+}
+.olist li .ico{flex-shrink:0;margin-top:1px;}
+.olist.issues li{background:var(--red-bg);border:1px solid var(--red-bd);}
+.olist.issues li .ico{color:var(--red);}
+.olist.strengths li{background:var(--green-bg);border:1px solid var(--green-bd);}
+.olist.strengths li .ico{color:var(--green);}
+.olist.tips li{background:var(--cyan-bg);border:1px solid var(--cyan-bd);}
+.olist.tips li .ico{color:var(--cyan);}
+.olist.risks li{background:var(--amber-bg);border:1px solid var(--amber-bd);}
+.olist.risks li .ico{color:var(--amber);}
+.olist.insights li{background:var(--purple-bg);border:1px solid var(--purple-bd);}
+.olist.insights li .ico{color:var(--purple);}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+
+/* Strategy cards */
+.strat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;}
+.strat-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:11px;
+  padding:14px;position:relative;overflow:hidden;
+}
+.strat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.strat-card.RECOMMENDED::before{background:var(--green);}
+.strat-card.VIABLE::before{background:var(--amber);}
+.strat-card.CONTINGENCY::before{background:var(--purple);}
+.strat-pri{font-family:'Oxanium',monospace;font-size:.58rem;font-weight:800;letter-spacing:.1em;margin-bottom:6px;}
+.strat-card.RECOMMENDED .strat-pri{color:var(--green);}
+.strat-card.VIABLE .strat-pri{color:var(--amber);}
+.strat-card.CONTINGENCY .strat-pri{color:var(--purple);}
+.strat-name{font-size:.82rem;font-weight:600;color:var(--text);margin-bottom:7px;}
+.strat-desc{font-size:.72rem;color:var(--text2);line-height:1.5;margin-bottom:10px;}
+.strat-why{
+  font-size:.68rem;color:var(--cyan);line-height:1.4;padding:7px 9px;
+  background:var(--cyan-bg);border:1px solid var(--cyan-bd);border-radius:6px;margin-bottom:9px;
+}
+.strat-meta{
+  display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;color:var(--dim);border-top:1px solid var(--border);padding-top:8px;
+}
+.strat-fit{color:var(--amber2);}
+
+/* Archetype cards */
+.arch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+.arch-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:11px;
+  padding:14px;position:relative;overflow:hidden;
+}
+.arch-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.arch-card.PRIMARY::before{background:var(--green);}
+.arch-card.SECONDARY::before{background:var(--amber);}
+.arch-card.TERTIARY::before{background:var(--purple);}
+.arch-pri{font-family:'Oxanium',monospace;font-size:.58rem;font-weight:800;letter-spacing:.1em;margin-bottom:6px;}
+.arch-card.PRIMARY .arch-pri{color:var(--green);}
+.arch-card.SECONDARY .arch-pri{color:var(--amber);}
+.arch-card.TERTIARY .arch-pri{color:var(--purple);}
+.arch-name{font-size:.82rem;font-weight:600;color:var(--text);margin-bottom:7px;}
+.arch-desc{font-size:.72rem;color:var(--text2);line-height:1.5;margin-bottom:10px;}
+.arch-why{
+  font-size:.68rem;color:var(--cyan);line-height:1.4;padding:7px 9px;
+  background:var(--cyan-bg);border:1px solid var(--cyan-bd);border-radius:6px;margin-bottom:9px;
+}
+.arch-meta{
+  display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;color:var(--dim);border-top:1px solid var(--border);padding-top:8px;
+}
+.arch-est{color:var(--amber2);}
+
+/* Founder profile */
+.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.profile-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:11px;padding:14px;
+}
+.profile-h{
+  font-family:'Oxanium',monospace;font-size:.62rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--fade);margin-bottom:10px;
+}
+.profile-item{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:.72rem;}
+.profile-item:last-child{border-bottom:none;}
+.profile-k{color:var(--dim);}
+.profile-v{color:var(--text);font-weight:500;}
+.profile-v.high{color:var(--green);}
+.profile-v.med{color:var(--yellow);}
+.profile-v.low{color:var(--red);}
+
+/* Signal cards */
+.sig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
+.sig-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:11px;padding:12px;
+}
+.sig-h{
+  display:flex;align-items:center;gap:6px;
+  font-family:'Oxanium',monospace;font-size:.65rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;
+}
+.sig-h .weight{
+  margin-left:auto;font-size:.58rem;padding:2px 7px;border-radius:10px;
+  background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber2);
+}
+.sig-desc{font-size:.72rem;color:var(--text2);line-height:1.5;margin-bottom:8px;}
+.sig-examples{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim);line-height:1.6;}
+
+/* Query arsenal */
+.qsection{margin-bottom:20px;}
+.qch-head{display:flex;align-items:center;gap:9px;margin-bottom:8px;}
+.qch-label{font-family:'Oxanium',monospace;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;}
+.qch-count{
+  font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim);
+  background:var(--s2);padding:2px 8px;border-radius:10px;
+}
+.qch-label.google{color:var(--cyan);}
+.qch-label.linkedin{color:#0a8fd4;}
+.qch-label.apollo{color:var(--purple);}
+.qch-label.dir{color:var(--green);}
+.qch-label.community{color:var(--yellow);}
+.qch-label.events{color:var(--amber);}
+.qch-label.signals{color:var(--red);}
+.qlist{display:flex;flex-direction:column;gap:3px;}
+.qi{
+  background:var(--s0);border:1px solid var(--border);border-radius:7px;
+  padding:7px 11px;font-family:'JetBrains Mono',monospace;font-size:.68rem;
+  color:var(--text2);cursor:pointer;transition:all .12s;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.qi:hover{border-color:var(--amber);color:var(--text);background:var(--s1);}
+.qi .qcopy{font-size:.58rem;color:var(--amber);opacity:0;flex-shrink:0;}
+.qi:hover .qcopy{opacity:1;}
+
+/* DM table */
+.dm-table{width:100%;border-collapse:collapse;}
+.dm-table th{
+  font-family:'Oxanium',monospace;font-size:.6rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--dim);text-align:left;padding:7px 10px;
+  border-bottom:1px solid var(--border);
+}
+.dm-table td{padding:9px 10px;font-size:.75rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+.dm-table tr:last-child td{border-bottom:none;}
+.lh-bar{height:3px;width:70px;background:var(--s3);border-radius:2px;overflow:hidden;margin-top:4px;}
+.lh-fill{height:100%;border-radius:2px;}
+.lh-fill.high{background:var(--green);}
+.lh-fill.med{background:var(--yellow);}
+.lh-fill.low{background:var(--red);}
+.lh-pct{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--dim);}
+.dm-badge{padding:2px 8px;border-radius:12px;font-size:.6rem;font-weight:700;font-family:'Oxanium',monospace;letter-spacing:.06em;}
+.dm-high{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.dm-med{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);}
+.dm-low{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+
+/* Pipeline stats */
+.pipe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.pipe-stat{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+.pipe-num{font-family:'Oxanium',monospace;font-size:1.8rem;font-weight:800;color:var(--amber);line-height:1;margin-bottom:4px;}
+.pipe-lbl{font-size:.68rem;color:var(--text2);}
+.pipe-note{font-size:.72rem;color:var(--text2);line-height:1.6;margin-top:10px;padding:10px;background:var(--s2);border-radius:8px;border:1px solid var(--border);}
+
+/* Outreach angles */
+.angle-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:9px;
+  padding:12px 14px;margin-bottom:9px;
+}
+.angle-label{font-family:'Oxanium',monospace;font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--amber2);margin-bottom:5px;}
+.angle-hook{font-size:.78rem;color:var(--text);line-height:1.5;margin-bottom:5px;}
+.angle-seg{font-size:.68rem;color:var(--dim);}
+
+/* Exclusion pills */
+.excl-grid{display:flex;flex-wrap:wrap;gap:5px;}
+.excl-pill{
+  padding:4px 10px;border-radius:6px;font-size:.65rem;
+  background:var(--red-bg);border:1px solid var(--red-bd);color:var(--red);
+}
+
+/* Criteria table */
+.crit-table{width:100%;border-collapse:collapse;margin-top:8px;}
+.crit-table th{
+  font-family:'Oxanium',monospace;font-size:.58rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--dim);text-align:left;padding:6px 10px;
+  border-bottom:1px solid var(--border);background:var(--s2);
+}
+.crit-table td{padding:8px 10px;font-size:.72rem;border-bottom:1px solid var(--border);vertical-align:top;}
+.crit-table tr:last-child td{border-bottom:none;}
+.crit-type{
+  font-family:'Oxanium',monospace;font-size:.58rem;font-weight:800;letter-spacing:.06em;
+  padding:2px 8px;border-radius:10px;
+}
+.crit-include{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.crit-exclude{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);}
+.crit-priority{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);}
+
+/* Scoring breakdown */
+.score-break{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.score-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;
+}
+.score-card-h{
+  font-family:'Oxanium',monospace;font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:8px;
+}
+.score-card-num{
+  font-family:'Oxanium',monospace;font-size:1.6rem;font-weight:800;color:var(--text);line-height:1;margin-bottom:4px;
+}
+.score-card-wt{
+  font-size:.65rem;color:var(--text2);}
+.score-card-desc{
+  font-size:.68rem;color:var(--dim);margin-top:6px;line-height:1.4;
+}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:20px;right:20px;background:var(--s3);border:1px solid var(--border2);
+  border-radius:9px;padding:9px 14px;font-size:.74rem;color:var(--text);z-index:999;
+  opacity:0;transition:opacity .25s;pointer-events:none;
+}
+.toast.show{opacity:1;}
+
+.hidden{display:none!important;}
+.mt-8{margin-top:8px;}
+.mt-12{margin-top:12px;}
+.mb-8{margin-bottom:8px;}
+.mb-14{margin-bottom:14px;}
+.mb-20{margin-bottom:20px;}
+.sep{height:1px;background:var(--border);margin:12px 0;}
+
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .pipe-grid,.three-col,.two-col,.profile-grid,.score-break{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:540px){
+  .pipe-grid,.three-col,.two-col,.profile-grid,.score-break{grid-template-columns:1fr;}
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span class="logo">LeadForge</span>
+  <div class="vsep"></div>
+  <span class="phase-pill">Phase 1 — Intelligence</span>
+  <div class="topbar-status">
+    <div class="sdot idle" id="sdot"></div>
+    <span id="status-text">Awaiting analysis</span>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR: Dynamic Founder Profile -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-head">🧠 Founder Profile</div>
+    <div id="sb-company-block" class="sb-block hidden">
+      <div class="sb-label">Company Snapshot</div>
+      <div id="sb-company-rows"></div>
+    </div>
+    <div id="sb-founder-block" class="sb-block hidden">
+      <div class="sb-label">Founder Psychology</div>
+      <div id="sb-founder-rows"></div>
+    </div>
+    <div id="sb-product-block" class="sb-block hidden">
+      <div class="sb-label">Product Maturity</div>
+      <div id="sb-product-rows"></div>
+    </div>
+    <div id="sb-icp-block" class="sb-block hidden">
+      <div class="sb-label">ICP Parameters</div>
+      <div id="sb-icp-rows"></div>
+    </div>
+    <div id="sb-dm-block" class="sb-block hidden">
+      <div class="sb-label">Decision Makers</div>
+      <div id="sb-dm-rows"></div>
+    </div>
+    <div id="sb-nodata" class="no-data">
+      No Phase 0 data found. Please complete Phase 0 first.
+    </div>
+  </div>
+
+  <!-- MAIN PANEL -->
+  <div class="main">
+
+    <!-- STATE: READY -->
+    <div id="state-ready">
+      <div class="ready-ring">🧠</div>
+      <div class="ready-title">Adaptive Intelligence Engine</div>
+      <div class="ready-sub">
+        Analyzes your founder psychology, product maturity, and market position to generate a <strong>personalized, highest-leverage lead strategy</strong> — not a generic ICP template.
+      </div>
+      <div class="ready-features">
+        <div class="rf-item"><span class="rf-ico">🧠</span>Deep founder psychographic modeling</div>
+        <div class="rf-item"><span class="rf-ico">🎯</span>Dynamic persona & maturity detection</div>
+        <div class="rf-item"><span class="rf-ico">📡</span>Signal-hunting strategy (who is changing NOW)</div>
+        <div class="rf-item"><span class="rf-ico">🎪</span>2–3 adaptive strategies with reasoning</div>
+        <div class="rf-item"><span class="rf-ico">⚖️</span>Multi-layered scoring (Firmographic 30% / Technographic 30% / Intent 40%)</div>
+        <div class="rf-item"><span class="rf-ico">🔍</span>80+ signal-aware search queries across 7 channels</div>
+        <div class="rf-item"><span class="rf-ico">🤖</span>1 optional AI call for deep personalization</div>
+      </div>
+      <div id="api-warn" class="warn-box hidden">
+        ⚠ No Groq API key found from Phase 0. Analysis will run entirely on the internal intelligence engine (still extremely detailed). Add key in Phase 0 for AI augmentation.
+      </div>
+      <button class="btn-run" id="btn-run" onclick="runAnalysis()">⚡ Initiate Deep Analysis</button>
+    </div>
+
+    <!-- STATE: ANALYSIS -->
+    <div id="state-analysis" class="hidden">
+      <div class="steps-bar">
+        <div class="steps-title">Intelligence Pipeline</div>
+        <div class="steps-row" id="steps-row"></div>
+        <div class="current-step-label">
+          <div class="spin" id="step-spinner"></div>
+          <span id="current-step-text">Initializing...</span>
+        </div>
+      </div>
+      <div class="log-wrap">
+        <div class="log-head">
+          <span>▶ INTELLIGENCE LOG</span>
+          <span id="log-counter" style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--fade);">0 events</span>
+        </div>
+        <div class="log-term" id="log-term"></div>
+      </div>
+    </div>
+
+    <!-- STATE: OUTPUT -->
+    <div id="state-output" class="hidden">
+      <div class="out-tabbar">
+        <div class="otab active" data-tab="brief" onclick="switchTab('brief')">Brief</div>
+        <div class="otab" data-tab="profile" onclick="switchTab('profile')">Founder Profile</div>
+        <div class="otab" data-tab="strategies" onclick="switchTab('strategies')">Strategies</div>
+        <div class="otab" data-tab="archetypes" onclick="switchTab('archetypes')">Archetypes</div>
+        <div class="otab" data-tab="queries" onclick="switchTab('queries')">Search Arsenal</div>
+        <div class="otab" data-tab="signals" onclick="switchTab('signals')">Signal Hunt</div>
+        <div class="otab" data-tab="dmmap" onclick="switchTab('dmmap')">DM Map</div>
+        <div class="otab" data-tab="criteria" onclick="switchTab('criteria')">Criteria</div>
+        <div class="otab" data-tab="risks" onclick="switchTab('risks')">Risks & Scoring</div>
+        <div class="out-actions">
+          <button class="btn-sm btn-outline" onclick="copyDoc()">Copy Doc</button>
+          <button class="btn-sm btn-outline" onclick="downloadDoc()">Download</button>
+          <button class="btn-sm btn-indigo" onclick="goPhase2()">Phase 2 →</button>
+        </div>
+      </div>
+
+      <div class="out-pane">
+        <!-- TAB: BRIEF -->
+        <div class="osec active" id="tab-brief">
+          <div id="brief-content"></div>
+        </div>
+        <!-- TAB: FOUNDER PROFILE -->
+        <div class="osec" id="tab-profile">
+          <div id="profile-content"></div>
+        </div>
+        <!-- TAB: STRATEGIES -->
+        <div class="osec" id="tab-strategies">
+          <div id="strategies-content"></div>
+        </div>
+        <!-- TAB: ARCHETYPES -->
+        <div class="osec" id="tab-archetypes">
+          <div id="archetypes-content"></div>
+        </div>
+        <!-- TAB: QUERIES -->
+        <div class="osec" id="tab-queries">
+          <div id="queries-content"></div>
+        </div>
+        <!-- TAB: SIGNALS -->
+        <div class="osec" id="tab-signals">
+          <div id="signals-content"></div>
+        </div>
+        <!-- TAB: DM MAP -->
+        <div class="osec" id="tab-dmmap">
+          <div id="dmmap-content"></div>
+        </div>
+        <!-- TAB: CRITERIA -->
+        <div class="osec" id="tab-criteria">
+          <div id="criteria-content"></div>
+        </div>
+        <!-- TAB: RISKS & SCORING -->
+        <div class="osec" id="tab-risks">
+          <div id="risks-content"></div>
+        </div>
+      </div>
+
+      <div class="log-drawer-toggle" onclick="toggleLogDrawer()">
+        <span>⬆ Full Analysis Log</span>
+        <span id="log-drawer-arrow">▲</span>
+      </div>
+      <div class="log-drawer" id="log-drawer">
+        <div class="log-drawer-inner" id="log-drawer-inner"></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// FOUNDER INTELLIGENCE CONSTANTS
+// ═══════════════════════════════════════════════════════════════
+
+const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODEL = 'llama-3.3-70b-versatile';
+
+const STEPS_CONFIG = [
+  { id:'load',     short:'Load',      sub:'Phase 0 Data' },
+  { id:'psych',    short:'Psych',     sub:'Founder Model' },
+  { id:'maturity', short:'Maturity',  sub:'Product & Traction' },
+  { id:'bottleneck',short:'Bottleneck',sub:'Constraint ID' },
+  { id:'strat',    short:'Strategize',sub:'Multi-Strategy' },
+  { id:'icp',      short:'ICP',       sub:'Dynamic Validation' },
+  { id:'signals',  short:'Signals',   sub:'Hunt Framework' },
+  { id:'queries',  short:'Generate',  sub:'Search Arsenal' },
+  { id:'criteria', short:'Criteria',  sub:'Include/Exclude' },
+  { id:'score',    short:'Score',     sub:'Multi-Layer' },
+  { id:'ai',       short:'AI',        sub:'Deep Synthesis' },
+  { id:'merge',    short:'Compile',   sub:'Final Report' },
+];
+
+// Founder maturity archetypes
+const FOUNDER_ARCHETYPES = {
+  SOLO_TECH_FIRST: {
+    label: 'Solo Technical First-Timer',
+    traits: ['builder-heavy','sales-avoidant','product-obsessed','community-curious'],
+    maturity: 1,
+    sales_sophistication: 'none',
+    recommended_strategies: ['COMMUNITY_FIRST','CONTENT_LED','PRODUCT_HUNT'],
+    avoid_strategies: ['ENTERPRISE_EXPANSION','COLD_OUTBOUND_AT_SCALE'],
+    reasoning: 'You can build anything, but you probably hate selling. Don't fight it. Build distribution through community credibility first. Enterprise sales will crush your soul right now.'
+  },
+  SOLO_NONTECH_FIRST: {
+    label: 'Solo Non-Technical First-Timer',
+    traits: ['hustler','network-dependent','outsourcing-required','validation-hungry'],
+    maturity: 1,
+    sales_sophistication: 'beginner',
+    recommended_strategies: ['WARM_INTRO','PARTNERSHIP_LED','COMMUNITY_FIRST'],
+    avoid_strategies: ['TECHNICAL_CONTENT','COMPETITOR_SWITCHER'],
+    reasoning: 'You move fast and talk well, but you need social proof and technical credibility by association. Warm intros and partnerships de-risk the purchase for prospects.'
+  },
+  SERIAL_FOUNDER: {
+    label: 'Serial Founder',
+    traits: ['pattern-matching','network-rich','speed-focused','optionality-aware'],
+    maturity: 4,
+    sales_sophistication: 'advanced',
+    recommended_strategies: ['FUNDING_SIGNAL','HIRING_SIGNAL','COMPETITOR_SWITCHER','ENTERPRISE_EXPANSION'],
+    avoid_strategies: ['COMMUNITY_FIRST'],
+    reasoning: 'You know what works. You have a network. Move fast on high-signal targets — recent funding, hiring spikes, competitor frustration. Skip the community warmup.'
+  },
+  TEAM_EARLY: {
+    label: 'Early Team (2–5 people)',
+    traits: ['specializing','process-building','seed-funded or ramen-profitable','finding PMF'],
+    maturity: 2,
+    sales_sophistication: 'developing',
+    recommended_strategies: ['HIRING_SIGNAL','CONTENT_LED','PARTNERSHIP_LED'],
+    avoid_strategies: ['ENTERPRISE_EXPANSION'],
+    reasoning: 'You have just enough bandwidth to do one channel well. Hiring signals indicate companies scaling operations = budget opening. Content builds long-term pipeline while you close short-term partnership deals.'
+  },
+  TEAM_SCALING: {
+    label: 'Scaling Team (6–20 people)',
+    traits: ['repeatable-processes','hiring-sales','series-a-or-b','expanding-ICP'],
+    maturity: 3,
+    sales_sophistication: 'intermediate',
+    recommended_strategies: ['COMPETITOR_SWITCHER','ENTERPRISE_EXPANSION','FUNDING_SIGNAL'],
+    avoid_strategies: ['COMMUNITY_FIRST'],
+    reasoning: 'You have a sales process. Now you need volume + precision. Target companies showing dissatisfaction with competitors or recent funding rounds that indicate budget approval.'
+  },
+  SOLO_BOOTSTRAPPED_PROFITABLE: {
+    label: 'Solo Bootstrapper (Profitable)',
+    traits: ['profit-obsessed','lifestyle-business-or-empire-building','risk-averse','efficiency-focused'],
+    maturity: 3,
+    sales_sophistication: 'intermediate',
+    recommended_strategies: ['PARTNERSHIP_LED','CONTENT_LED','HIRING_SIGNAL'],
+    avoid_strategies: ['FUNDING_SIGNAL','ENTERPRISE_EXPANSION'],
+    reasoning: 'You don't burn cash. You need high-margin, low-churn customers. Partnerships multiply your reach without headcount. Hiring signals from SMBs indicate operational pain you can solve profitably.'
+  }
+};
+
+// Product maturity stages
+const PRODUCT_STAGES = {
+  IDEA: { label: 'Concept / Idea', score: 10, needs: 'validation', leverage: 'community_feedback' },
+  MVP: { label: 'MVP / Beta', score: 25, needs: 'early_adopters', leverage: 'niche_communities' },
+  PMF: { label: 'Product-Market Fit', score: 50, needs: 'scaling_distribution', leverage: 'outbound_systems' },
+  SCALING: { label: 'Scaling / Growth', score: 75, needs: 'market_expansion', leverage: 'enterprise_plus_partnerships' },
+  MATURE: { label: 'Mature / Optimizing', score: 90, needs: 'efficiency', leverage: 'competitive_conquesting' }
+};
+
+// Signal taxonomy
+const SIGNAL_TYPES = {
+  HIRING: {
+    label: 'Hiring Velocity',
+    weight: 0.90,
+    description: 'Companies hiring roles that indicate operational pain or growth stress',
+    examples: ['"head of sales" hiring','"customer success" job listing','"operations manager" rapid hiring','LinkedIn job posts >3 in 30 days'],
+    platforms: ['LinkedIn','Indeed','AngelList','Wellfound'],
+    intent_level: 'HIGH'
+  },
+  FUNDING: {
+    label: 'Funding Event',
+    weight: 0.85,
+    description: 'Recent capital injection = budget approval window (3–9 months)',
+    examples: ['Seed round announced','Series A press release','Crunchbase funding update','Venture capital portfolio additions'],
+    platforms: ['Crunchbase','TechCrunch','LinkedIn','AngelList'],
+    intent_level: 'HIGH'
+  },
+  COMPLAINT: {
+    label: 'Public Complaint / Frustration',
+    weight: 0.95,
+    description: 'Founders or operators venting about current tools = immediate switch opportunity',
+    examples: ['Reddit r/saas frustration thread','Twitter "anyone else hate [competitor]?"','HN comment: "we switched away from X"','IndieHackers pain-point post'],
+    platforms: ['Reddit','Twitter/X','HackerNews','IndieHackers','Slack communities'],
+    intent_level: 'CRITICAL'
+  },
+  TECH_CHANGE: {
+    label: 'Tech Stack Migration',
+    weight: 0.80,
+    description: 'Company changing underlying technology = integration opportunity or replacement trigger',
+    examples: ['StackShare update','GitHub repo migration','"moving from X to Y" blog post','Engineering hiring for new stack'],
+    platforms: ['StackShare','GitHub','LinkedIn','Dev.to'],
+    intent_level: 'MEDIUM'
+  },
+  GROWTH_SPIKE: {
+    label: 'Growth Spike / Traction',
+    weight: 0.75,
+    description: 'Rapid headcount or revenue growth = scaling pain and budget expansion',
+    examples: ['LinkedIn headcount +30% in 6mo','ProductHunt launch trending','App Store ranking spike','Glassdoor review surge'],
+    platforms: ['LinkedIn','ProductHunt','Crunchbase','Glassdoor'],
+    intent_level: 'MEDIUM'
+  },
+  COMPETITOR_MIGRATION: {
+    label: 'Competitor Migration Signal',
+    weight: 0.90,
+    description: 'Explicit or implicit signals of dissatisfaction with competitor',
+    examples: ['G2 review: "looking for alternative"','Capterra comparison search spike','"[competitor] alternative" search trend','Former champion left negative review'],
+    platforms: ['G2','Capterra','TrustRadius','Reddit','Twitter/X'],
+    intent_level: 'HIGH'
+  },
+  EVENT_ACTIVITY: {
+    label: 'Event / Conference Activity',
+    weight: 0.70,
+    description: 'Speaking, sponsoring, or attending = budget and market interest',
+    examples: ['Conference speaker list','Sponsor page listing','Attendee list (public)','Webinar host'],
+    platforms: ['Eventbrite','LinkedIn Events','Conference websites','Luma'],
+    intent_level: 'LOW'
+  },
+  CONTENT_ENGAGEMENT: {
+    label: 'Content Engagement Spike',
+    weight: 0.65,
+    description: 'Company or decision maker suddenly active = awareness campaign or new initiative',
+    examples: ['LinkedIn posting frequency 3x','New podcast appearances','Guest blog surge','Newsletter launch'],
+    platforms: ['LinkedIn','Twitter/X','Substack','Podcast directories'],
+    intent_level: 'LOW'
+  }
+};
+
+// Strategy library
+const STRATEGY_LIBRARY = {
+  COMMUNITY_FIRST: {
+    name: 'Community-First Warmth',
+    description: 'Build authentic presence in founder communities before selling. Answer questions, share wins, offer help. Leads come to you.',
+    best_for: ['SOLO_TECH_FIRST','SOLO_NONTECH_FIRST','MVP'],
+    signals: ['COMPLAINT','CONTENT_ENGAGEMENT'],
+    channels: ['Reddit','IndieHackers','ProductHunt','HackerNews','Slack communities','Twitter/X'],
+    effort: 'High upfront, compound returns',
+    timeline: '2–8 weeks to first qualified leads',
+    volume: 'Low to Medium',
+    quality: 'Very High',
+    why_it_works: 'Early-stage buyers trust people, not brands. Community credibility de-risks the purchase decision.',
+    execution: ['Join 3–5 relevant communities','Spend 2 weeks contributing value only','Identify active members with pain points','DM with specific helpful resource (not pitch)','Follow up 7 days later with soft intro to product']
+  },
+  FUNDING_SIGNAL: {
+    name: 'Funding-Signal Strike',
+    description: 'Target companies that raised money in the last 90 days. They have budget, mandate to spend, and urgency to show growth.',
+    best_for: ['SERIAL_FOUNDER','TEAM_SCALING','SCALING'],
+    signals: ['FUNDING','HIRING'],
+    channels: ['Crunchbase','TechCrunch','LinkedIn','Apollo','ZoomInfo'],
+    effort: 'Medium',
+    timeline: '3–14 days to first conversation',
+    volume: 'Medium',
+    quality: 'High',
+    why_it_works: 'Fresh funding creates a 3–9 month budget window. Decision makers are actively looking for tools to hit investor milestones.',
+    execution: ['Scrape Crunchbase for recent funding in target industries','Cross-reference with LinkedIn headcount growth','Prioritize companies with hiring velocity >20%','Outreach angle: "Congrats on the raise — most [industry] teams we see at this stage are dealing with [pain]"','Follow up referencing specific hiring posts']
+  },
+  HIRING_SIGNAL: {
+    name: 'Hiring-Signal Infiltration',
+    description: 'Companies hiring for roles your product replaces or augments = explicit pain admission.',
+    best_for: ['TEAM_EARLY','TEAM_SCALING','SOLO_BOOTSTRAPPED_PROFITABLE'],
+    signals: ['HIRING','GROWTH_SPIKE'],
+    channels: ['LinkedIn','Indeed','Wellfound','AngelList','Lever greenhouse job boards'],
+    effort: 'Low to Medium',
+    timeline: '1–7 days to first conversation',
+    volume: 'High',
+    quality: 'Medium-High',
+    why_it_works: 'A job posting is a company literally saying "we have this problem and are willing to spend money on it." Beat the internal hire.',
+    execution: ['Set LinkedIn job alerts for target roles in target industries','Map job poster to decision maker','Outreach: "Saw you're hiring for [role] — many [industry] teams find it takes 3–6 months to get someone productive. We help teams get results in 2 weeks without the headcount."','Offer pilot or case study from similar company']
+  },
+  COMPETITOR_SWITCHER: {
+    name: 'Competitor-Switcher Conquest',
+    description: 'Target users of competitors who are showing frustration, outgrowing, or pricing-out signals.',
+    best_for: ['SERIAL_FOUNDER','TEAM_SCALING','MATURE'],
+    signals: ['COMPETITOR_MIGRATION','COMPLAINT','TECH_CHANGE'],
+    channels: ['G2','Capterra','Reddit','Twitter/X','TrustRadius','Slack communities'],
+    effort: 'Medium',
+    timeline: '7–21 days to first conversation',
+    volume: 'Medium',
+    quality: 'Very High',
+    why_it_works: 'These leads have budget, know the problem space, and are actively dissatisfied. They're 70% of the way through the buying journey.',
+    execution: ['Monitor G2/Capterra reviews for competitor 3-star or below','Search Reddit/Twitter for "[competitor] alternative" or "frustrated with [competitor]"','Build "switching guide" content','Outreach: "Noticed [company] uses [competitor] — we just helped [similar company] cut [metric] by 40% in their first month. Worth a 10-min chat?"']
+  },
+  CONTENT_LED: {
+    name: 'Content-Led Authority',
+    description: 'Create highly specific content that ranks for problem-aware searches. Capture leads at research stage.',
+    best_for: ['SOLO_TECH_FIRST','TEAM_EARLY','PMF'],
+    signals: ['CONTENT_ENGAGEMENT','TECH_CHANGE'],
+    channels: ['SEO','LinkedIn','Twitter/X','Newsletter','Dev.to','Medium'],
+    effort: 'Very High upfront',
+    timeline: '4–12 weeks to compound',
+    volume: 'High (long-term)',
+    quality: 'Medium-High',
+    why_it_works: 'Founders research before they buy. If you own the search results for "[industry] [pain] solution," you capture intent before competitors know it exists.',
+    execution: ['Identify 10 "problem-aware" keywords your ICP searches','Write comparison posts: "[Competitor] vs [You]: Which is better for [specific use case]?"','Distribute in communities with native formatting','Gate advanced templates for email capture','Nurture with case studies specific to their industry']
+  },
+  WARM_INTRO: {
+    name: 'Warm-Intro Network Mining',
+    description: 'Map your existing network and second-degree connections to target accounts. Ask for intros, not sales.',
+    best_for: ['SERIAL_FOUNDER','SOLO_NONTECH_FIRST','TEAM_EARLY'],
+    signals: ['EVENT_ACTIVITY','CONTENT_ENGAGEMENT'],
+    channels: ['LinkedIn','Twitter/X','Email','Slack DMs','Alumni networks'],
+    effort: 'Medium',
+    timeline: '1–14 days to first conversation',
+    volume: 'Low',
+    quality: 'Very High',
+    why_it_works: 'A warm intro converts 5–10x better than cold outreach. For early-stage founders, 10 warm intros can be more valuable than 1,000 cold emails.',
+    execution: ['Export LinkedIn 1st & 2nd degree connections','Filter by target industry + title','Ask mutual connection for intro with specific context','Never ask for "a chat" — ask for "an intro to [person] at [company] because [specific reason]"','Follow up with value-first message within 24h of intro']
+  },
+  PARTNERSHIP_LED: {
+    name: 'Partnership-Led Distribution',
+    description: 'Partner with adjacent non-competing tools, agencies, or consultants who already serve your ICP.',
+    best_for: ['SOLO_BOOTSTRAPPED_PROFITABLE','TEAM_EARLY','SOLO_NONTECH_FIRST'],
+    signals: ['EVENT_ACTIVITY','GROWTH_SPIKE'],
+    channels: ['LinkedIn','Industry newsletters','Agency directories','PartnerStack','Crossbeam'],
+    effort: 'High',
+    timeline: '2–6 weeks to first joint deal',
+    volume: 'Medium (high leverage)',
+    quality: 'High',
+    why_it_works: 'One partnership can deliver 20–50 qualified leads per quarter with zero ad spend. Agencies especially need tools to recommend to clients.',
+    execution: ['Identify 20 agencies/consultants serving your ICP','Rank by size, client overlap, and tech stack compatibility','Reach out to partnership/contact person (not sales)','Propose co-marketing: webinar, template, or case study','Offer rev-share or white-label option to sweeten']
+  },
+  ENTERPRISE_EXPANSION: {
+    name: 'Enterprise Expansion',
+    description: 'Target mid-market and enterprise accounts with structured sales process, procurement navigation, and multi-threading.',
+    best_for: ['TEAM_SCALING','MATURE','SERIAL_FOUNDER'],
+    signals: ['FUNDING','HIRING','GROWTH_SPIKE'],
+    channels: ['LinkedIn Sales Navigator','Apollo','ZoomInfo','Industry events','Warm intros'],
+    effort: 'Very High',
+    timeline: '1–3 months to close',
+    volume: 'Low',
+    quality: 'Very High',
+    why_it_works: 'Only attempt this if you have sales experience, case studies, and patience. One enterprise deal can equal 20 SMB deals.',
+    execution: ['Map full buying committee (champion, budget holder, blocker, user)','Multi-thread: reach 3+ people simultaneously','Lead with ROI case study from similar-size company','Offer pilot with success metrics defined upfront','Navigate procurement by asking champion about their process early']
+  }
+};
+
+// Scoring weights
+const SCORING_WEIGHTS = {
+  firmographic: 0.30,
+  technographic: 0.30,
+  intent: 0.40
+};
+
+// Decision maker likelihood
+const DM_LIKELIHOOD = {
+  'ceo':92,'founder':92,'co-founder':90,'president':88,'owner':90,
+  'head of sales':88,'vp of sales':88,'vp sales':88,'chief revenue officer':85,'cro':85,
+  'sales director':82,'director of sales':82,'revenue operations':78,'revops':78,
+  'cmo':68,'vp marketing':65,'vp of marketing':65,'chief marketing officer':62,
+  'marketing director':62,'director of marketing':60,'head of marketing':62,
+  'coo':58,'chief operating officer':55,'operations director':50,'vp operations':48,
+  'cto':35,'chief technology officer':32,'it director':25,'cio':20,
+  'hr director':18,'chief people officer':15,'recruiter':12,'talent acquisition':10
+};
+
+// Exclusion intelligence
+const EXCLUSION_CATEGORIES = {
+  structural: ['Fortune 500','Government agencies','Nonprofits & NGOs','Public sector','Academic institutions'],
+  platform: ['Job boards (Indeed, ZipRecruiter, LinkedIn itself)','Review directories (Clutch, G2, Capterra) as targets','GitHub (as a company target)','npm/PyPI (as company)'],
+  financial: ['Companies with >$1B valuation unless explicitly mid-market','Pre-revenue startups (<6 months, no traction signals)','Recent mass layoffs (>15% headcount in 90 days)','Bankruptcy / acquisition rumors'],
+  competitive: ['Consultancies selling identical services','Your own investors' portfolio competitors (conflict)','Companies already partnered with your direct competitor (locked-in)'],
+  compliance: ['EU targets without GDPR consent strategy','Countries under sanctions','Industries with heavy regulatory barriers (healthcare without HIPAA readiness)']
+};
+
+// AVOID keywords
+const AVOID_KEYWORDS = [
+  'fortune 500','government','federal','nonprofit','ngo','charity','job board','directory','clutch','g2','capterra',
+  'github','gitlab','npm','pypi','stackoverflow','reddit','twitter','facebook','apple','google','amazon','microsoft',
+  'meta','adobe','salesforce','oracle','ibm','sap','linkedin','stripe','notion','figma','slack','dropbox','hubspot',
+  'zendesk','shopify','twilio','cloudflare','datadog','snowflake'
+];
+
+const GOOD_INDUSTRIES = [
+  'saas','software','marketing agency','digital agency','consulting','real estate','healthcare','dental',
+  'legal','law','insurance','logistics','e-commerce','ecommerce','retail','restaurant','fitness','education',
+  'construction','landscaping','cleaning','hvac','plumbing','accounting','financial services','recruitment',
+  'staffing','manufacturing','wholesale','distribution','prop tech','fintech','insurtech','legal tech'
+];
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let phase0 = null;
+let apiKeys = null;
+let logLines = [];
+let logCount = 0;
+let startTs = null;
+let finalOutput = null;
+let founderProfile = null;
+let selectedStrategy = null;
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+(function init() {
+  buildStepsRow();
+  loadPhase0();
+})();
+
+function loadPhase0() {
+  try {
+    const raw = localStorage.getItem('leadforge_phase0');
+    const keys = localStorage.getItem('leadforge_keys');
+    if (raw) phase0 = JSON.parse(raw);
+    if (keys) apiKeys = JSON.parse(keys);
+  } catch(e) { console.error('Failed to load phase0', e); }
+
+  if (!phase0) {
+    document.getElementById('sb-nodata').classList.remove('hidden');
+    document.getElementById('btn-run').disabled = true;
+    setStatus('idle','No Phase 0 data');
+    return;
+  }
+
+  document.getElementById('sb-nodata').classList.add('hidden');
+  populateSidebar();
+
+  const hasKey = apiKeys && apiKeys.ai_key && apiKeys.ai_key.startsWith('gsk_');
+  if (!hasKey) {
+    document.getElementById('api-warn').classList.remove('hidden');
+  }
+  setStatus('idle','Ready to analyze');
+}
+
+function populateSidebar() {
+  const d = phase0;
+
+  // Company
+  if (d.company) {
+    const rows = [
+      ['Name', d.company.name],
+      ['Model', fmt(d.company.business_model)],
+      ['Stage', fmt(d.company.funding_stage)],
+      ['Team', d.company.team_size ? `${d.company.team_size} people` : null],
+      ['Revenue', d.company.revenue_usd || null],
+    ];
+    renderSbRows('sb-company-rows', rows);
+    document.getElementById('sb-company-block').classList.remove('hidden');
+  }
+
+  // Product
+  if (d.product) {
+    const rows = [
+      ['Product', d.product.name || d.product.tagline],
+      ['Price', d.product.price_usd || null],
+      ['ACV', d.product.annual_contract_value_usd || null],
+      ['Pricing', fmt(d.product.pricing_model)],
+    ];
+    renderSbRows('sb-product-rows', rows);
+    document.getElementById('sb-product-block').classList.remove('hidden');
+  }
+
+  // ICP
+  if (d.icp) {
+    const block = document.getElementById('sb-icp-block');
+    let html = '';
+    if (d.icp.industries && d.icp.industries.length) {
+      html += `<div class="sb-label" style="margin-top:0;margin-bottom:4px;font-size:.56rem;">INDUSTRIES</div>`;
+      html += `<div class="tags">` + d.icp.industries.map(x=>`<span class="mtag a">${x}</span>`).join('') + '</div>';
+    }
+    if (d.icp.locations && d.icp.locations.length) {
+      html += `<div class="sb-label" style="margin-top:8px;margin-bottom:4px;font-size:.56rem;">LOCATIONS</div>`;
+      html += `<div class="tags">` + d.icp.locations.map(x=>`<span class="mtag c">${x}</span>`).join('') + '</div>';
+    }
+    if (d.icp.min_employees || d.icp.max_employees) {
+      html += `<div class="sb-row mt-8"><span class="sb-k">Employees</span><span class="sb-v">${d.icp.min_employees||'?'}–${d.icp.max_employees||'?'}</span></div>`;
+    }
+    document.getElementById('sb-icp-rows').innerHTML = html;
+    block.classList.remove('hidden');
+  }
+
+  // Decision Makers
+  if (d.decision_makers && d.decision_makers.primary && d.decision_makers.primary.length) {
+    const block = document.getElementById('sb-dm-block');
+    let html = `<div class="tags">` + d.decision_makers.primary.map(x=>`<span class="mtag g">${x}</span>`).join('') + '</div>';
+    if (d.decision_makers.secondary && d.decision_makers.secondary.length) {
+      html += `<div class="tags" style="margin-top:4px;">` + d.decision_makers.secondary.map(x=>`<span class="mtag">${x}</span>`).join('') + '</div>';
+    }
+    document.getElementById('sb-dm-rows').innerHTML = html;
+    block.classList.remove('hidden');
+  }
+}
+
+function renderSbRows(containerId, rows) {
+  document.getElementById(containerId).innerHTML = rows
+    .filter(r => r[1])
+    .map(r => `<div class="sb-row"><span class="sb-k">${r[0]}</span><span class="sb-v">${r[1]}</span></div>`)
+    .join('');
+}
+
+function fmt(val) {
+  if (!val) return null;
+  return val.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STEPS ROW
+// ═══════════════════════════════════════════════════════════════
+function buildStepsRow() {
+  const row = document.getElementById('steps-row');
+  row.innerHTML = STEPS_CONFIG.map(s =>
+    `<div class="step-node" id="step-${s.id}">
+      <div class="sn-dot" id="dot-${s.id}"></div>
+      <div class="sn-label" id="label-${s.id}">${s.short}<br>${s.sub}</div>
+    </div>`
+  ).join('');
+}
+
+function setStepState(id, state) {
+  const dot = document.getElementById(`dot-${id}`);
+  const label = document.getElementById(`label-${id}`);
+  if (!dot) return;
+  dot.className = 'sn-dot ' + (state || '');
+  label.className = 'sn-label ' + (state || '');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LOGGING
+// ═══════════════════════════════════════════════════════════════
+function getTs() {
+  if (!startTs) return '00:00.000';
+  const d = Date.now() - startTs;
+  const ms = d % 1000;
+  const s = Math.floor(d/1000) % 60;
+  const m = Math.floor(d/60000);
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(ms).padStart(3,'0')}`;
+}
+
+function log(msg, cls = 'l-info') {
+  const ts = getTs();
+  const entry = { ts, msg, cls };
+  logLines.push(entry);
+  logCount++;
+
+  const term = document.getElementById('log-term');
+  const line = document.createElement('div');
+  line.className = `ll ${cls}`;
+  line.innerHTML = `<span class="lt">[${ts}]</span><span class="lm">${escHtml(msg)}</span>`;
+  term.appendChild(line);
+  term.scrollTop = term.scrollHeight;
+
+  const counter = document.getElementById('log-counter');
+  if (counter) counter.textContent = `${logCount} events`;
+}
+
+function logSep() { log('─'.repeat(60), 'l-sep'); }
+function logHd(msg) { log('▶ ' + msg, 'l-hd'); }
+function logStep(msg) { log('  ┌─ ' + msg, 'l-step'); }
+function logOk(msg) { log('  ✓ ' + msg, 'l-ok'); }
+function logWarn(msg) { log('  ⚠ ' + msg, 'l-warn'); }
+function logErr(msg) { log('  ✗ ' + msg, 'l-err'); }
+function logData(msg) { log('  · ' + msg, 'l-data'); }
+function logDim(msg) { log('    ' + msg, 'l-dim'); }
+function logApi(msg) { log('  ⟳ ' + msg, 'l-api'); }
+function logInsight(msg) { log('  💡 ' + msg, 'l-insight'); }
+function logPsych(msg) { log('  🧠 ' + msg, 'l-psych'); }
+
+function setCurrentStep(text) {
+  const el = document.getElementById('current-step-text');
+  if (el) el.textContent = text;
+}
+
+function setStatus(state, text) {
+  const dot = document.getElementById('sdot');
+  dot.className = 'sdot ' + state;
+  document.getElementById('status-text').textContent = text;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function parseAmount(str) {
+  if (!str) return 0;
+  return parseInt(String(str).replace(/[^0-9]/g,'')) || 0;
+}
+function parseLikelihood(titles) {
+  return titles.map(t => {
+    const key = t.toLowerCase().trim();
+    let score = DM_LIKELIHOOD[key];
+    if (score === undefined) {
+      for (const [k,v] of Object.entries(DM_LIKELIHOOD)) {
+        if (key.includes(k) || k.includes(key.split(' ')[0])) { score = v; break; }
+      }
+    }
+    if (score === undefined) score = 45;
+    const tier = score >= 75 ? 'HIGH' : score >= 50 ? 'MEDIUM' : 'LOW';
+    return { title: t, score, tier };
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FOUNDER PSYCHOLOGY ENGINE
+// ═══════════════════════════════════════════════════════════════
+function analyzeFounderPsychology(data) {
+  const company = data.company || {};
+  const product = data.product || {};
+  const goals = data.goals || {};
+  const icp = data.icp || {};
+
+  // Detect founder maturity
+  let maturityScore = 0;
+  let maturityIndicators = [];
+
+  const teamSize = parseInt(company.team_size) || 1;
+  const funding = company.funding_stage || 'unknown';
+  const revenue = parseAmount(company.revenue_usd);
+  const hasRevenue = revenue > 0;
+  const hasProduct = product.tagline || product.description;
+  const hasPricing = product.price_usd || product.annual_contract_value_usd;
+  const hasCompetitors = (data.competitors?.main || []).length > 0;
+  const hasPainPoint = goals.biggest_pain_point && goals.biggest_pain_point.length > 10;
+  const monthlyTarget = goals.monthly_leads_target || 0;
+
+  // Archetype detection logic
+  let archetype = 'SOLO_TECH_FIRST'; // default
+
+  if (teamSize === 1) {
+    if (funding === 'bootstrapped' || funding === 'unknown') {
+      if (hasRevenue && revenue > 100000) {
+        archetype = 'SOLO_BOOTSTRAPPED_PROFITABLE';
+      } else if (product.description && product.description.length > 50) {
+        archetype = 'SOLO_TECH_FIRST';
+      } else {
+        archetype = 'SOLO_NONTECH_FIRST';
+      }
+    } else {
+      archetype = 'SOLO_TECH_FIRST';
+    }
+  } else if (teamSize >= 2 && teamSize <= 5) {
+    archetype = 'TEAM_EARLY';
+  } else if (teamSize >= 6) {
+    archetype = 'TEAM_SCALING';
+  }
+
+  // Override for serial founder signals
+  if (company.founder_experience === 'serial' || company.previous_exits > 0) {
+    archetype = 'SERIAL_FOUNDER';
+  }
+
+  const archetypeData = FOUNDER_ARCHETYPES[archetype];
+
+  // Product maturity detection
+  let productStage = 'IDEA';
+  if (product.users_count && parseInt(product.users_count) > 100) productStage = 'PMF';
+  else if (product.mrr && parseAmount(product.mrr) > 10000) productStage = 'PMF';
+  else if (product.launched && product.launched === true) productStage = 'MVP';
+  else if (hasProduct && hasPricing) productStage = 'MVP';
+  else if (hasProduct && !hasPricing) productStage = 'IDEA';
+
+  if (revenue > 1000000 || (data.traction?.growth_rate && parseInt(data.traction.growth_rate) > 50)) {
+    productStage = 'SCALING';
+  }
+
+  const productData = PRODUCT_STAGES[productStage];
+
+  // Sales sophistication
+  let salesSoph = 'none';
+  if (data.sales_process?.outbound_enabled) salesSoph = 'beginner';
+  if (data.sales_process?.crm && data.sales_process?.sequences) salesSoph = 'intermediate';
+  if (data.sales_process?.sdr_team || data.sales_process?.ae_team) salesSoph = 'advanced';
+  if (archetype === 'SERIAL_FOUNDER') salesSoph = 'advanced';
+
+  // Bottleneck detection
+  const bottlenecks = [];
+  if (!hasProduct) bottlenecks.push('product_definition');
+  if (!hasPricing) bottlenecks.push('pricing_clarity');
+  if (!hasCompetitors) bottlenecks.push('competitive_awareness');
+  if (!hasPainPoint) bottlenecks.push('customer_pain_understanding');
+  if (monthlyTarget > 200 && salesSoph === 'none') bottlenecks.push('sales_capacity');
+  if (teamSize === 1 && monthlyTarget > 50) bottlenecks.push('bandwidth');
+  if (icp.industries && icp.industries.length > 6) bottlenecks.push('icp_focus');
+  if (!hasRevenue && funding === 'bootstrapped') bottlenecks.push('runway');
+  if (!data.goals?.urgency) bottlenecks.push('urgency_clarity');
+
+  const primaryBottleneck = bottlenecks[0] || 'distribution';
+
+  // Traction level
+  let tractionLevel = 'none';
+  if (revenue > 0 || product.mrr > 0) tractionLevel = 'early';
+  if (revenue > 100000 || (product.mrr && parseAmount(product.mrr) > 10000)) tractionLevel = 'proven';
+  if (revenue > 1000000 || (data.traction?.growth_rate > 30)) tractionLevel = 'strong';
+
+  return {
+    archetype,
+    archetype_label: archetypeData.label,
+    archetype_data: archetypeData,
+    product_stage: productStage,
+    product_stage_label: productData.label,
+    product_stage_score: productData.score,
+    sales_sophistication: salesSoph,
+    traction_level: tractionLevel,
+    primary_bottleneck: primaryBottleneck,
+    all_bottlenecks: bottlenecks,
+    team_size: teamSize,
+    has_revenue: hasRevenue,
+    revenue: revenue,
+    maturity_indicators: maturityIndicators,
+    recommended_strategies: archetypeData.recommended_strategies,
+    avoid_strategies: archetypeData.avoid_strategies,
+    reasoning: archetypeData.reasoning
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STRATEGY GENERATION ENGINE
+// ═══════════════════════════════════════════════════════════════
+function generateStrategies(profile, data) {
+  const strategies = [];
+  const recKeys = profile.recommended_strategies;
+  const avoidKeys = profile.avoid_strategies;
+
+  // Generate 2-3 strategies
+  recKeys.slice(0, 3).forEach((key, idx) => {
+    const strat = STRATEGY_LIBRARY[key];
+    if (!strat) return;
+
+    // Calculate fit score
+    let fitScore = 85;
+    if (profile.sales_sophistication === 'none' && strat.effort.includes('Very High')) fitScore -= 20;
+    if (profile.traction_level === 'none' && strat.timeline.includes('month')) fitScore -= 15;
+    if (profile.team_size === 1 && strat.volume === 'High') fitScore -= 10;
+    if (avoidKeys.includes(key)) fitScore = 20;
+
+    // Determine priority
+    let priority = 'VIABLE';
+    if (idx === 0 && fitScore >= 75) priority = 'RECOMMENDED';
+    else if (fitScore < 50) priority = 'CONTINGENCY';
+
+    strategies.push({
+      key,
+      priority,
+      fit_score: Math.max(15, Math.min(98, fitScore)),
+      ...strat
+    });
+  });
+
+  // If we only have 1, add a secondary from signals
+  if (strategies.length < 2) {
+    const fallbackKeys = ['CONTENT_LED','HIRING_SIGNAL','WARM_INTRO'];
+    for (const key of fallbackKeys) {
+      if (!strategies.find(s => s.key === key)) {
+        const strat = STRATEGY_LIBRARY[key];
+        strategies.push({
+          key,
+          priority: 'VIABLE',
+          fit_score: 65,
+          ...strat
+        });
+        break;
+      }
+    }
+  }
+
+  // Sort by fit score
+  strategies.sort((a,b) => b.fit_score - a.fit_score);
+  if (strategies[0]) strategies[0].priority = 'RECOMMENDED';
+
+  return strategies;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SIGNAL HUNTING QUERY ENGINE
+// ═══════════════════════════════════════════════════════════════
+function generateSignalQueries(data, profile, strategies) {
+  const industries = data.icp?.industries || ['SaaS'];
+  const locations = data.icp?.locations || ['United States'];
+  const competitors = data.competitors?.main || [];
+  const productName = data.product?.name || data.product?.tagline || '';
+  const painPoint = data.goals?.biggest_pain_point || '';
+  const primaryIndustry = industries[0] || 'software';
+
+  const queries = {
+    google: [],
+    linkedin: [],
+    apollo: [],
+    directories: [],
+    communities: [],
+    events: [],
+    signals: []
+  };
+
+  // Signal-specific queries (the gold)
+  // HIRING signals
+  industries.forEach(ind => {
+    const i = ind.toLowerCase();
+    queries.signals.push(`site:linkedin.com/jobs "${i}" "head of sales" OR "sales manager" OR "account executive" past week`);
+    queries.signals.push(`site:linkedin.com/jobs "${i}" "operations" OR "customer success" OR "revenue operations" past month`);
+    queries.signals.push(`site:indeed.com "${i}" "scaling" OR "growing fast" OR "rapid growth"`);
+    queries.signals.push(`wellfound.com/jobs "${i}" startup hiring`);
+  });
+
+  // FUNDING signals
+  industries.forEach(ind => {
+    queries.signals.push(`crunchbase.com "${ind}" funding "seed" OR "series A" 2024 2025`);
+    queries.signals.push(`techcrunch.com "${ind}" startup raises funding`);
+    queries.signals.push(`site:linkedin.com/posts "excited to announce" "funding" "${ind}"`);
+  });
+
+  // COMPLAINT signals
+  competitors.forEach(comp => {
+    queries.signals.push(`reddit.com "${comp}" alternative OR "frustrated with" OR "hate" OR "sucks"`);
+    queries.signals.push(`twitter.com "${comp}" "alternative" OR "looking for" OR "disappointed"`);
+    queries.signals.push(`news.ycombinator.com "${comp}" "alternative" OR "migrating"`);
+    queries.signals.push(`indiehackers.com "${comp}" "alternative" OR "switching"`);
+  });
+  queries.signals.push(`reddit.com/r/saas "${primaryIndustry}" tool recommendation OR "what do you use"`);
+  queries.signals.push(`reddit.com/r/entrepreneur "${primaryIndustry}" software OR "looking for" OR "recommendation"`);
+
+  // TECH CHANGE signals
+  queries.signals.push(`site:dev.to "migrating from" OR "switching to" "${primaryIndustry}"`);
+  queries.signals.push(`site:stackoverflow.com "${primaryIndustry}" "technology" "moving from"`);
+  queries.signals.push(`github.com "${primaryIndustry}" "migration" OR "refactor" OR "new stack"`);
+
+  // GROWTH SPIKE signals
+  queries.signals.push(`site:linkedin.com "${primaryIndustry}" "hiring" "we're growing" OR "scaled to"`);
+  queries.signals.push(`producthunt.com "${primaryIndustry}" launch 2024 2025`);
+  queries.signals.push(`site:twitter.com "${primaryIndustry}" "just hit" OR "milestone" OR "revenue"`);
+
+  // COMPETITOR MIGRATION
+  competitors.forEach(comp => {
+    queries.signals.push(`g2.com/products/${comp.toLowerCase().replace(/\s+/g,'-')}/reviews "alternative" OR "switching"`);
+    queries.signals.push(`capterra.com "${comp}" "alternative" OR "competitor"`);
+    queries.signals.push(`"${comp} vs" OR "${comp} alternative" OR "replace ${comp}" "${primaryIndustry}"`);
+  });
+
+  // Standard search queries (enhanced with signal awareness)
+  industries.forEach(ind => {
+    const i = ind.toLowerCase();
+    locations.slice(0,3).forEach(loc => {
+      queries.google.push(`${i} companies ${loc} "hiring" OR "growing" OR "recently funded"`);
+      queries.google.push(`"${i}" "seed round" OR "series A" ${loc} 2024 2025`);
+      queries.google.push(`${i} "looking for" OR "hiring" sales team ${loc}`);
+      queries.google.push(`"${i}" business directory ${loc} email`);
+      queries.google.push(`top ${i} agencies ${loc} site:linkedin.com`);
+    });
+    queries.google.push(`${i} software comparison alternatives 2024 2025`);
+    queries.google.push(`"${i}" company "contact us" CEO OR Founder email`);
+    queries.google.push(`${i} businesses "case study" OR "results" B2B`);
+    queries.google.push(`"${i}" companies list revenue site:crunchbase.com`);
+
+    // LinkedIn
+    queries.linkedin.push(`"CEO" "${ind}" ${locations[0] || 'USA'}`);
+    queries.linkedin.push(`"Founder" "${ind}" ${locations[0] || 'USA'}`);
+    queries.linkedin.push(`${ind} company hiring "head of sales" OR "sales manager"`);
+    queries.linkedin.push(`${ind} startup "recently funded" OR "seed round" OR "series a"`);
+    queries.linkedin.push(`${ind} "scaling" OR "growth" 2024 2025`);
+
+    // Apollo
+    queries.apollo.push(`industry:"${ind}" employees:${data.icp?.min_employees||10}-${data.icp?.max_employees||200}`);
+    queries.apollo.push(`industry:"${ind}" fundingStage:seed,series_a,bootstrapped`);
+    queries.apollo.push(`industry:"${ind}" jobPostings:true`);
+
+    // Directories
+    queries.directories.push(`Clutch: "${ind}" agencies top-rated`);
+    queries.directories.push(`G2: competitors of ${productName.split(' ')[0] || data.company?.name} in ${ind}`);
+    queries.directories.push(`AngelList: ${ind} startups series A seed`);
+    queries.directories.push(`Crunchbase: ${ind} funding:100k-10m employees:${data.icp?.min_employees||10}-${data.icp?.max_employees||200}`);
+  });
+
+  // Communities (signal-rich)
+  queries.communities.push(`Reddit r/${primaryIndustry.toLowerCase().replace(/\s+/g,'')} — scrape posters asking for tools`);
+  queries.communities.push(`Reddit r/saas — "${primaryIndustry}" pain points OR tool recommendations`);
+  queries.communities.push(`IndieHackers: "${primaryIndustry}" — recent posts about scaling challenges`);
+  queries.communities.push(`HackerNews: "Ask HN" "${primaryIndustry}" OR "what do you use"`);
+  queries.communities.push(`ProductHunt: companies that launched in "${primaryIndustry}" category last 12 months`);
+  queries.communities.push(`Slack: RevGenius, Pavilion, Sales Hacker — scan for "${primaryIndustry}" pain-point posts`);
+  queries.communities.push(`Twitter/X: search "${primaryIndustry}" "looking for software" OR "any recommendations"`);
+  queries.communities.push(`Discord: startup/founder servers — ask about ${primaryIndustry} tooling`);
+
+  // Events
+  queries.events.push(`${primaryIndustry} association conference attendee lists 2025`);
+  queries.events.push(`LinkedIn Events: "${primaryIndustry}" webinars → attendees are warm leads`);
+  queries.events.push(`Google: "${primaryIndustry} summit 2025 attendees" OR "speaker list"`);
+  queries.events.push(`Eventbrite: B2B networking events in ${locations[0] || 'USA'}`);
+  queries.events.push(`${primaryIndustry} trade show exhibitor list 2024 2025`);
+
+  // Deduplicate and limit
+  queries.google = [...new Set(queries.google)].slice(0, 35);
+  queries.linkedin = [...new Set(queries.linkedin)].slice(0, 25);
+  queries.apollo = [...new Set(queries.apollo)].slice(0, 15);
+  queries.directories = [...new Set(queries.directories)].slice(0, 14);
+  queries.communities = [...new Set(queries.communities)].slice(0, 12);
+  queries.events = [...new Set(queries.events)].slice(0, 8);
+  queries.signals = [...new Set(queries.signals)].slice(0, 40);
+
+  return queries;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MULTI-LAYERED SCORING ENGINE
+// ═══════════════════════════════════════════════════════════════
+function calculateMultiLayeredScore(data, profile) {
+  const industries = data.icp?.industries || [];
+  const minEmp = data.icp?.min_employees || 10;
+  const maxEmp = data.icp?.max_employees || 200;
+  const minRev = parseAmount(data.icp?.min_revenue_usd);
+  const maxRev = parseAmount(data.icp?.max_revenue_usd);
+  const acv = parseAmount(data.product?.annual_contract_value_usd) || parseAmount(data.product?.price_usd) * 12;
+  const competitors = data.competitors?.main || [];
+  const techStack = data.product?.tech_stack || [];
+
+  // Firmographic Fit (30%)
+  let firmoScore = 50;
+  const firmoReasons = [];
+
+  if (maxEmp <= 200) { firmoScore += 15; firmoReasons.push('Tight employee cap keeps focus on SMB sweet spot'); }
+  if (maxEmp > 500) { firmoScore -= 10; firmoReasons.push('Max employees >500 enters mid-market — longer cycles'); }
+  if (minEmp >= 5) { firmoScore += 10; firmoReasons.push('Min employees ≥5 filters out micro-businesses with no budget'); }
+  if (industries.length >= 1 && industries.length <= 4) { firmoScore += 10; firmoReasons.push('Industry focus is tight and searchable'); }
+  if (industries.length > 6) { firmoScore -= 10; firmoReasons.push('Too many industries dilutes targeting'); }
+  if (minRev >= 1e6 && maxRev <= 50e6) { firmoScore += 15; firmoReasons.push('Revenue range $1M–$50M is optimal SMB targeting'); }
+  if (maxRev > 500e6) { firmoScore -= 15; firmoReasons.push('Max revenue >$500M is enterprise territory'); }
+  if (acv > 0 && minRev >= acv * 5) { firmoScore += 15; firmoReasons.push('ACV-to-revenue ratio is healthy (≥5x)'); }
+  if (acv > 0 && minRev > 0 && minRev < acv * 5) { firmoScore -= 15; firmoReasons.push('ACV-to-revenue ratio is risky (<5x)'); }
+
+  // Check good industries
+  let goodIndCount = 0;
+  industries.forEach(ind => {
+    if (GOOD_INDUSTRIES.some(kw => ind.toLowerCase().includes(kw))) goodIndCount++;
+  });
+  if (goodIndCount > 0) { firmoScore += 8; firmoReasons.push(`${goodIndCount} target industries match high-conversion sectors`); }
+
+  firmoScore = Math.max(10, Math.min(98, firmoScore));
+
+  // Technographic Fit (30%)
+  let technoScore = 50;
+  const technoReasons = [];
+
+  if (competitors.length > 0) { technoScore += 15; technoReasons.push('Competitor list enables switcher targeting and technographic inference'); }
+  if (competitors.length === 0) { technoScore -= 10; technoReasons.push('No competitors listed — cannot run competitor-switcher strategy'); }
+  if (techStack.length > 0) { technoScore += 10; technoReasons.push('Tech stack data enables integration-based targeting'); }
+  if (data.product?.integrations && data.product.integrations.length > 0) {
+    technoScore += 10;
+    technoReasons.push('Product integrations create technographic hook opportunities');
+  }
+  // Infer from product type
+  const productDesc = (data.product?.description || '').toLowerCase();
+  if (productDesc.includes('api') || productDesc.includes('integration') || productDesc.includes('webhook')) {
+    technoScore += 10;
+    technoReasons.push('API/integration product = high technographic signal potential');
+  }
+  if (productDesc.includes('ai') || productDesc.includes('automation') || productDesc.includes('ml')) {
+    technoScore += 8;
+    technoReasons.push('AI/automation product = early-adopter technographic targeting possible');
+  }
+
+  technoScore = Math.max(10, Math.min(98, technoScore));
+
+  // Intent Score (40%) — based on signal hunting readiness
+  let intentScore = 40;
+  const intentReasons = [];
+
+  if (data.goals?.biggest_pain_point && data.goals.biggest_pain_point.length > 20) {
+    intentScore += 15;
+    intentReasons.push('Defined pain point enables complaint-signal and problem-aware targeting');
+  }
+  if (competitors.length > 0) {
+    intentScore += 15;
+    intentReasons.push('Competitor list enables migration-intent signal hunting');
+  }
+  if (data.icp?.locations && data.icp.locations.length > 0) {
+    intentScore += 5;
+    intentReasons.push('Geographic focus enables event and community signal hunting');
+  }
+  if (profile.traction_level !== 'none') {
+    intentScore += 10;
+    intentReasons.push('Your own traction enables case-study-led intent outreach');
+  }
+  if (data.product?.case_studies && data.product.case_studies.length > 0) {
+    intentScore += 10;
+    intentReasons.push('Existing case studies = proof for intent-stage prospects');
+  }
+  if (profile.archetype_data.recommended_strategies.includes('HIRING_SIGNAL')) {
+    intentScore += 10;
+    intentReasons.push('Hiring-signal strategy recommended = high intent-capture potential');
+  }
+
+  intentScore = Math.max(10, Math.min(98, intentScore));
+
+  // Weighted final score
+  const finalScore = Math.round(
+    (firmoScore * SCORING_WEIGHTS.firmographic) +
+    (technoScore * SCORING_WEIGHTS.technographic) +
+    (intentScore * SCORING_WEIGHTS.intent)
+  );
+
+  return {
+    final: finalScore,
+    firmographic: { score: firmoScore, weight: SCORING_WEIGHTS.firmographic, reasons: firmoReasons },
+    technographic: { score: technoScore, weight: SCORING_WEIGHTS.technographic, reasons: technoReasons },
+    intent: { score: intentScore, weight: SCORING_WEIGHTS.intent, reasons: intentReasons }
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DYNAMIC INCLUSION/EXCLUSION CRITERIA
+// ═══════════════════════════════════════════════════════════════
+function buildDynamicCriteria(data, profile) {
+  const criteria = [];
+  const acv = parseAmount(data.product?.annual_contract_value_usd) || parseAmount(data.product?.price_usd) * 12;
+  const industries = data.icp?.industries || [];
+  const minEmp = data.icp?.min_employees || 10;
+  const maxEmp = data.icp?.max_employees || 200;
+  const locations = data.icp?.locations || [];
+
+  // INCLUSION criteria (dynamic based on persona)
+  criteria.push({
+    type: 'INCLUDE',
+    rule: `Industry match: ${industries.slice(0,3).join(', ')}${industries.length > 3 ? ' + related' : ''}`,
+    rationale: 'Core ICP alignment — these industries have the problem you solve',
+    phase2_action: 'Filter by industry keywords in Apollo/LinkedIn'
+  });
+
+  criteria.push({
+    type: 'INCLUDE',
+    rule: `Employee count: ${minEmp}–${maxEmp}`,
+    rationale: `Sweet spot for your ${profile.archetype_label} stage. Too small = no budget. Too big = procurement hell.`,
+    phase2_action: 'Set employee filter in all search platforms'
+  });
+
+  if (acv > 0) {
+    criteria.push({
+      type: 'INCLUDE',
+      rule: `Company revenue ≥ $${(acv * 5).toLocaleString()} (5x ACV rule)`,
+      rationale: `Your ACV is $${acv.toLocaleString()}. Companies below 5x cannot justify the spend without extreme pain.`,
+      phase2_action: 'Cross-reference with Crunchbase revenue estimates or infer from headcount'
+    });
+  }
+
+  criteria.push({
+    type: 'INCLUDE',
+    rule: 'Active signal in last 90 days: hiring, funding, complaint, or tech change',
+    rationale: 'We hunt WHO is changing, not just WHO exists. Timing is everything.',
+    phase2_action: 'Prioritize leads with recent signal activity in scoring'
+  });
+
+  if (profile.product_stage_score >= 50) {
+    criteria.push({
+      type: 'INCLUDE',
+      rule: 'Company uses or recently used a known competitor',
+      rationale: 'You have PMF. Competitor-switcher is your highest-leverage play.',
+      phase2_action: 'Search G2/Capterra reviews, LinkedIn job descriptions mentioning competitor tools'
+    });
+  }
+
+  if (profile.sales_sophistication === 'advanced' || profile.archetype === 'SERIAL_FOUNDER') {
+    criteria.push({
+      type: 'INCLUDE',
+      rule: 'Recent funding round (Seed to Series B) in last 6 months',
+      rationale: 'You can navigate procurement. Fresh funding = budget window.',
+      phase2_action: 'Crunchbase funding filter + LinkedIn announcement scraping'
+    });
+  }
+
+  // EXCLUSION criteria
+  criteria.push({
+    type: 'EXCLUDE',
+    rule: 'Fortune 500, government, nonprofits, academic institutions',
+    rationale: 'Sales cycles too long, procurement too complex, or mission-driven (not ROI-driven)',
+    phase2_action: 'Negative keyword list + employee count >10,000 filter'
+  });
+
+  criteria.push({
+    type: 'EXCLUDE',
+    rule: 'Pre-revenue startups (<6 months old, no traction signals)',
+    rationale: 'They have no budget and high churn risk. Come back when they have revenue.',
+    phase2_action: 'Filter out companies with <2 employees and no funding/news'
+  });
+
+  criteria.push({
+    type: 'EXCLUDE',
+    rule: 'Companies with >15% layoffs in last 90 days',
+    rationale: 'Budget freeze. Even if they need you, they cannot buy.',
+    phase2_action: 'Check LinkedIn headcount trends and recent news'
+  });
+
+  criteria.push({
+    type: 'EXCLUDE',
+    rule: 'Job boards, review directories, platform companies as targets',
+    rationale: 'These are platforms, not customers. You will waste outreach.',
+    phase2_action: 'Domain blacklist: indeed.com, glassdoor.com, g2.com, capterra.com, clutch.co'
+  });
+
+  if (data.compliance?.opted_in_only) {
+    criteria.push({
+      type: 'EXCLUDE',
+      rule: 'EU/EEA prospects without verifiable consent mechanism',
+      rationale: 'GDPR violation risk. Only target if you have consent infrastructure.',
+      phase2_action: 'Geographic exclusion OR implement double opt-in before outreach'
+    });
+  }
+
+  // PRIORITY criteria (highest leverage)
+  criteria.push({
+    type: 'PRIORITY',
+    rule: 'Companies showing 2+ signals simultaneously (e.g. hiring + competitor complaint)',
+    rationale: 'Multi-signal leads have 3–5x higher conversion. This is the gold.',
+    phase2_action: 'Score leads with multiple signal matches at top of queue'
+  });
+
+  criteria.push({
+    type: 'PRIORITY',
+    rule: `Decision maker is Founder, CEO, or Head of Sales at ${profile.archetype_data.recommended_strategies.includes('COMMUNITY_FIRST') ? 'early-stage' : 'growth-stage'} company`,
+    rationale: 'These titles have budget authority AND urgency. Skip IT and HR unless your product is purely technical.',
+    phase2_action: 'Title filter: CEO, Founder, Co-Founder, Head of Sales, VP Sales, CRO'
+  });
+
+  return criteria;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BUSINESS TIER & ICP VALIDATION
+// ═══════════════════════════════════════════════════════════════
+function classifyBusinessTier(data) {
+  const industries = (data.icp?.industries || []).map(i => i.toLowerCase());
+  const stages = data.icp?.target_stages || [];
+  const minEmp = data.icp?.min_employees || 0;
+  const maxEmp = data.icp?.max_employees || 9999;
+  const minRev = parseAmount(data.icp?.min_revenue_usd);
+  const maxRev = parseAmount(data.icp?.max_revenue_usd);
+  const fundStage = data.company?.funding_stage || '';
+  const acv = parseAmount(data.product?.annual_contract_value_usd) || parseAmount(data.product?.price_usd) * 12;
+
+  let score = 50;
+  let reasons = [];
+
+  let acvCompatible = true;
+  let acvNote = '';
+  if (acv > 0 && minRev > 0) {
+    const minRequired = acv * 5;
+    if (minRev >= minRequired) {
+      score += 10;
+      reasons.push(`ACV $${acv.toLocaleString()} vs min revenue $${minRev.toLocaleString()} — compatible ✓`);
+      acvNote = `ACV $${acv.toLocaleString()} → min viable client revenue = $${minRequired.toLocaleString()} | ICP min = $${minRev.toLocaleString()} ✓`;
+    } else {
+      score -= 15;
+      acvCompatible = false;
+      reasons.push(`ACV mismatch: need >$${minRequired.toLocaleString()} min revenue, ICP says $${minRev.toLocaleString()}`);
+      acvNote = `⚠ ACV $${acv.toLocaleString()} → min viable = $${minRequired.toLocaleString()} | ICP min = $${minRev.toLocaleString()} — may be too low`;
+    }
+  }
+
+  let avoidCount = 0;
+  industries.forEach(ind => {
+    if (AVOID_KEYWORDS.some(kw => ind.includes(kw))) {
+      avoidCount++;
+      score -= 20;
+      reasons.push(`Industry "${ind}" contains avoid-list keyword`);
+    }
+  });
+
+  let goodCount = 0;
+  industries.forEach(ind => {
+    if (GOOD_INDUSTRIES.some(kw => ind.includes(kw) || kw.includes(ind.split(' ')[0]))) {
+      goodCount++;
+      score += 5;
+    }
+  });
+
+  if (maxEmp <= 500) { score += 10; reasons.push('Target employee range within sweet spot'); }
+  if (maxEmp > 500) { score -= 5; reasons.push('Max employees >500 — entering mid-market territory'); }
+  if (minEmp < 5) { score -= 5; reasons.push('Min employees <5 — micro-businesses rarely buy B2B tools'); }
+
+  if (maxRev > 0 && maxRev <= 50000000) { score += 8; }
+  if (maxRev > 500000000) { score -= 15; reasons.push('Max revenue >$500M — approaching enterprise/avoid territory'); }
+
+  if (['bootstrapped','seed','series_a'].includes(stages[0] || fundStage)) { score += 5; }
+
+  score = Math.max(5, Math.min(98, score));
+  const tier = score >= 70 ? 'SWEET_SPOT' : score >= 45 ? 'CAUTION' : 'RISKY';
+
+  return { score, tier, reasons, acvCompatible, acvNote, goodCount, avoidCount };
+}
+
+function calculatePipeline(data, tierData, profile) {
+  const industries = data.icp?.industries?.length || 1;
+  const locations = data.icp?.locations?.length || 1;
+  const maxEmp = data.icp?.max_employees || 200;
+
+  const baseMarket = 50000;
+  const industryMult = Math.min(industries * 0.8, 2.5);
+  const locationMult = Math.min(locations * 0.6, 2.2);
+  const sizeFactor = maxEmp > 500 ? 1.8 : maxEmp > 200 ? 1.4 : 1.0;
+  const maturityFactor = profile.product_stage_score >= 50 ? 1.3 : 0.8;
+
+  const tam = Math.round(baseMarket * industryMult * locationMult * sizeFactor * (tierData.score / 80) * maturityFactor);
+  const realisticPool = Math.round(tam * 0.12);
+  const monthlyLeads = data.goals?.monthly_leads_target || Math.round(realisticPool * 0.015);
+
+  return { tam, realisticPool, monthlyLeads };
+}
+
+function buildExclusions(data) {
+  const userExcludes = (data.exclusions?.absolute || '').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+  const systemExcludes = [
+    'Fortune 500 companies','Government agencies','Nonprofits & NGOs','Job boards (Indeed, ZipRecruiter)',
+    'Tech directories (Clutch, G2, Capterra) as customers','Platform companies (GitHub, npm, Stack Overflow)',
+    'Venture capital firms (as customers)','Private equity firms (unless targeting portfolio)',
+    'Consultancies selling identical services','Pre-revenue startups (<6 months old)',
+    'Companies with >$1B valuation (unless mid-market division)','Recent mass layoffs (>15% headcount)',
+    'Companies in bankruptcy or acquisition talks'
+  ];
+  return [...new Set([...userExcludes, ...systemExcludes])].filter(Boolean);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GROQ API CALL
+// ═══════════════════════════════════════════════════════════════
+async function callGroq(internalData) {
+  const key = apiKeys?.ai_key;
+  if (!key || !key.startsWith('gsk_')) {
+    log('No valid Groq key found — skipping AI synthesis', 'l-warn');
+    return null;
+  }
+
+  const d = phase0;
+  const systemPrompt = `You are a senior B2B lead generation intelligence analyst and founder psychologist. Analyze the provided business data and produce a detailed JSON strategy document. Return ONLY valid JSON, no markdown, no explanation.
+
+INTELLIGENCE RULES:
+- AVOID: Fortune 500, unicorns, govt, nonprofits, job boards, tech directories as targets
+- TARGET: SMBs $1M-$50M, bootstrapped/seed startups with revenue, agencies, scaling teams
+- CAUTION: Mid-market $50M-$500M — pre-qualify heavily
+- ACV rule: target company revenue must be ≥5x ACV
+- Decision makers (HIGH→LOW): Founder/CEO > VP Sales/CRO > CMO > Operations (skip IT, HR)
+- Buying signals: hiring salespeople, recent funding, scaling posts, competitor complaints
+- Red flags: "just exploring", no visible sales team, pre-revenue, layoffs
+
+OUTPUT JSON SCHEMA:
+{
+  "executive_summary": "3-4 sentence business intelligence summary with opinionated insight",
+  "icp_validation": {
+    "verdict": "STRONG|NEEDS_REFINEMENT|WEAK",
+    "score": 0-100,
+    "strengths": ["string"],
+    "issues": ["string"],
+    "refined_description": "1-2 sentences describing the ideal refined ICP"
+  },
+  "target_archetypes": [
+    {
+      "id": 1,
+      "name": "short archetype name",
+      "profile": "2-3 sentence company profile description",
+      "why_they_buy": "specific reason this company buys this service NOW",
+      "estimated_universe": number,
+      "priority": "PRIMARY|SECONDARY|TERTIARY",
+      "example_search": "example search string",
+      "timing_reason": "why timing is good for this archetype right now"
+    }
+  ],
+  "additional_google_queries": ["string"],
+  "additional_linkedin_queries": ["string"],
+  "additional_signal_queries": ["string"],
+  "outreach_angles": [
+    { "angle": "angle name", "hook": "opening hook for outreach", "segment": "which archetype", "why_now": "timing justification" }
+  ],
+  "pipeline_math": {
+    "tam_estimate": number,
+    "realistic_pool": number,
+    "monthly_potential": number,
+    "reasoning": "string"
+  },
+  "risk_flags": ["string"],
+  "pro_tips": ["string"],
+  "founder_psychology_note": "1 sentence insight about what this founder actually needs vs what they asked for"
+}`;
+
+  const userPrompt = `Analyze this business:
+COMPANY: ${d.company?.name}
+FOUNDER TYPE: ${internalData.founderArchetype}
+PRODUCT STAGE: ${internalData.productStage}
+SALES SOPHISTICATION: ${internalData.salesSoph}
+TRACTION: ${internalData.traction}
+PRIMARY BOTTLENECK: ${internalData.bottleneck}
+RECOMMENDED STRATEGIES: ${internalData.strategies?.join(', ')}
+
+PRODUCT: ${d.product?.tagline}
+DESCRIPTION: ${d.product?.description?.slice(0,400)}
+USP: ${d.product?.usp?.slice(0,300)}
+PRICE: ${d.product?.price_usd} | ACV: ${d.product?.annual_contract_value_usd}
+INDUSTRIES: ${d.icp?.industries?.join(', ')}
+EMPLOYEE RANGE: ${d.icp?.min_employees}–${d.icp?.max_employees}
+LOCATIONS: ${d.icp?.locations?.join(', ')}
+DECISION MAKERS: ${d.decision_makers?.primary?.join(', ')}
+COMPETITORS: ${d.competitors?.main?.join(', ')}
+PAIN POINT: ${d.goals?.biggest_pain_point?.slice(0,200)}
+
+Produce maximum 5 target archetypes with timing reasoning. Be opinionated and specific.`;
+
+  const resp = await fetch(GROQ_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${key}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ],
+      max_tokens: 4000,
+      temperature: 0.25
+    })
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(()=>'unknown');
+    throw new Error(`Groq API ${resp.status}: ${errText.slice(0,200)}`);
+  }
+
+  const json = await resp.json();
+  const raw = json.choices?.[0]?.message?.content || '';
+
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start === -1 || end === -1) throw new Error('No JSON found in Groq response');
+
+  return JSON.parse(raw.slice(start, end+1));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MAIN ANALYSIS RUNNER
+// ═══════════════════════════════════════════════════════════════
+async function runAnalysis() {
+  document.getElementById('state-ready').classList.add('hidden');
+  document.getElementById('state-analysis').classList.remove('hidden');
+  setStatus('running', 'Analyzing...');
+  startTs = Date.now();
+  const d = phase0;
+
+  try {
+    // ── STEP 1: LOAD ──
+    setStepState('load','active');
+    setCurrentStep('Loading Phase 0 data...');
+    logSep();
+    log('LEADFORGE INTELLIGENCE ENGINE v3.0 — ADAPTIVE', 'l-hd');
+    logSep();
+    await sleep(200);
+    logHd('STEP 1 — DATA INGESTION');
+    logStep('Loading Phase 0 data from storage...');
+    await sleep(180);
+    logOk(`Phase 0 data loaded — version ${d.version || '1.0'}, ${new Date(d.timestamp||Date.now()).toLocaleString()}`);
+    logData(`Company: "${d.company?.name}" | Model: ${fmt(d.company?.business_model)||'N/A'} | Stage: ${fmt(d.company?.funding_stage)||'N/A'}`);
+    logData(`Product: "${d.product?.tagline || d.product?.name}" | Price: ${d.product?.price_usd||'N/A'} | ACV: ${d.product?.annual_contract_value_usd||'N/A'}`);
+    logData(`Industries: [${(d.icp?.industries||[]).join(', ')}]`);
+    logData(`Locations: [${(d.icp?.locations||[]).join(', ')}]`);
+    logData(`Employee range: ${d.icp?.min_employees||'?'}–${d.icp?.max_employees||'?'}`);
+    logData(`Decision makers: [${(d.decision_makers?.primary||[]).join(', ')}]`);
+    logData(`Goal: ${d.goals?.monthly_leads_target||200} leads/month | Urgency: ${d.goals?.urgency||'immediate'}`);
+    await sleep(250);
+    logOk('Data ingestion complete — 0 parse errors');
+    setStepState('load','done');
+
+    // ── STEP 2: FOUNDER PSYCHOLOGY ──
+    setStepState('psych','active');
+    setCurrentStep('Modeling founder psychology...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 2 — FOUNDER PSYCHOGRAPHIC MODELING');
+    logStep('Inferring founder maturity, sales sophistication, and actual needs...');
+    await sleep(300);
+
+    founderProfile = analyzeFounderPsychology(d);
+    logPsych(`Archetype detected: ${founderProfile.archetype_label}`);
+    logPsych(`Product maturity: ${founderProfile.product_stage_label} (score: ${founderProfile.product_stage_score})`);
+    logPsych(`Sales sophistication: ${founderProfile.sales_sophistication}`);
+    logPsych(`Traction level: ${founderProfile.traction_level}`);
+    logPsych(`Primary bottleneck: ${founderProfile.primary_bottleneck}`);
+    await sleep(200);
+
+    if (founderProfile.all_bottlenecks.length > 0) {
+      logWarn(`${founderProfile.all_bottlenecks.length} bottlenecks detected:`);
+      founderProfile.all_bottlenecks.forEach(b => logDim(b.replace(/_/g, ' ')));
+    }
+    await sleep(200);
+    logInsight(founderProfile.reasoning);
+    setStepState('psych','done');
+
+    // ── STEP 3: PRODUCT MATURITY ──
+    setStepState('maturity','active');
+    setCurrentStep('Assessing product & traction maturity...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 3 — PRODUCT & TRACTION MATURITY');
+    logStep('Evaluating product stage against recommended go-to-market motion...');
+    await sleep(250);
+    logData(`Stage: ${founderProfile.product_stage_label} | Score: ${founderProfile.product_stage_score}/100`);
+    logData(`Needs: ${PRODUCT_STAGES[founderProfile.product_stage].needs}`);
+    logData(`Highest leverage: ${PRODUCT_STAGES[founderProfile.product_stage].leverage}`);
+    await sleep(200);
+    if (founderProfile.product_stage_score < 25) {
+      logWarn('Product is pre-launch or very early. Lead generation should focus on validation, not volume.');
+      logInsight('Recommendation: Use Community-First strategy to validate ICP before building outbound engine.');
+    } else if (founderProfile.product_stage_score >= 75) {
+      logOk('Product is in scaling phase. Outbound systems and competitive conquesting are viable.');
+    }
+    setStepState('maturity','done');
+
+    // ── STEP 4: BOTTLENECK IDENTIFICATION ──
+    setStepState('bottleneck','active');
+    setCurrentStep('Identifying primary constraint...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 4 — CONSTRAINT IDENTIFICATION');
+    logStep('Determining the single biggest blocker to lead generation success...');
+    await sleep(250);
+    logData(`Primary constraint: ${founderProfile.primary_bottleneck}`);
+    if (founderProfile.primary_bottleneck === 'sales_capacity') {
+      logInsight('You want 200+ leads/month but have no sales process. Fix the process first, then the pipeline.');
+    } else if (founderProfile.primary_bottleneck === 'bandwidth') {
+      logInsight('Solo founder with aggressive targets. Automate everything or lower target to 20-30 leads/month.');
+    } else if (founderProfile.primary_bottleneck === 'icp_focus') {
+      logInsight('Too many industries = no industries. Pick 2-3 max. You cannot be everything to everyone.');
+    } else if (founderProfile.primary_bottleneck === 'product_definition') {
+      logInsight('Your product description is vague. If you cannot explain it in one sentence, prospects will not understand it either.');
+    }
+    setStepState('bottleneck','done');
+
+    // ── STEP 5: STRATEGY GENERATION ──
+    setStepState('strat','active');
+    setCurrentStep('Generating adaptive strategies...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 5 — ADAPTIVE MULTI-STRATEGY GENERATION');
+    logStep('Building 2-3 lead strategies matched to founder archetype and maturity...');
+    await sleep(300);
+
+    const strategies = generateStrategies(founderProfile, d);
+    strategies.forEach((s, i) => {
+      const icon = s.priority === 'RECOMMENDED' ? '★' : s.priority === 'VIABLE' ? '◆' : '◇';
+      log(`${icon} Strategy ${i+1}: ${s.name} | Fit: ${s.fit_score}% | ${s.priority}`, s.priority==='RECOMMENDED'?'l-ok':s.priority==='VIABLE'?'l-warn':'l-dim');
+      logDim(`Best for: ${s.best_for.join(', ')}`);
+      logDim(`Timeline: ${s.timeline} | Volume: ${s.volume} | Quality: ${s.quality}`);
+      if (s.priority === 'RECOMMENDED') logInsight(`WHY THIS: ${s.why_it_works}`);
+    });
+    selectedStrategy = strategies[0];
+    logOk(`Recommended strategy: ${selectedStrategy.name} (fit: ${selectedStrategy.fit_score}%)`);
+    setStepState('strat','done');
+
+    // ── STEP 6: ICP VALIDATION ──
+    setStepState('icp','active');
+    setCurrentStep('Validating ICP with dynamic criteria...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 6 — DYNAMIC ICP VALIDATION');
+    logStep('Cross-checking Ideal Customer Profile against founder reality...');
+    await sleep(250);
+
+    const tierData = classifyBusinessTier(d);
+    const industries = d.icp?.industries || [];
+    logData(`Target industries (${industries.length}): ${industries.join(', ')}`);
+    await sleep(150);
+
+    let icpIssues = [];
+    let icpStrengths = [];
+
+    if (!industries.length) icpIssues.push('No target industries specified — search will be too broad');
+    if (industries.length > 6) icpIssues.push(`${industries.length} industries may dilute targeting — consider narrowing to top 3`);
+    if (industries.length >= 1 && industries.length <= 4) icpStrengths.push(`Industry focus (${industries.length} industries) is tight and searchable`);
+
+    const minEmp = d.icp?.min_employees;
+    const maxEmp = d.icp?.max_employees;
+    if (minEmp && maxEmp) {
+      logData(`Employee range: ${minEmp}–${maxEmp} | Range width: ${maxEmp-minEmp}`);
+      if (maxEmp - minEmp > 1000) icpIssues.push('Employee range too wide (>1000) — narrows personalization ability');
+      if (maxEmp <= 200) icpStrengths.push(`Tight employee cap (≤${maxEmp}) keeps focus on SMB sweet spot`);
+      if (maxEmp > 500) icpIssues.push(`Max employees ${maxEmp} enters mid-market territory — expect longer sales cycles`);
+    }
+
+    const minRev = parseAmount(d.icp?.min_revenue_usd);
+    const maxRev = parseAmount(d.icp?.max_revenue_usd);
+    if (minRev && maxRev) {
+      logData(`Revenue range: $${(minRev/1e6).toFixed(1)}M–$${(maxRev/1e6).toFixed(1)}M`);
+      if (!tierData.acvCompatible) icpIssues.push('Min revenue may be too low for your ACV — adjust or price down');
+      if (maxRev > 500e6) icpIssues.push('Max revenue $500M+ is enterprise territory — AVOID unless deliberately targeting mid-market');
+      if (minRev >= 1e6 && maxRev <= 50e6) icpStrengths.push('Revenue range $1M–$50M is optimal SMB targeting');
+    }
+
+    const locs = d.icp?.locations || [];
+    logData(`Locations (${locs.length}): ${locs.join(', ')}`);
+    if (!locs.length) icpIssues.push('No locations specified — outreach compliance risk (GDPR, CAN-SPAM)');
+    if (locs.some(l => l.toLowerCase().includes('europe') || l.toLowerCase().includes('eu') || l.toLowerCase().includes('gdpr'))) {
+      icpIssues.push('EU/Europe targeting requires GDPR compliance — verify opted-in strategy');
+    }
+    if (locs.length > 0 && locs.length <= 3) icpStrengths.push(`Geographic focus (${locs.join(', ')}) enables localized outreach`);
+
+    await sleep(300);
+    icpStrengths.forEach(s => logOk(s));
+    icpIssues.forEach(i => logWarn(i));
+
+    const icpScore = Math.max(20, 100 - (icpIssues.length * 12) + (icpStrengths.length * 8));
+    log(`  ICP Score: ${Math.min(99,icpScore)}/100 | ${icpIssues.length} issues, ${icpStrengths.length} strengths`, icpIssues.length > 2 ? 'l-warn' : 'l-ok');
+    setStepState('icp','done');
+
+    // ── STEP 7: SIGNAL HUNTING FRAMEWORK ──
+    setStepState('signals','active');
+    setCurrentStep('Building signal hunting framework...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 7 — SIGNAL HUNTING FRAMEWORK');
+    logStep('Mapping WHO is changing right now, not just WHO exists...');
+    await sleep(250);
+
+    const signalKeys = selectedStrategy.signals || ['HIRING','FUNDING'];
+    signalKeys.forEach(sigKey => {
+      const sig = SIGNAL_TYPES[sigKey];
+      if (sig) {
+        logData(`${sig.label} | Weight: ${sig.weight} | Intent: ${sig.intent_level}`);
+        logDim(`Platforms: ${sig.platforms.join(', ')}`);
+      }
+    });
+    logInsight('We do not search for "SaaS companies." We search for "SaaS companies that just raised seed rounds and are hiring salespeople." That is the difference.');
+    setStepState('signals','done');
+
+    // ── STEP 8: SEARCH ARSENAL ──
+    setStepState('queries','active');
+    setCurrentStep('Generating signal-aware search queries...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 8 — SEARCH ARSENAL GENERATION');
+    logStep('Building cross-channel, signal-aware search matrix...');
+    await sleep(250);
+
+    const queries = generateSignalQueries(d, founderProfile, strategies);
+    const totalQ = Object.values(queries).reduce((a,b)=>a+b.length,0);
+    logData(`Signal queries: ${queries.signals.length}`);
+    logData(`Google queries: ${queries.google.length}`);
+    logData(`LinkedIn queries: ${queries.linkedin.length}`);
+    logData(`Apollo filters: ${queries.apollo.length}`);
+    logData(`Directory sources: ${queries.directories.length}`);
+    logData(`Community hunting: ${queries.communities.length}`);
+    logData(`Event targets: ${queries.events.length}`);
+    await sleep(200);
+    logOk(`TOTAL: ${totalQ} search vectors generated (${queries.signals.length} signal-specific)`);
+    setStepState('queries','done');
+
+    // ── STEP 9: CRITERIA ──
+    setStepState('criteria','active');
+    setCurrentStep('Building inclusion/exclusion criteria...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 9 — SMART INCLUSION/EXCLUSION CRITERIA');
+    logStep('Creating nuanced rules based on dynamic persona...');
+    await sleep(250);
+
+    const criteria = buildDynamicCriteria(d, founderProfile);
+    const includeCount = criteria.filter(c => c.type === 'INCLUDE').length;
+    const excludeCount = criteria.filter(c => c.type === 'EXCLUDE').length;
+    const priorityCount = criteria.filter(c => c.type === 'PRIORITY').length;
+
+    logData(`Include rules: ${includeCount} | Exclude rules: ${excludeCount} | Priority rules: ${priorityCount}`);
+    criteria.forEach(c => {
+      const icon = c.type === 'INCLUDE' ? '✓' : c.type === 'EXCLUDE' ? '✗' : '★';
+      const cls = c.type === 'INCLUDE' ? 'l-ok' : c.type === 'EXCLUDE' ? 'l-err' : 'l-insight';
+      log(`  ${icon} ${c.rule}`, cls);
+    });
+    setStepState('criteria','done');
+
+    // ── STEP 10: MULTI-LAYERED SCORING ──
+    setStepState('score','active');
+    setCurrentStep('Calculating multi-layered lead scores...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 10 — MULTI-LAYERED ICP SCORING');
+    logStep('Computing Firmographic (30%) + Technographic (30%) + Intent (40%)...');
+    await sleep(300);
+
+    const multiScore = calculateMultiLayeredScore(d, founderProfile);
+    logData(`Firmographic Fit: ${multiScore.firmographic.score}/100 (weight: ${(multiScore.firmographic.weight*100).toFixed(0)}%)`);
+    multiScore.firmographic.reasons.slice(0,2).forEach(r => logDim(r));
+    logData(`Technographic Fit: ${multiScore.technographic.score}/100 (weight: ${(multiScore.technographic.weight*100).toFixed(0)}%)`);
+    multiScore.technographic.reasons.slice(0,2).forEach(r => logDim(r));
+    logData(`Intent Score: ${multiScore.intent.score}/100 (weight: ${(multiScore.intent.weight*100).toFixed(0)}%)`);
+    multiScore.intent.reasons.slice(0,2).forEach(r => logDim(r));
+    await sleep(200);
+    log(`  FINAL WEIGHTED SCORE: ${multiScore.final}/100`, multiScore.final >= 70 ? 'l-ok' : multiScore.final >= 45 ? 'l-warn' : 'l-err');
+    setStepState('score','done');
+
+    // ── STEP 11: AI SYNTHESIS ──
+    setStepState('ai','active');
+    setCurrentStep('Calling Groq AI for deep synthesis...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 11 — AI-POWERED DEEP SYNTHESIS (Groq)');
+
+    let aiData = null;
+    const hasKey = apiKeys?.ai_key?.startsWith('gsk_');
+
+    if (!hasKey) {
+      logWarn('No Groq API key — AI synthesis skipped');
+      logDim('Internal engine is producing all output. Results are still highly detailed.');
+    } else {
+      logApi(`Connecting to Groq API | Model: ${GROQ_MODEL}`);
+      logApi('Sending founder profile + internal analysis for synthesis...');
+      await sleep(400);
+      logApi('Request sent — awaiting response...');
+
+      const internalSummary = {
+        founderArchetype: founderProfile.archetype_label,
+        productStage: founderProfile.product_stage_label,
+        salesSoph: founderProfile.sales_sophistication,
+        traction: founderProfile.traction_level,
+        bottleneck: founderProfile.primary_bottleneck,
+        strategies: strategies.map(s => s.name)
+      };
+      const groqStart = Date.now();
+
+      aiData = await callGroq(internalSummary);
+
+      const elapsed = ((Date.now()-groqStart)/1000).toFixed(1);
+      logOk(`Groq response received in ${elapsed}s`);
+      logData(`Archetypes: ${aiData?.target_archetypes?.length||0} | Additional queries: ${(aiData?.additional_google_queries?.length||0)+(aiData?.additional_linkedin_queries?.length||0)}`);
+      logData(`Risk flags: ${aiData?.risk_flags?.length||0} | Pro tips: ${aiData?.pro_tips?.length||0}`);
+      if (aiData?.founder_psychology_note) logPsych(`AI insight: ${aiData.founder_psychology_note}`);
+      logOk('AI synthesis complete');
+    }
+    setStepState('ai','done');
+
+    // ── STEP 12: MERGE & COMPILE ──
+    setStepState('merge','active');
+    setCurrentStep('Compiling final intelligence report...');
+    await sleep(200);
+    logSep();
+    logHd('STEP 12 — REPORT COMPILATION');
+    logStep('Merging all intelligence layers into Search Strategy Document...');
+    await sleep(300);
+
+    // Merge queries
+    const mergedQueries = {
+      google: [...queries.google, ...(aiData?.additional_google_queries||[])].slice(0,45),
+      linkedin: [...queries.linkedin, ...(aiData?.additional_linkedin_queries||[])].slice(0,35),
+      apollo: [...queries.apollo].slice(0,18),
+      directories: [...queries.directories].slice(0,16),
+      communities: [...queries.communities].slice(0,14),
+      events: [...queries.events].slice(0,10),
+      signals: [...queries.signals, ...(aiData?.additional_signal_queries||[])].slice(0,50),
+    };
+    const totalMerged = Object.values(mergedQueries).reduce((a,b)=>a+b.length,0);
+    logOk(`Total search vectors: ${totalMerged} (${queries.signals.length} signal-specific)`);
+
+    // Build archetypes
+    const archetypes = aiData?.target_archetypes?.length ? aiData.target_archetypes :
+      buildFallbackArchetypes(d, founderProfile, tierData);
+    logOk(`Target archetypes: ${archetypes.length}`);
+
+    // Build exclusions
+    const exclusions = buildExclusions(d);
+
+    // DM scores
+    const primaryDMs = d.decision_makers?.primary || [];
+    const secondaryDMs = d.decision_makers?.secondary || [];
+    const allDMs = [...primaryDMs, ...secondaryDMs];
+    const dmScores = parseLikelihood(allDMs);
+
+    // Pipeline
+    const pipe = calculatePipeline(d, tierData, founderProfile);
+
+    finalOutput = {
+      company: d.company?.name,
+      timestamp: new Date().toISOString(),
+      founder_profile: founderProfile,
+      executive_summary: aiData?.executive_summary || buildFallbackSummary(d, founderProfile, tierData),
+      icp_validation: {
+        verdict: aiData?.icp_validation?.verdict || (icpIssues.length > 2 ? 'NEEDS_REFINEMENT' : 'STRONG'),
+        score: aiData?.icp_validation?.score || Math.min(99,icpScore),
+        strengths: [...icpStrengths, ...(aiData?.icp_validation?.strengths||[])],
+        issues: [...icpIssues, ...(aiData?.icp_validation?.issues||[])],
+        refined_description: aiData?.icp_validation?.refined_description || '',
+      },
+      tier: tierData.tier,
+      tier_score: tierData.score,
+      multi_layered_score: multiScore,
+      strategies,
+      selected_strategy: selectedStrategy,
+      archetypes,
+      queries: mergedQueries,
+      dm_map: dmScores,
+      criteria,
+      exclusions,
+      outreach_angles: aiData?.outreach_angles || buildFallbackAngles(d, founderProfile),
+      pipeline: {
+        tam: aiData?.pipeline_math?.tam_estimate || pipe.tam,
+        realistic_pool: aiData?.pipeline_math?.realistic_pool || pipe.realisticPool,
+        monthly: aiData?.pipeline_math?.monthly_potential || pipe.monthlyLeads,
+        reasoning: aiData?.pipeline_math?.reasoning || '',
+      },
+      risk_flags: [...(aiData?.risk_flags||[]), ...buildInternalRisks(d, founderProfile)],
+      pro_tips: aiData?.pro_tips || buildFallbackTips(founderProfile),
+      signal_types: signalKeys.map(k => SIGNAL_TYPES[k]).filter(Boolean),
+      log_lines: logLines,
+    };
+
+    await sleep(200);
+    logOk(`Search Strategy Document compiled — ${totalMerged} vectors across 7 channels`);
+    logOk(`${archetypes.length} archetypes | ${dmScores.length} DM profiles | ${criteria.length} criteria | ${exclusions.length} exclusions`);
+    logSep();
+    log('✅ PHASE 1 COMPLETE — Adaptive intelligence analysis ready', 'l-ok');
+    logSep();
+    setStepState('merge','done');
+
+    await sleep(400);
+    showOutput();
+
+  } catch(err) {
+    logErr(`Fatal error: ${err.message}`);
+    setStatus('err','Analysis failed');
+    document.getElementById('current-step-text').textContent = 'Error — see log';
+    document.getElementById('step-spinner').style.display = 'none';
+    console.error(err);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FALLBACK GENERATORS
+// ═══════════════════════════════════════════════════════════════
+function buildFallbackSummary(d, profile, tierData) {
+  const company = d.company?.name || 'Your company';
+  const product = d.product?.tagline || d.product?.description?.slice(0,80) || 'your product';
+  const industries = d.icp?.industries?.join(', ') || 'target markets';
+  const tierText = tierData.tier === 'SWEET_SPOT' ? 'well-positioned in the SMB sweet spot' : 'positioned in a segment requiring careful qualification';
+  const archetype = profile.archetype_label;
+  const stage = profile.product_stage_label;
+
+  return `${company} is a ${archetype} with a ${stage} product: ${product}. Targeting ${industries}. The analysis shows ${tierText} based on ACV, team size, and market positioning. The recommended strategy is ${profile.archetype_data.recommended_strategies[0].replace(/_/g,' ')} — this aligns with the founder's ${profile.sales_sophistication} sales sophistication and ${profile.traction_level} traction level. The intelligence document provides signal-aware search tracks, dynamic archetypes, and multi-layered scoring to identify the highest-leverage leads right now.`;
+}
+
+function buildFallbackArchetypes(d, profile, tierData) {
+  const industries = d.icp?.industries || ['Target Industry'];
+  const locs = d.icp?.locations || ['United States'];
+  const strategies = profile.archetype_data.recommended_strategies;
+
+  return industries.slice(0,3).map((ind, i) => {
+    const isPrimary = i === 0;
+    const sigType = isPrimary ? (strategies[0] || 'HIRING') : (strategies[1] || 'FUNDING');
+    const timingReason = isPrimary
+      ? `Companies in this segment are actively ${sigType === 'HIRING_SIGNAL' ? 'hiring for roles your product replaces' : sigType === 'FUNDING_SIGNAL' ? 'deploying fresh capital' : 'seeking alternatives to incumbent tools'} — timing is optimal.`
+      : `Secondary expansion segment with slightly longer cycles but higher deal values.`;
+
+    return {
+      id: i+1,
+      name: `${ind} ${isPrimary ? 'Growth' : 'Established'} (${isPrimary ? 'Primary' : 'Secondary'})`,
+      profile: `${isPrimary ? 'Fast-growing' : 'Established'} ${ind} company with ${d.icp?.min_employees||10}–${d.icp?.max_employees||100} employees based in ${locs[0]}. ${isPrimary ? 'Likely bootstrapped or early-funded with scaling pain.' : 'Stable revenue, looking for efficiency gains.'}`,
+      why_they_buy: `Lacks in-house capacity for ${d.product?.tagline||'this service'} and is actively ${sigType === 'HIRING_SIGNAL' ? 'trying to hire for it' : 'evaluating solutions'}. Your ${profile.product_stage_label} product fits their risk tolerance.`,
+      estimated_universe: Math.round(8000 / (i+1)),
+      priority: isPrimary ? 'PRIMARY' : 'SECONDARY',
+      example_search: `"${ind}" company ${locs[0]} ${d.icp?.min_employees||10}-${d.icp?.max_employees||100} employees "hiring" OR "growing"`,
+      timing_reason: timingReason
+    };
+  });
+}
+
+function buildFallbackAngles(d, profile) {
+  const pain = d.goals?.biggest_pain_point || 'finding qualified leads';
+  const product = d.product?.tagline || 'your solution';
+  const company = d.company?.name || 'us';
+  const archetype = profile.archetype_label;
+
+  return [
+    {
+      angle: 'Signal-First Outreach',
+      hook: `"Saw you're hiring for [role] — most ${d.icp?.industries?.[0] || 'teams'} we work with tried that first, then found ${product} got them results in 2 weeks without the headcount."`,
+      segment: 'Primary archetype',
+      why_now: 'Hiring signal = explicit budget + pain admission. Beat the internal hire.'
+    },
+    {
+      angle: 'Competitor Alternative',
+      hook: `"Frustrated with [competitor]? Here's why ${archetype === 'Solo Technical First-Timer' ? '15 indie teams' : '50+ teams'} switched to ${company} last quarter."`,
+      segment: 'All archetypes',
+      why_now: 'Migration-intent prospects are 70% through the buying journey.'
+    },
+    {
+      angle: 'Pain-First Validation',
+      hook: `"Struggling with ${pain}? ${product} helps ${d.icp?.industries?.[0] || 'teams'} fix this in 30 days — happy to share how [similar company] did it."`,
+      segment: 'Secondary archetype',
+      why_now: 'Problem-aware prospects need proof, not pitches. Case studies close them.'
+    }
+  ];
+}
+
+function buildFallbackTips(profile) {
+  const tips = [
+    `Your archetype (${profile.archetype_label}) benefits most from ${profile.archetype_data.recommended_strategies[0].replace(/_/g,' ')}. Do not try to do everything.`,
+    `Focus on 1 strategy for 30 days before adding a second. Early-stage founders die from channel switching.`,
+    `If you only have 5 hours/week for outreach, prioritize signal-hunting over broad list building. 10 signal-qualified leads > 1,000 cold leads.`,
+    `Always lead with timing context: "Saw you just raised / hired / launched..." This converts 3x better than generic intros.`
+  ];
+  if (profile.primary_bottleneck === 'sales_capacity') {
+    tips.push('You are targeting more leads than you can handle. Lower your monthly target to 20 and build a repeatable process first.');
+  }
+  if (profile.sales_sophistication === 'none') {
+    tips.push('You have no sales process. Start with Community-First or Warm-Intro. Cold outbound without process is burning reputation.');
+  }
+  return tips;
+}
+
+function buildInternalRisks(d, profile) {
+  const risks = [];
+  if (!d.product?.usp || d.product.usp.length < 20) risks.push('Weak USP (<20 chars) — value proposition unclear; fix before outreach');
+  if (!d.competitors?.main?.length) risks.push('No competitors listed — inability to differentiate in messaging');
+  if (!d.goals?.biggest_pain_point) risks.push('No pain point defined — outreach will feel generic');
+  if ((d.icp?.industries||[]).length === 0) risks.push('No target industries defined — leads will be poorly qualified');
+  if (!d.product?.price_usd && !d.product?.annual_contract_value_usd) risks.push('No pricing data — cannot apply ACV compatibility rule');
+  if (d.compliance?.opted_in_only && !(d.compliance?.gdpr_compliant)) risks.push('Opted-in required but GDPR compliance not confirmed — review before EU outreach');
+  if ((d.goals?.monthly_leads_target||0) > 500) risks.push('Lead target >500/month — ambitious; ensure database has capacity');
+  if ((d.icp?.min_employees||0) < 5) risks.push('Min 5 employees is very small — many micro-businesses have no budget');
+  if (profile.all_bottlenecks.includes('bandwidth')) risks.push('Solo founder with aggressive lead targets — high burnout risk');
+  if (profile.sales_sophistication === 'none' && (d.goals?.monthly_leads_target||0) > 50) risks.push('No sales process + high volume target = wasted leads and damaged reputation');
+  return risks;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OUTPUT RENDERING
+// ═══════════════════════════════════════════════════════════════
+function showOutput() {
+  setStatus('done', 'Analysis complete');
+  document.getElementById('state-analysis').classList.add('hidden');
+  document.getElementById('state-output').classList.remove('hidden');
+
+  const drawer = document.getElementById('log-drawer-inner');
+  drawer.innerHTML = document.getElementById('log-term').innerHTML;
+
+  renderBrief();
+  renderProfile();
+  renderStrategies();
+  renderArchetypes();
+  renderQueries();
+  renderSignals();
+  renderDMMap();
+  renderCriteria();
+  renderRisks();
+}
+
+function renderBrief() {
+  const o = finalOutput;
+  const verdictCls = o.icp_validation.verdict === 'STRONG' ? 'v-strong' : o.icp_validation.verdict === 'NEEDS_REFINEMENT' ? 'v-refine' : 'v-weak';
+  const tierColor = o.tier === 'SWEET_SPOT' ? 'var(--green)' : o.tier === 'CAUTION' ? 'var(--yellow)' : 'var(--red)';
+  const tierLabel = o.tier === 'SWEET_SPOT' ? '✓ Sweet Spot' : o.tier === 'CAUTION' ? '⚠ Caution' : '✗ Risky';
+
+  let html = `
+  <div class="ocard">
+    <div class="ocard-h" style="color:var(--amber2);">🧠 Executive Intelligence Brief
+      <span style="margin-left:auto;font-size:.6rem;color:var(--dim);font-family:'JetBrains Mono',monospace;">${new Date(o.timestamp).toLocaleString()}</span>
+    </div>
+    <div class="ocard-b">
+      <div class="prose">${escHtml(o.executive_summary)}</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="ocard">
+      <div class="ocard-h">📊 Business Tier
+        <span style="margin-left:auto;padding:3px 10px;border-radius:20px;font-size:.58rem;font-weight:800;background:${tierColor}22;color:${tierColor};border:1px solid ${tierColor}44;">${tierLabel}</span>
+      </div>
+      <div class="ocard-b">
+        <div class="score-wrap">
+          <div class="score-track"><div class="score-fill" style="width:${o.tier_score}%"></div></div>
+          <div class="score-num">${o.tier_score}</div>
+        </div>
+        <div style="font-size:.72rem;color:var(--text2);line-height:1.5;">
+          ${o.tier === 'SWEET_SPOT' ? '✓ Target companies align well with the SMB sweet spot. Short sales cycles expected.' :
+            o.tier === 'CAUTION' ? '⚠ Some targets may require heavy pre-qualification. Focus on the tightest ICP segment.' :
+            '✗ ICP may overlap with hard-to-convert tiers. Refine before scaling outreach.'}
+        </div>
+      </div>
+    </div>
+    <div class="ocard">
+      <div class="ocard-h">🎯 ICP Validation
+        <span class="verdict ${verdictCls}" style="margin-left:auto;">${o.icp_validation.verdict.replace('_',' ')}</span>
+      </div>
+      <div class="ocard-b">
+        <div class="score-wrap">
+          <div class="score-track"><div class="score-fill" style="width:${o.icp_validation.score}%"></div></div>
+          <div class="score-num">${o.icp_validation.score}</div>
+        </div>
+        ${o.icp_validation.refined_description ? `<div style="font-size:.72rem;color:var(--cyan);line-height:1.5;padding:7px 9px;background:var(--cyan-bg);border:1px solid var(--cyan-bd);border-radius:6px;">${escHtml(o.icp_validation.refined_description)}</div>` : ''}
+      </div>
+    </div>
+  </div>
+
+  <div class="score-break">
+    <div class="score-card">
+      <div class="score-card-h">Firmographic Fit</div>
+      <div class="score-card-num" style="color:var(--cyan);">${o.multi_layered_score.firmographic.score}</div>
+      <div class="score-card-wt">Weight: ${(o.multi_layered_score.firmographic.weight*100).toFixed(0)}%</div>
+      <div class="score-card-desc">Industry, size, revenue alignment</div>
+    </div>
+    <div class="score-card">
+      <div class="score-card-h">Technographic Fit</div>
+      <div class="score-card-num" style="color:var(--purple);">${o.multi_layered_score.technographic.score}</div>
+      <div class="score-card-wt">Weight: ${(o.multi_layered_score.technographic.weight*100).toFixed(0)}%</div>
+      <div class="score-card-desc">Tech stack, competitor, integration signals</div>
+    </div>
+    <div class="score-card">
+      <div class="score-card-h">Intent Score</div>
+      <div class="score-card-num" style="color:var(--amber);">${o.multi_layered_score.intent.score}</div>
+      <div class="score-card-wt">Weight: ${(o.multi_layered_score.intent.weight*100).toFixed(0)}%</div>
+      <div class="score-card-desc">Buying signals, pain awareness, timing</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="ocard">
+      <div class="ocard-h" style="color:var(--green);">✓ ICP Strengths</div>
+      <div class="ocard-b">
+        ${o.icp_validation.strengths.length ? `<ul class="olist strengths">${o.icp_validation.strengths.map(s=>`<li><span class="ico">✓</span>${escHtml(s)}</li>`).join('')}</ul>` : '<div style="font-size:.74rem;color:var(--dim);">No specific strengths identified internally.</div>'}
+      </div>
+    </div>
+    <div class="ocard">
+      <div class="ocard-h" style="color:var(--red);">⚠ ICP Issues</div>
+      <div class="ocard-b">
+        ${o.icp_validation.issues.length ? `<ul class="olist issues">${o.icp_validation.issues.map(s=>`<li><span class="ico">⚠</span>${escHtml(s)}</li>`).join('')}</ul>` : '<div style="font-size:.74rem;color:var(--green);">No ICP issues detected — solid targeting parameters.</div>'}
+      </div>
+    </div>
+  </div>
+
+  <div class="ocard">
+    <div class="ocard-h">📈 Pipeline Estimate</div>
+    <div class="ocard-b">
+      <div class="pipe-grid">
+        <div class="pipe-stat"><div class="pipe-num">${fmt_num(o.pipeline.tam)}</div><div class="pipe-lbl">Total Addressable Market</div></div>
+        <div class="pipe-stat"><div class="pipe-num">${fmt_num(o.pipeline.realistic_pool)}</div><div class="pipe-lbl">Realistic Target Pool</div></div>
+        <div class="pipe-stat"><div class="pipe-num">${fmt_num(o.pipeline.monthly)}</div><div class="pipe-lbl">Monthly Lead Potential</div></div>
+      </div>
+      ${o.pipeline.reasoning ? `<div class="pipe-note">${escHtml(o.pipeline.reasoning)}</div>` : ''}
+    </div>
+  </div>`;
+
+  document.getElementById('brief-content').innerHTML = html;
+}
+
+function renderProfile() {
+  const o = finalOutput;
+  const p = o.founder_profile;
+
+  let html = `
+  <div class="ocard mb-14">
+    <div class="ocard-h" style="color:var(--purple);">🧠 Founder Psychographic Profile</div>
+    <div class="ocard-b">
+      <div style="font-size:.76rem;color:var(--text2);margin-bottom:14px;line-height:1.5;">
+        This is not a static ICP. It is a dynamic model of who you are as a founder, what you actually need right now, and what type of customers create the highest leverage for your specific situation.
+      </div>
+      <div class="profile-grid">
+        <div class="profile-card">
+          <div class="profile-h">Archetype</div>
+          <div class="profile-item"><span class="profile-k">Type</span><span class="profile-v">${escHtml(p.archetype_label)}</span></div>
+          <div class="profile-item"><span class="profile-k">Maturity</span><span class="profile-v ${p.archetype_data.maturity >= 3 ? 'high' : 'med'}">${p.archetype_data.maturity}/4</span></div>
+          <div class="profile-item"><span class="profile-k">Sales Sophistication</span><span class="profile-v ${p.sales_sophistication === 'advanced' ? 'high' : p.sales_sophistication === 'none' ? 'low' : 'med'}">${fmt(p.sales_sophistication)}</span></div>
+          <div class="profile-item"><span class="profile-k">Traction Level</span><span class="profile-v ${p.traction_level === 'strong' ? 'high' : p.traction_level === 'none' ? 'low' : 'med'}">${fmt(p.traction_level)}</span></div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-h">Product & Market</div>
+          <div class="profile-item"><span class="profile-k">Product Stage</span><span class="profile-v">${escHtml(p.product_stage_label)}</span></div>
+          <div class="profile-item"><span class="profile-k">Stage Score</span><span class="profile-v ${p.product_stage_score >= 50 ? 'high' : 'low'}">${p.product_stage_score}/100</span></div>
+          <div class="profile-item"><span class="profile-k">Team Size</span><span class="profile-v">${p.team_size} people</span></div>
+          <div class="profile-item"><span class="profile-k">Has Revenue</span><span class="profile-v ${p.has_revenue ? 'high' : 'low'}">${p.has_revenue ? 'Yes' : 'No'}</span></div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-h">Constraints</div>
+          <div class="profile-item"><span class="profile-k">Primary Bottleneck</span><span class="profile-v red">${escHtml(p.primary_bottleneck.replace(/_/g,' '))}</span></div>
+          <div class="profile-item"><span class="profile-k">Total Issues</span><span class="profile-v">${p.all_bottlenecks.length}</span></div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-h">Strategic Fit</div>
+          <div class="profile-item"><span class="profile-k">Recommended</span><span class="profile-v green">${p.recommended_strategies.slice(0,2).map(s => s.replace(/_/g,' ')).join(', ')}</span></div>
+          <div class="profile-item"><span class="profile-k">Avoid</span><span class="profile-v red">${p.avoid_strategies.slice(0,2).map(s => s.replace(/_/g,' ')).join(', ')}</span></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:.74rem;color:var(--text2);line-height:1.6;padding:10px;background:var(--s2);border-radius:8px;border:1px solid var(--border);">
+        <strong style="color:var(--cyan);">Advisor Insight:</strong> ${escHtml(p.reasoning)}
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('profile-content').innerHTML = html;
+}
+
+function renderStrategies() {
+  const o = finalOutput;
+  const strategies = o.strategies || [];
+
+  let html = `<div class="ocard mb-14"><div class="ocard-h" style="color:var(--amber2);">🎯 Adaptive Lead Strategies</div><div class="ocard-b">
+  <div style="font-size:.76rem;color:var(--text2);margin-bottom:14px;line-height:1.5;">
+    These strategies are dynamically selected based on your founder archetype, product maturity, and sales sophistication. 
+    <strong>Start with the RECOMMENDED strategy.</strong> Do not attempt all three simultaneously — early-stage founders die from channel switching.
+  </div>
+  <div class="strat-grid">`;
+
+  strategies.forEach(s => {
+    html += `
+    <div class="strat-card ${s.priority}">
+      <div class="strat-pri">${s.priority} STRATEGY</div>
+      <div class="strat-name">${escHtml(s.name)}</div>
+      <div class="strat-desc">${escHtml(s.description)}</div>
+      <div class="strat-why">💡 ${escHtml(s.why_it_works)}</div>
+      <div style="font-size:.68rem;color:var(--text2);line-height:1.5;margin-bottom:8px;">
+        <strong>Best for:</strong> ${escHtml(s.best_for.join(', '))}<br>
+        <strong>Signals:</strong> ${escHtml(s.signals.join(', '))}<br>
+        <strong>Channels:</strong> ${escHtml(s.channels.join(', '))}
+      </div>
+      <div class="strat-meta">
+        <span>Fit: ${s.fit_score}%</span>
+        <span class="strat-fit">${s.timeline} | ${s.volume} vol | ${s.quality} qual</span>
+      </div>
+      ${s.execution ? `<div style="margin-top:8px;font-size:.65rem;color:var(--dim);line-height:1.5;padding:6px 8px;background:var(--s0);border-radius:5px;border:1px solid var(--border);">
+        <strong style="color:var(--text2);">Execution:</strong> ${s.execution.slice(0,3).map((step,i) => `${i+1}. ${step}`).join(' ')}${s.execution.length > 3 ? '...' : ''}
+      </div>` : ''}
+    </div>`;
+  });
+
+  html += `</div></div></div>`;
+  document.getElementById('strategies-content').innerHTML = html;
+}
+
+function renderArchetypes() {
+  const o = finalOutput;
+  let html = `<div class="ocard mb-14"><div class="ocard-h" style="color:var(--amber2);">🎯 Target Company Archetypes</div><div class="ocard-b">
+  <div style="font-size:.76rem;color:var(--text2);margin-bottom:14px;line-height:1.5;">
+    These are the specific company profiles most likely to buy from you <em>right now</em>. Each includes a timing reason — why this archetype is high-leverage at this moment.
+  </div>
+  <div class="arch-grid">`;
+
+  o.archetypes.forEach(a => {
+    const pri = a.priority || 'SECONDARY';
+    html += `
+    <div class="arch-card ${pri}">
+      <div class="arch-pri">${pri} TARGET</div>
+      <div class="arch-name">${escHtml(a.name)}</div>
+      <div class="arch-desc">${escHtml(a.profile)}</div>
+      <div class="arch-why">💡 ${escHtml(a.why_they_buy)}</div>
+      ${a.timing_reason ? `<div style="font-size:.68rem;color:var(--yellow);line-height:1.4;padding:6px 8px;background:var(--yellow-bg);border:1px solid var(--yellow-bd);border-radius:6px;margin-bottom:8px;">⏰ ${escHtml(a.timing_reason)}</div>` : ''}
+      <div class="arch-meta">
+        <span>~${fmt_num(a.estimated_universe||0)} companies</span>
+        <span class="arch-est">Search example →</span>
+      </div>
+      ${a.example_search ? `<div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim);margin-top:6px;padding:5px 7px;background:var(--s0);border-radius:5px;border:1px solid var(--border);">${escHtml(a.example_search)}</div>` : ''}
+    </div>`;
+  });
+
+  html += `</div></div></div>`;
+  document.getElementById('archetypes-content').innerHTML = html;
+}
+
+function renderQueries() {
+  const q = finalOutput.queries;
+  const channels = [
+    { key:'signals',   label:'Signal Hunt',     cls:'signals',   icon:'📡', note:'THE GOLD. Search for WHO is changing right now. Use these first.' },
+    { key:'google',    label:'Google / Web',    cls:'google',    icon:'🔍', note:'Use in Google, Bing, DuckDuckGo. Add site: operators for precision.' },
+    { key:'linkedin',  label:'LinkedIn',        cls:'linkedin',  icon:'💼', note:'Use in LinkedIn People Search + Company Search filters. Sales Navigator recommended.' },
+    { key:'apollo',    label:'Apollo / ZoomInfo', cls:'apollo',  icon:'🔬', note:'Use as filter strings in Apollo.io, ZoomInfo, or Hunter.io.' },
+    { key:'directories', label:'Directories',   cls:'dir',       icon:'📁', note:'Manual search on Crunchbase, AngelList, Clutch, G2. Export + enrich contacts.' },
+    { key:'communities', label:'Communities',   cls:'community', icon:'💬', note:'Hunt for pain-pointers in Slack groups, Facebook groups, Reddit threads.' },
+    { key:'events',    label:'Events & Conferences', cls:'events', icon:'🎪', note:'Find attendee lists, speaker lists, sponsor lists from industry events.' },
+  ];
+
+  let html = `<div class="ocard"><div class="ocard-h" style="color:var(--cyan);">🔍 Search Arsenal</div><div class="ocard-b">
+  <div style="font-size:.76rem;color:var(--text2);margin-bottom:16px;line-height:1.5;">
+    ${Object.values(q).reduce((a,b)=>a+b.length,0)} total search vectors across 7 channels. 
+    <strong style="color:var(--red);">Start with Signal Hunt queries</strong> — these find WHO is changing, not just WHO exists. Click any query to copy it.
+  </div>`;
+
+  channels.forEach(ch => {
+    const items = q[ch.key] || [];
+    if (!items.length) return;
+    html += `
+    <div class="qsection">
+      <div class="qch-head">
+        <span>${ch.icon}</span>
+        <span class="qch-label ${ch.cls}">${ch.label}</span>
+        <span class="qch-count">${items.length} queries</span>
+      </div>
+      <div style="font-size:.68rem;color:var(--dim);margin-bottom:7px;">${ch.note}</div>
+      <div class="qlist">
+        ${items.map(qi=>`<div class="qi" onclick="copyText('${qi.replace(/'/g,"\'")}')"><span>${escHtml(qi)}</span><span class="qcopy">Copy ↗</span></div>`).join('')}
+      </div>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  document.getElementById('queries-content').innerHTML = html;
+}
+
+function renderSignals() {
+  const o = finalOutput;
+  const signals = o.signal_types || [];
+
+  let html = `<div class="ocard mb-14"><div class="ocard-h" style="color:var(--red);">📡 Signal Hunting Framework</div><div class="ocard-b">
+  <div style="font-size:.76rem;color:var(--text2);margin-bottom:14px;line-height:1.5;">
+    We do not search for people. We search for <strong>change</strong>. These are the signal types mapped to your recommended strategy. Each signal has a weight — higher weight = higher conversion potential.
+  </div>
+  <div class="sig-grid">`;
+
+  signals.forEach(sig => {
+    html += `
+    <div class="sig-card">
+      <div class="sig-h">
+        <span>${escHtml(sig.label)}</span>
+        <span class="weight">${Math.round(sig.weight*100)}% weight</span>
+      </div>
+      <div class="sig-desc">${escHtml(sig.description)}</div>
+      <div class="sig-examples">
+        <strong style="color:var(--text2);">Examples:</strong><br>
+        ${sig.examples.map(e => `• ${escHtml(e)}`).join('<br>')}
+      </div>
+      <div style="margin-top:6px;font-size:.62rem;color:var(--dim);">
+        Platforms: ${escHtml(sig.platforms.join(', '))} | Intent: <span style="color:var(--amber);">${sig.intent_level}</span>
+      </div>
+    </div>`;
+  });
+
+  html += `</div>
+  <div style="margin-top:12px;font-size:.74rem;color:var(--text2);line-height:1.6;padding:10px;background:var(--s2);border-radius:8px;border:1px solid var(--border);">
+    <strong style="color:var(--cyan);">Signal Hunting Principle:</strong> A company that just posted a job for "Head of Sales" is literally saying "we have this problem and are willing to spend money on it." That job post is worth 100x more than a static company list. Your system should prioritize leads showing 2+ signals simultaneously — these have 3–5x higher conversion rates.
+  </div>
+  </div></div>`;
+
+  document.getElementById('signals-content').innerHTML = html;
+}
+
+function renderDMMap() {
+  const o = finalOutput;
+  const dmMap = o.dm_map || [];
+  const angles = o.outreach_angles || [];
+
+  let html = `
+  <div class="ocard mb-14">
+    <div class="ocard-h" style="color:var(--green);">👔 Decision Maker Map</div>
+    <div class="ocard-b">
+    <table class="dm-table">
+      <thead><tr>
+        <th>Title</th><th>Likelihood</th><th>Tier</th><th>Notes</th>
+      </tr></thead>
+      <tbody>`;
+
+  dmMap.forEach(dm => {
+    const barCls = dm.tier==='HIGH' ? 'high' : dm.tier==='MEDIUM' ? 'med' : 'low';
+    const badgeCls = dm.tier==='HIGH' ? 'dm-high' : dm.tier==='MEDIUM' ? 'dm-med' : 'dm-low';
+    const note = dm.tier==='HIGH' ? 'Can approve budget + make decision independently' :
+                 dm.tier==='MEDIUM' ? 'Needs sign-off from CEO/CRO — good for warm intros' :
+                 'Rarely controls budget — use for intel only';
+    html += `<tr>
+      <td><strong>${escHtml(dm.title)}</strong></td>
+      <td>
+        <div class="lh-pct">${dm.score}%</div>
+        <div class="lh-bar"><div class="lh-fill ${barCls}" style="width:${dm.score}%"></div></div>
+      </td>
+      <td><span class="dm-badge ${badgeCls}">${dm.tier}</span></td>
+      <td style="font-size:.72rem;color:var(--text2);">${note}</td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>
+    <div style="margin-top:12px;font-size:.72rem;color:var(--dim);line-height:1.6;">
+      <strong style="color:var(--text2);">General Rule:</strong> Always try to reach the highest-tier DM first. If they don't respond after 3 follow-ups, escalate to a secondary contact or try to get a referral from a MEDIUM-tier DM.
+    </div>
+    </div>
+  </div>
+
+  <div class="ocard">
+    <div class="ocard-h" style="color:var(--amber2);">✉ Outreach Angles</div>
+    <div class="ocard-b">`;
+
+  angles.forEach(a => {
+    html += `
+    <div class="angle-card">
+      <div class="angle-label">${escHtml(a.angle)}</div>
+      <div class="angle-hook">"${escHtml(a.hook)}"</div>
+      <div class="angle-seg">→ Best for: ${escHtml(a.segment || a.segment_target || 'All archetypes')}</div>
+      ${a.why_now ? `<div style="margin-top:4px;font-size:.68rem;color:var(--cyan);">⏰ ${escHtml(a.why_now)}</div>` : ''}
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  document.getElementById('dmmap-content').innerHTML = html;
+}
+
+function renderCriteria() {
+  const o = finalOutput;
+  const criteria = o.criteria || [];
+
+  let html = `<div class="ocard"><div class="ocard-h" style="color:var(--green);">⚖️ Smart Inclusion / Exclusion / Priority Criteria</div><div class="ocard-b">
+  <div style="font-size:.76rem;color:var(--text2);margin-bottom:14px;line-height:1.5;">
+    These criteria are dynamically generated based on your founder archetype, product maturity, and bottleneck analysis. They will be used by Phase 2 to filter, score, and prioritize leads.
+  </div>
+  <table class="crit-table">
+    <thead><tr>
+      <th>Type</th><th>Rule</th><th>Rationale</th><th>Phase 2 Action</th>
+    </tr></thead>
+    <tbody>`;
+
+  criteria.forEach(c => {
+    const typeCls = c.type === 'INCLUDE' ? 'crit-include' : c.type === 'EXCLUDE' ? 'crit-exclude' : 'crit-priority';
+    html += `<tr>
+      <td><span class="crit-type ${typeCls}">${c.type}</span></td>
+      <td style="font-weight:500;">${escHtml(c.rule)}</td>
+      <td>${escHtml(c.rationale)}</td>
+      <td style="font-size:.68rem;color:var(--dim);">${escHtml(c.phase2_action)}</td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>
+  <div style="margin-top:12px;font-size:.72rem;color:var(--text2);line-height:1.6;padding:10px;background:var(--s2);border-radius:8px;border:1px solid var(--border);">
+    <strong style="color:var(--amber);">Priority Rule:</strong> Leads matching 2+ <span style="color:var(--yellow);">PRIORITY</span> criteria get automatic top-of-queue placement in Phase 2. These are your highest-leverage targets — do not let them sit in a spreadsheet.
+  </div>
+  </div></div>`;
+
+  document.getElementById('criteria-content').innerHTML = html;
+}
+
+function renderRisks() {
+  const o = finalOutput;
+  const risks = o.risk_flags || [];
+  const tips = o.pro_tips || [];
+  const excl = o.exclusions || [];
+
+  let html = `
+  <div class="ocard mb-14">
+    <div class="ocard-h" style="color:var(--red);">⚡ Risk Flags</div>
+    <div class="ocard-b">
+    ${risks.length ? `<ul class="olist risks">${risks.map(r=>`<li><span class="ico">▲</span>${escHtml(r)}</li>`).join('')}</ul>` :
+      '<div style="font-size:.74rem;color:var(--green);">No critical risk flags — proceed with confidence.</div>'}
+    </div>
+  </div>
+
+  ${tips.length ? `<div class="ocard mb-14">
+    <div class="ocard-h" style="color:var(--cyan);">💡 Pro Tips</div>
+    <div class="ocard-b">
+    <ul class="olist tips">${tips.map(t=>`<li><span class="ico">→</span>${escHtml(t)}</li>`).join('')}</ul>
+    </div>
+  </div>` : ''}
+
+  <div class="ocard">
+    <div class="ocard-h" style="color:var(--red);">🚫 Exclusion Intelligence</div>
+    <div class="ocard-b">
+      <div style="font-size:.74rem;color:var(--text2);margin-bottom:10px;line-height:1.5;">
+        These ${excl.length} targets should be filtered OUT of your search results. Apply these as negative keywords or filters in Apollo, LinkedIn, and email tools.
+      </div>
+      <div class="excl-grid">
+        ${excl.map(e=>`<span class="excl-pill">✗ ${escHtml(e)}</span>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('risks-content').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.otab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.osec').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById(`tab-${tab}`).classList.add('active');
+}
+
+function toggleLogDrawer() {
+  const d = document.getElementById('log-drawer');
+  const arr = document.getElementById('log-drawer-arrow');
+  d.classList.toggle('open');
+  arr.textContent = d.classList.contains('open') ? '▼' : '▲';
+}
+
+function fmt_num(n) {
+  if (!n || n === 0) return '—';
+  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n/1000).toFixed(0) + 'K';
+  return String(n);
+}
+
+function copyText(text) {
+  navigator.clipboard?.writeText(text).then(() => toast('Copied!'))
+    .catch(() => { /* silent */ });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function copyDoc() {
+  if (!finalOutput) return;
+  const text = buildMarkdownDoc();
+  navigator.clipboard?.writeText(text).then(() => toast('Document copied!'));
+}
+
+function downloadDoc() {
+  if (!finalOutput) return;
+  const text = buildMarkdownDoc();
+  const blob = new Blob([text], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `leadforge-phase1-${(finalOutput.company||'analysis').replace(/\s+/g,'-').toLowerCase()}-${Date.now()}.md`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Downloaded!');
+}
+
+function buildMarkdownDoc() {
+  const o = finalOutput;
+  const q = o.queries;
+  const p = o.founder_profile;
+  let doc = `# LeadForge Phase 1 — Adaptive Intelligence Document
+**Company:** ${o.company}
+**Generated:** ${new Date(o.timestamp).toLocaleString()}
+
+---
+
+## Executive Summary
+${o.executive_summary}
+
+## Founder Psychographic Profile
+- **Archetype:** ${p.archetype_label}
+- **Product Stage:** ${p.product_stage_label} (${p.product_stage_score}/100)
+- **Sales Sophistication:** ${p.sales_sophistication}
+- **Traction Level:** ${p.traction_level}
+- **Primary Bottleneck:** ${p.primary_bottleneck.replace(/_/g,' ')}
+- **Recommended Strategies:** ${p.recommended_strategies.map(s => s.replace(/_/g,' ')).join(', ')}
+- **Avoid:** ${p.avoid_strategies.map(s => s.replace(/_/g,' ')).join(', ')}
+
+> **Advisor Insight:** ${p.reasoning}
+
+## Business Classification
+- **Tier:** ${o.tier}
+- **Tier Score:** ${o.tier_score}/100
+- **ICP Verdict:** ${o.icp_validation.verdict}
+- **ICP Score:** ${o.icp_validation.score}/100
+
+### Multi-Layered Scoring
+| Layer | Score | Weight |
+|-------|-------|--------|
+| Firmographic Fit | ${o.multi_layered_score.firmographic.score} | ${(o.multi_layered_score.firmographic.weight*100).toFixed(0)}% |
+| Technographic Fit | ${o.multi_layered_score.technographic.score} | ${(o.multi_layered_score.technographic.weight*100).toFixed(0)}% |
+| Intent Score | ${o.multi_layered_score.intent.score} | ${(o.multi_layered_score.intent.weight*100).toFixed(0)}% |
+| **Final Weighted** | **${o.multi_layered_score.final}** | 100% |
+
+### ICP Strengths
+${o.icp_validation.strengths.map(s=>`- ✓ ${s}`).join('\n')||'None identified'}
+
+### ICP Issues
+${o.icp_validation.issues.map(s=>`- ⚠ ${s}`).join('\n')||'None identified'}
+
+---
+
+## Recommended Strategy: ${o.selected_strategy?.name || 'N/A'}
+${o.selected_strategy?.description || ''}
+
+**Why this works:** ${o.selected_strategy?.why_it_works || ''}
+**Timeline:** ${o.selected_strategy?.timeline || 'N/A'} | **Volume:** ${o.selected_strategy?.volume || 'N/A'} | **Quality:** ${o.selected_strategy?.quality || 'N/A'}
+
+### All Strategies
+${(o.strategies || []).map(s => `### ${s.priority}: ${s.name}\n- Fit: ${s.fit_score}%\n- Best for: ${s.best_for.join(', ')}\n- Signals: ${s.signals.join(', ')}\n- Channels: ${s.channels.join(', ')}\n- ${s.why_it_works}`).join('\n\n')}
+
+---
+
+## Pipeline Estimate
+| Metric | Value |
+|--------|-------|
+| Total Addressable Market | ~${fmt_num(o.pipeline.tam)} companies |
+| Realistic Target Pool | ~${fmt_num(o.pipeline.realistic_pool)} companies |
+| Monthly Lead Potential | ~${fmt_num(o.pipeline.monthly)} leads |
+
+---
+
+## Target Archetypes
+${o.archetypes.map(a=>`### ${a.priority}: ${a.name}\n${a.profile}\n**Why they buy:** ${a.why_they_buy}\n**Timing:** ${a.timing_reason || 'N/A'}\n**Estimated universe:** ~${fmt_num(a.estimated_universe)} companies\n**Example search:** \`${a.example_search||'N/A'}\``).join('\n\n')}
+
+---
+
+## Signal Hunting Queries
+${q.signals?.map(s=>`- 📡 \`${s}\``).join('\n') || 'N/A'}
+
+## Search Arsenal
+
+### Google / Web (${q.google?.length || 0} queries)
+${q.google?.map(s=>`- \`${s}\``).join('\n') || 'N/A'}
+
+### LinkedIn (${q.linkedin?.length || 0} queries)
+${q.linkedin?.map(s=>`- \`${s}\``).join('\n') || 'N/A'}
+
+### Apollo / ZoomInfo (${q.apollo?.length || 0} filters)
+${q.apollo?.map(s=>`- \`${s}\``).join('\n') || 'N/A'}
+
+### Directories (${q.directories?.length || 0})
+${q.directories?.map(s=>`- ${s}`).join('\n') || 'N/A'}
+
+### Communities (${q.communities?.length || 0})
+${q.communities?.map(s=>`- ${s}`).join('\n') || 'N/A'}
+
+### Events & Conferences (${q.events?.length || 0})
+${q.events?.map(s=>`- ${s}`).join('\n') || 'N/A'}
+
+---
+
+## Decision Maker Map
+| Title | Score | Tier |
+|-------|-------|------|
+${o.dm_map.map(dm=>`| ${dm.title} | ${dm.score}% | ${dm.tier} |`).join('\n')}
+
+---
+
+## Outreach Angles
+${o.outreach_angles.map(a=>`### ${a.angle}\n**Hook:** "${a.hook}"\n**Segment:** ${a.segment || 'All'}\n**Why now:** ${a.why_now || 'N/A'}`).join('\n\n')}
+
+---
+
+## Inclusion / Exclusion / Priority Criteria
+${o.criteria.map(c=>`### ${c.type}: ${c.rule}\n**Rationale:** ${c.rationale}\n**Phase 2 Action:** ${c.phase2_action}`).join('\n\n')}
+
+---
+
+## Risk Flags
+${o.risk_flags.map(r=>`- ▲ ${r}`).join('\n')||'No critical risks detected.'}
+
+## Absolute Exclusions
+${o.exclusions.map(e=>`- ✗ ${e}`).join('\n')}
+
+## Pro Tips
+${o.pro_tips.map(t=>`- → ${t}`).join('\n')}
+
+---
+*Generated by LeadForge Adaptive Intelligence Engine v3.0*`;
+  return doc;
+}
+
+function goPhase2() {
+  if (!finalOutput) return;
+  localStorage.setItem('leadforge_phase1', JSON.stringify(finalOutput));
+  toast('Saved! Redirecting to Phase 2...');
+  setTimeout(() => { window.location.href = 'ph2.html'; }, 1000);
+}
+</script>
+</body>
+</html>

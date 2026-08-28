@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 0 — Client Profiling | LeadForge Intelligence</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: #0a0a0f;
+            color: #e2e2e6;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #2a2a35;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .subhead {
+            color: #6b6b7a;
+            font-size: 0.85rem;
+        }
+
+        /* Main Grid */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: #12121a;
+            border: 1px solid #2a2a35;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 14px 20px;
+            background: #16161f;
+            border-bottom: 1px solid #2a2a35;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #a5b4fc;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #9a9aae;
+            margin-bottom: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        label .required {
+            color: #f87171;
+            margin-left: 4px;
+        }
+
+        label .hint {
+            color: #5a5a6e;
+            font-weight: normal;
+            font-size: 0.7rem;
+            margin-left: 8px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 14px;
+            background: #0a0a10;
+            border: 1px solid #2a2a35;
+            border-radius: 10px;
+            color: #e2e2e6;
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Tag Input */
+        .tag-input-container {
+            background: #0a0a10;
+            border: 1px solid #2a2a35;
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .tag {
+            background: #1e1e2a;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #c4c4d4;
+        }
+
+        .tag-remove {
+            cursor: pointer;
+            color: #6b6b7a;
+            font-weight: bold;
+        }
+
+        .tag-remove:hover {
+            color: #f87171;
+        }
+
+        .tag-input {
+            background: transparent;
+            border: none;
+            padding: 4px 8px;
+            flex: 1;
+            min-width: 120px;
+            color: #e2e2e6;
+        }
+
+        .tag-input:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+        /* Multi-select alternative */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: normal;
+            color: #c4c4d4;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            width: auto;
+            margin: 0;
+        }
+
+        /* Range slider */
+        .range-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .range-row input {
+            flex: 1;
+        }
+
+        .range-row span {
+            font-size: 0.8rem;
+            color: #a5b4fc;
+            min-width: 60px;
+        }
+
+        /* API Section */
+        .api-section {
+            background: #0d0d14;
+            border: 1px solid #2a2a35;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 24px;
+        }
+
+        .api-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #a5b4fc;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #1e1e2a;
+            border: 1px solid #2a2a35;
+            color: #c4c4d4;
+        }
+
+        .btn-secondary:hover {
+            background: #2a2a35;
+        }
+
+        /* Progress & Status */
+        .progress-section {
+            margin-top: 24px;
+            padding: 16px;
+            background: #12121a;
+            border-radius: 12px;
+            border: 1px solid #2a2a35;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #2a2a35;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #a5b4fc);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 4px;
+        }
+
+        .status-text {
+            font-size: 0.75rem;
+            color: #6b6b7a;
+            font-family: 'Courier New', monospace;
+        }
+
+        .status-text.success {
+            color: #10b981;
+        }
+
+        .status-text.error {
+            color: #f87171;
+        }
+
+        /* Collapsible Context */
+        .context-collapse {
+            margin-bottom: 20px;
+        }
+
+        .context-toggle {
+            background: #1a1a24;
+            border: 1px solid #2a2a35;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #a5b4fc;
+        }
+
+        .context-content {
+            display: none;
+            background: #0d0d14;
+            border: 1px solid #2a2a35;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            padding: 16px;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            color: #9a9aae;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .context-content.show {
+            display: block;
+        }
+
+        /* Icons */
+        .icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        hr {
+            border-color: #2a2a35;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>📋 Phase 0 — Client Profiling</h1>
+        <div class="subhead">Every piece of information Phase 1 needs to KNOW your business and build a search strategy for ~1000 qualified leads.</div>
+    </div>
+
+    <div class="two-column">
+        <!-- LEFT COLUMN: Core Business Info -->
+        <div>
+            <!-- Company Basics -->
+            <div class="card">
+                <div class="card-header">
+                    <span>🏢</span> Your Company
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Company Name <span class="required">*</span></label>
+                        <input type="text" id="companyName" placeholder="Acme Inc." value="Motions (Motions.build)">
+                    </div>
+                    <div class="form-group">
+                        <label>Website</label>
+                        <input type="text" id="website" placeholder="https://yourcompany.com" value="https://motions.build/">
+                    </div>
+                    <div class="form-group">
+                        <label>Year Founded</label>
+                        <input type="number" id="founded" placeholder="2020" value="2025">
+                    </div>
+                    <div class="form-group">
+                        <label>Team Size</label>
+                        <input type="number" id="teamSize" placeholder="Number of employees" value="8">
+                    </div>
+                    <div class="form-group">
+                        <label>Annual Revenue (USD)</label>
+                        <input type="text" id="revenue" placeholder="$500,000" value="$250,000 (early stage, post-viral)">
+                    </div>
+                    <div class="form-group">
+                        <label>Funding Stage</label>
+                        <select id="fundingStage">
+                            <option value="">Select...</option>
+                            <option value="bootstrapped" selected>Bootstrapped</option>
+                            <option value="pre_seed">Pre-seed</option>
+                            <option value="seed">Seed</option>
+                            <option value="series_a">Series A</option>
+                            <option value="series_b_plus">Series B+</option>
+                            <option value="profitable">Profitable (no outside funding)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Business Model</label>
+                        <select id="businessModel">
+                            <option value="">Select...</option>
+                            <option value="b2b_saas" selected>B2B SaaS</option>
+                            <option value="b2c_saas">B2C SaaS</option>
+                            <option value="agency">Agency / Consulting</option>
+                            <option value="marketplace">Marketplace</option>
+                            <option value="ecommerce">E-commerce</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product / Service -->
+            <div class="card">
+                <div class="card-header">
+                    <span>⚙️</span> What You Sell
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Product/Service Name</label>
+                        <input type="text" id="productName" placeholder="e.g., LeadForge Intelligence" value="Motions Platform">
+                    </div>
+                    <div class="form-group">
+                        <label>One-line Description <span class="required">*</span></label>
+                        <input type="text" id="productTagline" placeholder="AI-powered B2B lead discovery with intent signals" value="The fastest way to build computer vision consumer products and viral webcam/mobile experiences.">
+                    </div>
+                    <div class="form-group">
+                        <label>Detailed Description <span class="required">*</span></label>
+                        <textarea id="productDescription" placeholder="What exactly do you sell? What problem does it solve? How does it work?">Platform that lets developers and teams rapidly prototype, build, and launch computer vision-powered consumer apps/games (e.g., real-time pose detection, motion tracking like the 67 Speed game). Handles webcam/camera input, ML models, deployment — no heavy CV expertise needed. From the team behind viral hits with millions of users.</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Unique Selling Proposition (USP) <span class="required">*</span></label>
+                        <textarea id="usp" placeholder="What makes you different from competitors? Why should someone buy from you?">Blazing-fast iteration for CV consumer products. Turn webcam ideas into viral experiences in hours/days instead of weeks/months. Proven with 67 Speed (10M+ plays). Democratizes advanced computer vision for indie devs, startups, and consumer product teams.</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Pricing Model</label>
+                        <select id="pricingModel">
+                            <option value="">Select...</option>
+                            <option value="monthly_retainer">Monthly Retainer</option>
+                            <option value="per_lead">Per Lead</option>
+                            <option value="per_meeting">Per Meeting</option>
+                            <option value="subscription" selected>Subscription (monthly/yearly)</option>
+                            <option value="project_based">Project-based</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (USD)</label>
+                        <input type="text" id="price" placeholder="$3,000/month or $36,000/year" value="$99-$499/month (Tiered subscription)">
+                    </div>
+                    <div class="form-group">
+                        <label>Annual Contract Value (USD)</label>
+                        <input type="text" id="acv" placeholder="$36,000" value="$2,000 - $10,000 (depending on tier)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: ICP, Exclusions, Goals -->
+        <div>
+            <!-- Ideal Customer Profile (ICP) -->
+            <div class="card">
+                <div class="card-header">
+                    <span>🎯</span> Ideal Customer Profile (ICP)
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Target Industries <span class="required">*</span></label>
+                        <div class="tag-input-container" id="industriesContainer">
+                            <div id="industriesList"></div>
+                            <input type="text" class="tag-input" id="industryInput" placeholder="Type industry and press Enter...">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Company Size (employees)</label>
+                        <div class="range-row">
+                            <input type="number" id="minEmployees" placeholder="Min" value="5">
+                            <span>to</span>
+                            <input type="number" id="maxEmployees" placeholder="Max" value="100">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Annual Revenue Range (USD)</label>
+                        <div class="range-row">
+                            <input type="text" id="minRevenue" placeholder="$1,000,000" value="$500,000">
+                            <span>to</span>
+                            <input type="text" id="maxRevenue" placeholder="$50,000,000" value="$20,000,000">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Target Locations <span class="required">*</span></label>
+                        <div class="tag-input-container" id="locationsContainer">
+                            <div id="locationsList"></div>
+                            <input type="text" class="tag-input" id="locationInput" placeholder="Type country/region and press Enter...">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Target Business Stages</label>
+                        <div class="checkbox-group" id="stagesGroup">
+                            <label class="checkbox-label"><input type="checkbox" value="bootstrapped" checked> Bootstrapped</label>
+                            <label class="checkbox-label"><input type="checkbox" value="seed" checked> Seed</label>
+                            <label class="checkbox-label"><input type="checkbox" value="series_a" checked> Series A</label>
+                            <label class="checkbox-label"><input type="checkbox" value="series_b_plus"> Series B+</label>
+                            <label class="checkbox-label"><input type="checkbox" value="profitable_smb" checked> Profitable SMB</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decision Makers -->
+            <div class="card">
+                <div class="card-header">
+                    <span>👔</span> Who Makes the Decision?
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Primary Decision Makers <span class="required">*</span></label>
+                        <div class="tag-input-container" id="decisionMakersContainer">
+                            <div id="decisionMakersList"></div>
+                            <input type="text" class="tag-input" id="decisionMakerInput" placeholder="e.g., CEO, Founder, Head of Sales...">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Secondary Contacts (if DM unreachable)</label>
+                        <div class="tag-input-container" id="secondaryContactsContainer">
+                            <div id="secondaryContactsList"></div>
+                            <input type="text" class="tag-input" id="secondaryInput" placeholder="e.g., CMO, Marketing Director...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exclusions (Critical) -->
+            <div class="card">
+                <div class="card-header">
+                    <span>🚫</span> Absolute Exclusions
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Companies/Industries to NEVER target</label>
+                        <textarea id="absoluteExcludes" placeholder="Fortune 500, Government agencies, Nonprofits, Job boards (Indeed, LinkedIn Jobs), Directories (Clutch, G2, Capterra), Freelancers, Solopreneurs with no revenue, Companies with no clear decision maker">Fortune 500, Government agencies, Nonprofits, Job boards, Large enterprises needing heavy compliance, Traditional manufacturing/hardware (focus is software/CV consumer apps), Pure consulting agencies without product builds.</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Red Flags (signals to avoid)</label>
+                        <textarea id="redFlags" placeholder="'Just exploring', 'No budget yet', 'We handle it internally', No response history, Vague decision-making process">'Just exploring' without a specific CV idea, No technical team, No budget for dev tools, 'We use only enterprise ML stacks'.</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals & Metrics -->
+            <div class="card">
+                <div class="card-header">
+                    <span>📊</span> Goals & Success Metrics
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Monthly Lead Target</label>
+                        <input type="number" id="leadTarget" placeholder="200" value="200">
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Meeting Target</label>
+                        <input type="number" id="meetingTarget" placeholder="20" value="20">
+                    </div>
+                    <div class="form-group">
+                        <label>Ideal Lead-to-Meeting Rate (%)</label>
+                        <input type="number" id="conversionRate" placeholder="10" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Urgency Timeline</label>
+                        <select id="urgency">
+                            <option value="immediate" selected>Immediate — Need leads now (0-30 days)</option>
+                            <option value="near_term">Near-term — Building pipeline (30-60 days)</option>
+                            <option value="medium_term">Medium-term — Research phase (60-90 days)</option>
+                            <option value="long_term">Long-term — Just exploring (90+ days)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Lead Source (what's working/not working)</label>
+                        <textarea id="currentSource" placeholder="Cold email — 0.5% reply rate. LinkedIn outreach gets some responses but low quality.">Viral growth from 67 Speed game, X/Twitter community, Product Hunt launch incoming. Cold outbound not started yet — need pipeline building.</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Biggest Pain Point <span class="required">*</span></label>
+                        <textarea id="biggestPain" placeholder="What's the hardest part about finding leads right now?">Finding developers/teams actively building consumer-facing CV or webcam apps who need a faster platform vs. building from scratch with OpenCV/TensorFlow/MediaPipe.</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Competitors Section (Full Width) -->
+    <div class="card">
+        <div class="card-header">
+            <span>⚔️</span> Competitive Landscape
+        </div>
+        <div class="card-body">
+            <div class="form-group">
+                <label>Main Competitors</label>
+                <div class="tag-input-container" id="competitorsContainer">
+                    <div id="competitorsList"></div>
+                    <input type="text" class="tag-input" id="competitorInput" placeholder="Type competitor name and press Enter...">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Why do prospects choose you over competitors?</label>
+                <textarea id="winReason" placeholder="We find intent signals, not just contact data. 3x higher reply rate.">Faster path to viral consumer CV products (proven with 67 Speed), easier than raw ML/OpenCV, focused on consumer/webcam experiences, lower barrier to entry.</textarea>
+            </div>
+            <div class="form-group">
+                <label>Why do prospects choose competitors instead?</label>
+                <textarea id="lossReason" placeholder="Competitors have larger databases, but lower quality. No intent data.">More general-purpose, larger model libraries, or enterprise features. Some teams prefer building custom solutions with MediaPipe/OpenCV for full control.</textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compliance Section -->
+    <div class="card">
+        <div class="card-header">
+            <span>⚖️</span> Legal & Compliance
+        </div>
+        <div class="card-body">
+            <div class="checkbox-group">
+                <label class="checkbox-label"><input type="checkbox" id="gdprCompliant" checked> GDPR Compliant</label>
+                <label class="checkbox-label"><input type="checkbox" id="ccpaCompliant" checked> CCPA Compliant</label>
+                <label class="checkbox-label"><input type="checkbox" id="optedInOnly"> Need Opted-in Leads Only</label>
+            </div>
+            <div class="form-group" style="margin-top: 12px;">
+                <label>Exclusivity Requirement</label>
+                <select id="exclusivity">
+                    <option value="shared_acceptable" selected>Shared leads acceptable</option>
+                    <option value="exclusive_preferred">Exclusive preferred (higher price)</option>
+                    <option value="exclusive_required">Exclusive required only</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Keys Section -->
+    <div class="api-section">
+        <div class="api-title">
+            <span>🔑</span> API Configuration (Required for Phase 1)
+        </div>
+        <div class="form-group">
+            <label>AI API Key <span class="required">*</span> <span class="hint">(OpenAI: sk-... | xAI: xai-... | Anthropic: sk-ant-... | Gemini: AIza... | Groq: gsk_...)</span></label>
+            <input type="password" id="aiKey" placeholder="Paste your AI API key...">
+            <div class="status-text" id="aiKeyStatus" style="margin-top: 5px;"></div>
+        </div>
+        <div class="form-group">
+            <label>Serper.dev API Key <span class="hint">(Optional — for market validation searches)</span></label>
+            <input type="password" id="serperKey" placeholder="Paste your Serper API key...">
+        </div>
+    </div>
+
+    <!-- Context Guide (Collapsible) -->
+    <div class="context-collapse">
+        <div class="context-toggle" onclick="toggleContext()">
+            <span>📖 Show Real-World Context Guide (what Phase 1 will use)</span>
+            <span>▼</span>
+        </div>
+        <div class="context-content" id="contextContent">
+            <strong>The Hierarchy of Businesses (Who Actually Buys):</strong><br>
+            • <strong style="color:#f87171">AVOID:</strong> Fortune 500, hyper-growth unicorns, government, nonprofits, job boards, directories (Clutch/G2/Capterra)<br>
+            • <strong style="color:#fbbf24">CAUTION:</strong> Mid-market ($50M–$500M), Series B+ startups, PE/VC-backed — pre-qualify heavily<br>
+            • <strong style="color:#10b981">TARGET:</strong> SMBs ($1M–$50M), bootstrapped startups, agencies, franchises, high-ticket solopreneurs<br><br>
+            <strong>Decision-Maker Hierarchy:</strong><br>
+            • HIGH: Founder/CEO, Sales Leader (Head of Sales, VP Sales, CRO)<br>
+            • MEDIUM: Marketing Leader (needs approval)<br>
+            • LOW: Operations, IT, HR<br><br>
+            <strong>Buying Signals (High Intent):</strong><br>
+            • "Looking for alternative to X" • "Tired of Y" • Recent funding • Hiring salespeople • Posting about growth<br><br>
+            <strong>Red Flags (Low Intent):</strong><br>
+            • "Just exploring" • "No budget yet" • "We handle it internally" • No clear decision-maker
+        </div>
+    </div>
+
+    <!-- Progress & Actions -->
+    <div class="progress-section">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-text" id="completionStatus">0/25 fields completed</div>
+    </div>
+
+    <div class="button-group">
+        <button class="btn btn-secondary" onclick="clearAll()">Clear All</button>
+        <button class="btn btn-primary" id="sendBtn" onclick="sendToPhase1()">Send to Phase 1 →</button>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // PHASE 0 — Data Collection & Storage
+    // ============================================================
+
+    // Tag management for multiple fields
+    class TagManager {
+        constructor(containerId, inputId, listId) {
+            this.container = document.getElementById(containerId);
+            this.input = document.getElementById(inputId);
+            this.listId = listId;
+            this.tags = [];
+            this.render();
+            this.input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const val = this.input.value.trim();
+                    if (val && !this.tags.includes(val)) {
+                        this.tags.push(val);
+                        this.render();
+                        this.input.value = '';
+                    }
+                }
+            });
+        }
+        render() {
+            const listContainer = document.getElementById(this.listId);
+            if (!listContainer) return;
+            listContainer.innerHTML = this.tags.map(tag => `
+                <span class="tag">
+                    ${escapeHtml(tag)}
+                    <span class="tag-remove" onclick="window.removeTag('${this.listId}', '${escapeHtml(tag)}')">×</span>
+                </span>
+            `).join('');
+        }
+        getTags() { return this.tags; }
+        setTags(tags) { this.tags = tags; this.render(); }
+        removeTag(tag) {
+            this.tags = this.tags.filter(t => t !== tag);
+            this.render();
+        }
+    }
+
+    // Initialize tag managers
+    const industries = new TagManager('industriesContainer', 'industryInput', 'industriesList');
+    const locations = new TagManager('locationsContainer', 'locationInput', 'locationsList');
+    const decisionMakers = new TagManager('decisionMakersContainer', 'decisionMakerInput', 'decisionMakersList');
+    const secondaryContacts = new TagManager('secondaryContactsContainer', 'secondaryInput', 'secondaryContactsList');
+    const competitors = new TagManager('competitorsContainer', 'competitorInput', 'competitorsList');
+
+    window.removeTag = function(listId, tag) {
+        if (listId === 'industriesList') industries.removeTag(tag);
+        else if (listId === 'locationsList') locations.removeTag(tag);
+        else if (listId === 'decisionMakersList') decisionMakers.removeTag(tag);
+        else if (listId === 'secondaryContactsList') secondaryContacts.removeTag(tag);
+        else if (listId === 'competitorsList') competitors.removeTag(tag);
+        updateProgress();
+    };
+
+    // Helper: get checkbox group values
+    function getCheckboxValues(containerId) {
+        const values = [];
+        document.querySelectorAll(`#${containerId} input:checked`).forEach(cb => values.push(cb.value));
+        return values;
+    }
+
+    // Update progress bar
+    function updateProgress() {
+        const fields = [
+            document.getElementById('companyName').value,
+            document.getElementById('productTagline').value,
+            document.getElementById('productDescription').value,
+            document.getElementById('usp').value,
+            industries.getTags().length > 0,
+            locations.getTags().length > 0,
+            decisionMakers.getTags().length > 0,
+            document.getElementById('biggestPain').value,
+            document.getElementById('aiKey').value
+        ];
+        const filled = fields.filter(f => f && (typeof f !== 'boolean' || f === true)).length;
+        const total = 9;
+        const pct = (filled / total) * 100;
+        document.getElementById('progressFill').style.width = `${pct}%`;
+        document.getElementById('completionStatus').innerHTML = `${filled}/${total} critical fields completed`;
+        
+        // Enable send button if critical fields are filled
+        const sendBtn = document.getElementById('sendBtn');
+        sendBtn.disabled = (fields[0] === '' || fields[1] === '' || fields[2] === '' || industries.getTags().length === 0 || decisionMakers.getTags().length === 0 || fields[7] === '');
+    }
+
+    // Detect AI provider
+    function detectAIProvider(key) {
+        if (!key) return null;
+        if (key.startsWith('sk-')) return 'openai';
+        if (key.startsWith('xai-')) return 'xai';
+        if (key.startsWith('AIza')) return 'gemini';
+        if (key.startsWith('sk-ant-')) return 'anthropic';
+        if (key.startsWith('gsk_')) return 'groq';
+        return 'unknown';
+    }
+
+    // Attach event listeners to all inputs
+    function attachListeners() {
+        const inputs = ['companyName', 'website', 'founded', 'teamSize', 'revenue', 'fundingStage', 'businessModel',
+            'productName', 'productTagline', 'productDescription', 'usp', 'pricingModel', 'price', 'acv',
+            'minEmployees', 'maxEmployees', 'minRevenue', 'maxRevenue', 'absoluteExcludes', 'redFlags',
+            'leadTarget', 'meetingTarget', 'conversionRate', 'urgency', 'currentSource', 'biggestPain',
+            'winReason', 'lossReason', 'exclusivity', 'aiKey', 'serperKey'];
+        
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', updateProgress);
+        });
+
+        // Checkboxes
+        document.querySelectorAll('#stagesGroup input, #gdprCompliant, #ccpaCompliant, #optedInOnly').forEach(cb => {
+            cb.addEventListener('change', updateProgress);
+        });
+
+        // AI key detection
+        document.getElementById('aiKey').addEventListener('input', () => {
+            const key = document.getElementById('aiKey').value;
+            const provider = detectAIProvider(key);
+            const statusEl = document.getElementById('aiKeyStatus');
+            if (provider) {
+                statusEl.innerHTML = `✓ Detected: ${provider.toUpperCase()}`;
+                statusEl.style.color = '#10b981';
+            } else if (key) {
+                statusEl.innerHTML = '⚠ Unknown key format — Phase 1 may fail';
+                statusEl.style.color = '#f59e0b';
+            } else {
+                statusEl.innerHTML = '';
+            }
+            updateProgress();
+        });
+    }
+
+    // Collect all data into Phase 1 ready JSON
+    function collectData() {
+        return {
+            version: '2.0',
+            timestamp: new Date().toISOString(),
+            
+            // Company
+            company: {
+                name: document.getElementById('companyName').value,
+                website: document.getElementById('website').value,
+                founded: parseInt(document.getElementById('founded').value) || null,
+                team_size: parseInt(document.getElementById('teamSize').value) || null,
+                revenue_usd: document.getElementById('revenue').value,
+                funding_stage: document.getElementById('fundingStage').value,
+                business_model: document.getElementById('businessModel').value
+            },
+            
+            // Product
+            product: {
+                name: document.getElementById('productName').value,
+                tagline: document.getElementById('productTagline').value,
+                description: document.getElementById('productDescription').value,
+                usp: document.getElementById('usp').value,
+                pricing_model: document.getElementById('pricingModel').value,
+                price_usd: document.getElementById('price').value,
+                annual_contract_value_usd: document.getElementById('acv').value
+            },
+            
+            // ICP
+            icp: {
+                industries: industries.getTags(),
+                min_employees: parseInt(document.getElementById('minEmployees').value) || null,
+                max_employees: parseInt(document.getElementById('maxEmployees').value) || null,
+                min_revenue_usd: document.getElementById('minRevenue').value,
+                max_revenue_usd: document.getElementById('maxRevenue').value,
+                locations: locations.getTags(),
+                target_stages: getCheckboxValues('stagesGroup')
+            },
+            
+            // Decision Makers
+            decision_makers: {
+                primary: decisionMakers.getTags(),
+                secondary: secondaryContacts.getTags()
+            },
+            
+            // Exclusions
+            exclusions: {
+                absolute: document.getElementById('absoluteExcludes').value,
+                red_flags: document.getElementById('redFlags').value
+            },
+            
+            // Goals
+            goals: {
+                monthly_leads_target: parseInt(document.getElementById('leadTarget').value) || 0,
+                monthly_meetings_target: parseInt(document.getElementById('meetingTarget').value) || 0,
+                ideal_conversion_rate_pct: parseInt(document.getElementById('conversionRate').value) || 0,
+                urgency: document.getElementById('urgency').value,
+                current_lead_source: document.getElementById('currentSource').value,
+                biggest_pain_point: document.getElementById('biggestPain').value
+            },
+            
+            // Competitors
+            competitors: {
+                main: competitors.getTags(),
+                win_reason: document.getElementById('winReason').value,
+                loss_reason: document.getElementById('lossReason').value
+            },
+            
+            // Compliance
+            compliance: {
+                gdpr_compliant: document.getElementById('gdprCompliant').checked,
+                ccpa_compliant: document.getElementById('ccpaCompliant').checked,
+                opted_in_only: document.getElementById('optedInOnly').checked,
+                exclusivity: document.getElementById('exclusivity').value
+            }
+        };
+    }
+    
+    // Send to Phase 1
+    function sendToPhase1() {
+        const aiKey = document.getElementById('aiKey').value.trim();
+        if (!aiKey) {
+            alert('AI API Key is required for Phase 1 to work');
+            return;
+        }
+        
+        const companyName = document.getElementById('companyName').value.trim();
+        if (!companyName) {
+            alert('Company Name is required');
+            return;
+        }
+        
+        const productTagline = document.getElementById('productTagline').value.trim();
+        if (!productTagline) {
+            alert('Product description is required');
+            return;
+        }
+        
+        if (industries.getTags().length === 0) {
+            alert('At least one target industry is required');
+            return;
+        }
+        
+        if (decisionMakers.getTags().length === 0) {
+            alert('At least one decision maker title is required');
+            return;
+        }
+        
+        // Collect full data
+        const phase0Data = collectData();
+        
+        // Save to localStorage
+        localStorage.setItem('leadforge_phase0', JSON.stringify(phase0Data));
+        
+        // Save API keys separately
+        localStorage.setItem('leadforge_keys', JSON.stringify({
+            ai_key: aiKey,
+            serper_key: document.getElementById('serperKey').value.trim() || null,
+            ai_provider_detected: detectAIProvider(aiKey),
+            timestamp: new Date().toISOString()
+        }));
+        
+        // Save raw text for backward compatibility (Phase 1 may still expect it)
+        localStorage.setItem('leadforge_phase0_raw', JSON.stringify({
+            raw_text: generateRawTextFromData(phase0Data),
+            timestamp: new Date().toISOString(),
+            version: '2.0'
+        }));
+        
+        // Redirect to Phase 1
+        window.location.href = 'ph1.html';
+    }
+    
+    // Generate raw text format (for backward compatibility)
+    function generateRawTextFromData(data) {
+        let text = `COMPANY: ${data.company.name}\n`;
+        if (data.company.website) text += `WEBSITE: ${data.company.website}\n`;
+        text += `PRODUCT: ${data.product.tagline}\n`;
+        text += `PRODUCT_DETAIL: ${data.product.description}\n`;
+        text += `USP: ${data.product.usp}\n`;
+        text += `PRICE: ${data.product.price_usd}\n`;
+        text += `ICP: ${data.icp.industries.join(', ')} | ${data.icp.min_employees}-${data.icp.max_employees} employees | ${data.icp.locations.join(', ')}\n`;
+        text += `TARGET: ${data.decision_makers.primary.join(', ')}\n`;
+        text += `EXCLUDE: ${data.exclusions.absolute}\n`;
+        text += `COMPETITORS: ${data.competitors.main.join(', ')}\n`;
+        text += `GOAL: ${data.goals.monthly_leads_target} leads/month\n`;
+        text += `PAIN: ${data.goals.biggest_pain_point}\n`;
+        return text;
+    }
+    
+    function clearAll() {
+        if (confirm('Clear all entered data? This cannot be undone.')) {
+            localStorage.removeItem('leadforge_phase0');
+            localStorage.removeItem('leadforge_keys');
+            localStorage.removeItem('leadforge_phase0_raw');
+            location.reload();
+        }
+    }
+    
+    function toggleContext() {
+        const content = document.getElementById('contextContent');
+        const toggle = document.querySelector('.context-toggle span:last-child');
+        content.classList.toggle('show');
+        toggle.textContent = content.classList.contains('show') ? '▲' : '▼';
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // Preload all tags for Motions.build
+    function preloadTags() {
+        // Target industries
+        industries.setTags(['Software Development', 'Gaming / Consumer Apps', 'AI / Machine Learning Tools', 'No-code / Low-code Platforms', 'Digital Entertainment', 'AR/VR / Interactive Media']);
+        
+        // Target locations
+        locations.setTags(['United States', 'Global (English-speaking)', 'Europe']);
+        
+        // Primary decision makers
+        decisionMakers.setTags(['CEO', 'Founder', 'CTO', 'Head of Product', 'Indie Hacker / Solo Founder']);
+        
+        // Secondary contacts
+        secondaryContacts.setTags(['Head of Engineering', 'VP Product', 'Technical Lead']);
+        
+        // Competitors
+        competitors.setTags(['Lovable.dev', 'MediaPipe', 'RunwayML', 'Hugging Face Spaces', 'OpenCV', 'Custom CV builds']);
+        
+        updateProgress();
+    }
+    
+    // Load saved data on page load (but preload tags if nothing saved)
+    function loadSavedData() {
+        const saved = localStorage.getItem('leadforge_phase0');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                
+                // Company
+                if (data.company) {
+                    document.getElementById('companyName').value = data.company.name || '';
+                    document.getElementById('website').value = data.company.website || '';
+                    document.getElementById('founded').value = data.company.founded || '';
+                    document.getElementById('teamSize').value = data.company.team_size || '';
+                    document.getElementById('revenue').value = data.company.revenue_usd || '';
+                    document.getElementById('fundingStage').value = data.company.funding_stage || '';
+                    document.getElementById('businessModel').value = data.company.business_model || '';
+                }
+                
+                // Product
+                if (data.product) {
+                    document.getElementById('productName').value = data.product.name || '';
+                    document.getElementById('productTagline').value = data.product.tagline || '';
+                    document.getElementById('productDescription').value = data.product.description || '';
+                    document.getElementById('usp').value = data.product.usp || '';
+                    document.getElementById('pricingModel').value = data.product.pricing_model || '';
+                    document.getElementById('price').value = data.product.price_usd || '';
+                    document.getElementById('acv').value = data.product.annual_contract_value_usd || '';
+                }
+                
+                // ICP
+                if (data.icp) {
+                    if (data.icp.industries) industries.setTags(data.icp.industries);
+                    document.getElementById('minEmployees').value = data.icp.min_employees || '';
+                    document.getElementById('maxEmployees').value = data.icp.max_employees || '';
+                    document.getElementById('minRevenue').value = data.icp.min_revenue_usd || '';
+                    document.getElementById('maxRevenue').value = data.icp.max_revenue_usd || '';
+                    if (data.icp.locations) locations.setTags(data.icp.locations);
+                    if (data.icp.target_stages) {
+                        data.icp.target_stages.forEach(stage => {
+                            const cb = document.querySelector(`#stagesGroup input[value="${stage}"]`);
+                            if (cb) cb.checked = true;
+                        });
+                    }
+                }
+                
+                // Decision Makers
+                if (data.decision_makers) {
+                    if (data.decision_makers.primary) decisionMakers.setTags(data.decision_makers.primary);
+                    if (data.decision_makers.secondary) secondaryContacts.setTags(data.decision_makers.secondary);
+                }
+                
+                // Exclusions
+                if (data.exclusions) {
+                    document.getElementById('absoluteExcludes').value = data.exclusions.absolute || '';
+                    document.getElementById('redFlags').value = data.exclusions.red_flags || '';
+                }
+                
+                // Goals
+                if (data.goals) {
+                    document.getElementById('leadTarget').value = data.goals.monthly_leads_target || '';
+                    document.getElementById('meetingTarget').value = data.goals.monthly_meetings_target || '';
+                    document.getElementById('conversionRate').value = data.goals.ideal_conversion_rate_pct || '';
+                    document.getElementById('urgency').value = data.goals.urgency || 'immediate';
+                    document.getElementById('currentSource').value = data.goals.current_lead_source || '';
+                    document.getElementById('biggestPain').value = data.goals.biggest_pain_point || '';
+                }
+                
+                // Competitors
+                if (data.competitors) {
+                    if (data.competitors.main) competitors.setTags(data.competitors.main);
+                    document.getElementById('winReason').value = data.competitors.win_reason || '';
+                    document.getElementById('lossReason').value = data.competitors.loss_reason || '';
+                }
+                
+                // Compliance
+                if (data.compliance) {
+                    document.getElementById('gdprCompliant').checked = data.compliance.gdpr_compliant || false;
+                    document.getElementById('ccpaCompliant').checked = data.compliance.ccpa_compliant || false;
+                    document.getElementById('optedInOnly').checked = data.compliance.opted_in_only || false;
+                    document.getElementById('exclusivity').value = data.compliance.exclusivity || 'shared_acceptable';
+                }
+            } catch(e) { console.error('Error loading saved data', e); }
+        } else {
+            // First time load - prefill with Motions.build data
+            preloadTags();
+        }
+        
+        // Load saved keys
+        const savedKeys = localStorage.getItem('leadforge_keys');
+        if (savedKeys) {
+            try {
+                const keys = JSON.parse(savedKeys);
+                if (keys.ai_key) document.getElementById('aiKey').value = keys.ai_key;
+                if (keys.serper_key) document.getElementById('serperKey').value = keys.serper_key;
+            } catch(e) {}
+        }
+        
+        updateProgress();
+    }
+    
+    // Initialize
+    attachListeners();
+    loadSavedData();
+</script>
+</body>
+</html>

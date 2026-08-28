@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGNAL — Module 3: Value Translation Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f7f7;
+  --surface-hover: #f0f0f0;
+  --sidebar-bg: #f7f7f7;
+  --sidebar-active: #e8e8e8;
+  --border: #e5e5e5;
+  --border-strong: #d0d0d0;
+  --text-primary: #1a1a1a;
+  --text-secondary: #4a4a4a;
+  --text-tertiary: #888888;
+  --text-muted: #aaaaaa;
+  --accent: #1a1a1a;
+  --link: #1a1a1a;
+  --link-hover: #000000;
+  --header-bg: #ffffff;
+  --header-border: #e5e5e5;
+  --nav-active-bg: #e8e8e8;
+  --nav-active-text: #1a1a1a;
+  --nav-hover-bg: #f0f0f0;
+  --contents-text: #4a4a4a;
+  --contents-active: #1a1a1a;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TOP HEADER BAR ── */
+.top-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 200;
+}
+
+.top-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-mark {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-mark svg {
+  width: 18px; height: 18px;
+}
+
+.brand-divider {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.brand-dropdown {
+  font-size: 14px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.brand-dropdown::after {
+  content: '';
+  width: 0; height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid var(--text-muted);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  width: 320px;
+}
+.search-box svg {
+  width: 14px; height: 14px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.search-box input {
+  border: none;
+  background: none;
+  outline: none;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text-primary);
+  width: 100%;
+}
+.search-box input::placeholder { color: var(--text-muted); }
+.search-shortcut {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  flex-shrink: 0;
+}
+
+.top-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-link {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.header-link:hover { color: var(--text-primary); }
+.header-link svg {
+  width: 12px; height: 12px;
+}
+
+.header-btn {
+  font-size: 12px;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  background: none;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+
+/* ── SECONDARY NAV ── */
+.sub-nav {
+  position: fixed;
+  top: 56px; left: 0; right: 0;
+  height: 48px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 28px;
+  z-index: 199;
+}
+
+.sub-nav-link {
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 14px 0;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sub-nav-link:hover { color: var(--text-primary); }
+.sub-nav-link.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+  font-weight: 500;
+}
+.sub-nav-link svg {
+  width: 10px; height: 10px;
+  color: var(--text-muted);
+}
+
+/* ── LAYOUT ── */
+.docs-shell {
+  min-height: 100vh;
+  padding-top: 104px;
+}
+
+/* ── LEFT SIDEBAR ── */
+.sidebar {
+  position: fixed;
+  top: 104px; left: 0;
+  width: 260px;
+  height: calc(100vh - 104px);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px 0 40px;
+  z-index: 100;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.sidebar-section {
+  padding: 0 16px;
+  margin-bottom: 20px;
+}
+.sidebar-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 12px 8px;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: 4px;
+  transition: all 0.12s;
+  margin-bottom: 1px;
+  line-height: 1.5;
+}
+.sidebar-link:hover {
+  background: var(--nav-hover-bg);
+  color: var(--text-primary);
+}
+.sidebar-link.active {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
+  font-weight: 500;
+}
+
+.sidebar-expandable {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 4px;
+  margin-bottom: 1px;
+}
+.sidebar-expandable:hover { background: var(--nav-hover-bg); color: var(--text-primary); }
+.sidebar-expandable::before {
+  content: '+';
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  width: 12px;
+  text-align: center;
+}
+.sidebar-expandable.open::before { content: '−'; }
+
+.sidebar-nested {
+  padding-left: 20px;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  margin-left: 260px;
+  margin-right: 220px;
+  min-height: calc(100vh - 104px);
+  border-right: 1px solid var(--border);
+}
+
+.content {
+  max-width: 720px;
+  padding: 40px 48px 120px;
+}
+
+/* ── BREADCRUMB ── */
+.breadcrumb {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+.breadcrumb a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb span { color: var(--text-primary); }
+
+/* ── TYPOGRAPHY ── */
+h1 {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin: 48px 0 16px;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 32px 0 12px;
+}
+h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 24px 0 10px;
+}
+
+p {
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+a:hover { color: var(--link-hover); }
+
+strong { color: var(--text-primary); font-weight: 600; }
+em { font-style: italic; }
+
+/* ── CALLOUTS ── */
+.callout {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: 20px 0;
+  background: var(--surface);
+}
+.callout-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.callout p { margin-bottom: 8px; }
+.callout p:last-child { margin-bottom: 0; }
+
+/* ── INFO CARDS ── */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+}
+.info-card-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.info-card-value {
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* ── PHASE STEPS ── */
+.phase-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.phase-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.phase-item:last-child { border-bottom: none; }
+.phase-item:hover { background: var(--surface); }
+.phase-num {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1;
+  min-width: 28px;
+  text-align: center;
+  padding-top: 2px;
+}
+.phase-body { flex: 1; }
+.phase-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+.phase-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.phase-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── IMAGES ── */
+.doc-image {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  margin: 24px 0;
+  display: block;
+}
+
+/* ── TABLE ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 13px;
+}
+.data-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  vertical-align: top;
+  line-height: 1.6;
+}
+.data-table tr:hover td { background: var(--surface-hover); }
+.data-table td:first-child {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* ── CODE ── */
+code {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--surface);
+  padding: 2px 5px;
+  border-radius: 3px;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  margin: 16px 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  color: inherit;
+}
+
+/* ── LIST ── */
+ul, ol {
+  margin: 12px 0 12px 20px;
+  color: var(--text-secondary);
+}
+li { margin-bottom: 6px; line-height: 1.7; }
+li::marker { color: var(--text-muted); }
+
+/* ── DIVIDER ── */
+hr {
+  border: none;
+  height: 1px;
+  background: var(--border);
+  margin: 40px 0;
+}
+
+/* ── SECTION ANCHOR ── */
+.section-anchor {
+  display: block;
+  position: relative;
+  top: -120px;
+  visibility: hidden;
+}
+
+/* ── RIGHT CONTENTS PANEL ── */
+.contents-panel {
+  position: fixed;
+  top: 104px; right: 0;
+  width: 220px;
+  height: calc(100vh - 104px);
+  background: var(--bg);
+  padding: 24px 20px;
+  overflow-y: auto;
+  z-index: 100;
+}
+.contents-panel::-webkit-scrollbar { width: 4px; }
+.contents-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.contents-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.contents-link {
+  display: block;
+  font-size: 12px;
+  color: var(--contents-text);
+  text-decoration: none;
+  padding: 4px 0;
+  line-height: 1.5;
+  border-left: 2px solid transparent;
+  padding-left: 10px;
+  margin-left: -10px;
+}
+.contents-link:hover { color: var(--contents-active); }
+.contents-link.active {
+  color: var(--contents-active);
+  border-left-color: var(--text-primary);
+  font-weight: 500;
+}
+.contents-link.level-2 {
+  padding-left: 18px;
+  margin-left: -10px;
+}
+
+/* ── FOOTER ── */
+.docs-footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 48px;
+  margin-top: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ── MOBILE ── */
+@media (max-width: 1100px) {
+  .contents-panel { display: none; }
+  .main { margin-right: 0; border-right: none; }
+}
+
+@media (max-width: 768px) {
+  .docs-shell { padding-top: 104px; }
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .content { padding: 24px 20px 60px; }
+  .top-header { padding: 0 16px; }
+  .search-box { display: none; }
+  .sub-nav { padding: 0 16px; gap: 16px; overflow-x: auto; }
+  .sub-nav-link { font-size: 13px; white-space: nowrap; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 20px; }
+  .info-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TOP HEADER BAR                             -->
+<!-- ═══════════════════════════════════════════ -->
+<header class="top-header">
+  <div class="top-header-left">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+      </svg>
+      Engine
+    </div>
+    <span class="brand-divider">/</span>
+    <div class="brand-dropdown">Documentation</div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" placeholder="Search documentation">
+      <span class="search-shortcut">⌘ K</span>
+    </div>
+  </div>
+  <div class="top-header-right">
+    <a href="#" class="header-link">
+      API Reference
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M7 17L17 7M17 7H7M17 7v10"/>
+      </svg>
+    </a>
+    <button class="header-btn">EN</button>
+    <button class="header-btn" style="font-family:var(--mono);font-size:11px;">AB</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SECONDARY NAV                              -->
+<!-- ═══════════════════════════════════════════ -->
+<nav class="sub-nav">
+  <a href="#" class="sub-nav-link active">
+    Capabilities
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  </a>
+  <a href="#" class="sub-nav-link">Getting started</a>
+  <a href="#" class="sub-nav-link">Architecture center</a>
+  <a href="#" class="sub-nav-link">
+    Platform updates
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  </a>
+</nav>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MAIN LAYOUT                                -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="docs-shell">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- LEFT SIDEBAR                               -->
+<!-- ═══════════════════════════════════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Value Translation</div>
+    <a href="#why-translate" class="sidebar-link active">Overview</a>
+    <a href="#how-it-works" class="sidebar-link">How It Works</a>
+    <a href="#architecture" class="sidebar-link">Architecture</a>
+    <a href="#output" class="sidebar-link">Output Format</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Deep Dive</div>
+    <a href="#magic-line" class="sidebar-link">The Magic Line</a>
+    <a href="#purchase-types" class="sidebar-link">Purchase Ontology</a>
+    <a href="#evidence-chains" class="sidebar-link">Evidence Chains</a>
+    <a href="#perception-gaps" class="sidebar-link">Perception Gaps</a>
+    <a href="#marketing-insights" class="sidebar-link">Marketing Insights</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Reference</div>
+    <div class="sidebar-expandable">Confidence Scoring</div>
+    <div class="sidebar-expandable">Data Model</div>
+    <div class="sidebar-expandable">Source Types</div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MAIN CONTENT                               -->
+<!-- ═══════════════════════════════════════════ -->
+<main class="main">
+<div class="content">
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="#">SIGNAL Platform</a> / <span>Value Translation Engine</span>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- HERO                                       -->
+<!-- ═══════════════════════════════════════════ -->
+<h1>Why translate value?</h1>
+
+<p>
+  Most companies do not know what their customers are actually buying. They know what they 
+  <em>ship</em>. They know what their marketing says. They know their feature list and their 
+  pricing tiers. But the gap between what a company believes it sells and what the market 
+  actually purchases is where competitive advantage is either won or lost.
+</p>
+
+<p>
+  The Value Translation Engine closes that gap. It is a decision-support system that maps 
+  the surface claims of a company onto the underlying purchase drivers of its customers — 
+  functional, emotional, and human — and renders the difference visible, actionable, and 
+  strategically potent. It does not summarize. It translates. It takes the language of the 
+  seller and converts it into the language of the buyer, then measures the distance between 
+  the two.
+</p>
+
+<h2>Understanding the value of translation</h2>
+
+<p>
+  The platform models every competitive transaction as comprising four layers of intent. 
+  The first layer is what the company says. The next three are what the customer actually 
+  buys. Most intelligence products stop at layer one. The Value Translation Engine operates 
+  at layers two through four, where the real decisions are made.
+</p>
+
+<img src="img1.png" alt="Four Layers of Purchase Intent" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- WHAT IT DOES                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="why-translate"></span>
+<h2>What the engine produces</h2>
+
+<p>
+  Given a complete intelligence dossier from Module 2 — the structured evidence corpus 
+  covering identity, products, customers, pain points, outcomes, and competitive context — 
+  the Value Translation Engine produces a multi-layered value map. This is not a reformatting 
+  exercise. It is a reconstruction of the buyer's logic from the seller's artifacts.
+</p>
+
+<p>
+  The output is organized into seven analytical dimensions. Each dimension is backed by 
+  primary-source evidence, cross-referenced against independent market signals, and scored 
+  for confidence. Nothing is inferred from thin air. Every claim is traceable.
+</p>
+
+<div class="info-grid">
+  <div class="info-card">
+    <div class="info-card-label">The Magic Line</div>
+    <div class="info-card-value">A single synthetic statement: what the company thinks it sells, versus what customers actually buy</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Functional Purchases</div>
+    <div class="info-card-value">The tangible jobs, outcomes, and operational results customers are hiring the product to deliver</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Emotional Purchases</div>
+    <div class="info-card-value">The feelings, anxieties, and internal states customers are paying to obtain or escape</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Human Motivations</div>
+    <div class="info-card-value">The identity, status, and deep psychological needs the purchase satisfies at the individual level</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Evidence Chains</div>
+    <div class="info-card-value">Traceable causal links from company feature to capability to functional outcome to emotional state to human need</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Perception Gaps</div>
+    <div class="info-card-value">Specific divergences between company self-perception and market reality, ranked by strategic significance</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Marketing Insights</div>
+    <div class="info-card-value">Actionable messaging directives: what to lead with, what to avoid, and how to close the gap</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Raw Corpus</div>
+    <div class="info-card-value">Complete structured output with provenance, ready for ingestion into downstream systems and Module 4</div>
+  </div>
+</div>
+
+<div class="callout">
+  <div class="callout-title">Key Principle</div>
+  <p>
+    Every translation carries a confidence score and an evidence chain. <code>high</code> means 
+    convergent evidence from multiple independent sources. <code>medium</code> means strongly 
+    implied by primary signals. <code>low</code> means inferred from pattern. You always 
+    know how much to trust a claim — and where to verify it.
+  </p>
+</div>
+
+<img src="img2.png" alt="Value Translation Output Structure" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- HOW IT WORKS                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="how-it-works"></span>
+<h2>How the pipeline works</h2>
+
+<p>
+  The engine runs a six-phase pipeline. Each phase feeds the next. Every downstream insight 
+  is traceable to upstream evidence. The pipeline is designed to be auditable: a skeptical 
+  analyst can reconstruct how any conclusion was reached.
+</p>
+
+<div class="phase-list">
+  <div class="phase-item">
+    <div class="phase-num">01</div>
+    <div class="phase-body">
+      <div class="phase-name">Intel Load & Verification</div>
+      <div class="phase-desc">
+        Ingests the structured evidence corpus from Module 2 — testimonials, pain points, 
+        outcomes, features, competitors, and identity fingerprint. Validates signal density 
+        and flags low-confidence inputs before synthesis begins.
+      </div>
+      <div class="phase-meta">Signal validation · coverage scoring</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">02</div>
+    <div class="phase-body">
+      <div class="phase-name">External Verification</div>
+      <div class="phase-desc">
+        Runs a matrix of targeted discovery queries across independent sources — review 
+        sites, forums, press coverage, and competitive comparisons — to surface unfiltered 
+        customer voice. This is where the truth lives: what customers say when the company 
+        is not in the room.
+      </div>
+      <div class="phase-meta">Unfiltered customer voice · convergent evidence</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">03</div>
+    <div class="phase-body">
+      <div class="phase-name">Evidence Assembly</div>
+      <div class="phase-desc">
+        Constructs a weighted evidence package from the combined corpus. Prioritizes 
+        customer testimonials and pain points over company claims. Scores each signal by 
+        source independence and semantic specificity.
+      </div>
+      <div class="phase-meta">Weighted prioritization · source independence scoring</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">04</div>
+    <div class="phase-body">
+      <div class="phase-name">Value Translation</div>
+      <div class="phase-desc">
+        The synthesis engine reconstructs the buyer's logic from the seller's artifacts. 
+        It maps features onto capabilities, capabilities onto outcomes, outcomes onto emotional 
+        states, and emotional states onto human needs. This is the core proprietary process.
+      </div>
+      <div class="phase-meta">Proprietary synthesis · multi-layer reconstruction</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">05</div>
+    <div class="phase-body">
+      <div class="phase-name">Gap Detection & Scoring</div>
+      <div class="phase-desc">
+        Compares the company's self-described value proposition against the reconstructed 
+        customer purchase drivers. Identifies specific divergences, ranks them by strategic 
+        significance, and attaches evidence for each gap.
+      </div>
+      <div class="phase-meta">Divergence mapping · significance ranking</div>
+    </div>
+  </div>
+  <div class="phase-item">
+    <div class="phase-num">06</div>
+    <div class="phase-body">
+      <div class="phase-name">Report Rendering</div>
+      <div class="phase-desc">
+        Compiles everything into a navigable intelligence report with seven analytical 
+        sections, each filterable and exportable. The raw evidence corpus is preserved 
+        alongside the structured output for audit and downstream consumption.
+      </div>
+      <div class="phase-meta">7 report sections · raw evidence archive · Module 4 ready</div>
+    </div>
+  </div>
+</div>
+
+<img src="img3.png" alt="Six-Phase Translation Pipeline" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- ARCHITECTURE                               -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="architecture"></span>
+<h2>Architecture</h2>
+
+<h3>Data Sources</h3>
+
+<p>
+  The engine draws from two primary source categories, each serving a different evidentiary 
+  purpose. The synthesis is only as strong as the convergence between them.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Source Category</th>
+      <th>What It Provides</th>
+      <th>Trust Level</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Primary Evidence (Module 2)</td>
+      <td>Company's own claims, customer testimonials, stated outcomes, product descriptions, pricing, competitive positioning</td>
+      <td>High for structure — low for objectivity</td>
+    </tr>
+    <tr>
+      <td>Independent Verification (External)</td>
+      <td>Customer reviews, forum discussions, competitive comparisons, press coverage, unfiltered market sentiment</td>
+      <td>High for reality — variable for completeness</td>
+    </tr>
+    <tr>
+      <td>Convergent Synthesis</td>
+      <td>Claims validated when primary and independent sources agree; flagged when they conflict</td>
+      <td>Highest — cross-referenced truth</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Signal Prioritization</h3>
+
+<p>
+  Not all evidence is equal. The assembly phase scores signals by strategic value and 
+  source independence. A customer testimonial with a specific outcome carries more weight 
+  than a generic marketing claim. A pain point stated in the customer's own words carries 
+  more than a feature description. Depth is rewarded — specificity is the strongest signal 
+  of authenticity.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Scoring Heuristic</div>
+  <p>
+    Signals are scored on semantic specificity (did the customer name a real outcome?), 
+    source independence (is this the company's voice or the market's?), and emotional 
+    granularity (did they describe a feeling, or use generic praise?). The highest-scoring 
+    signals drive the translation. Lower-scoring signals are preserved but flagged.
+  </p>
+</div>
+
+<h3>The Synthesis Engine</h3>
+
+<p>
+  The translation core is a proprietary synthesis system that operates on structured evidence 
+  rather than raw text. It does not rely on surface-level summarization. Instead, it 
+  reconstructs causal chains: from what a company built, to what it enables, to what a 
+  customer achieves, to how that achievement feels, to who that customer becomes.
+</p>
+
+<p>
+  This reconstruction is governed by an internal ontology of purchase intent — a structured 
+  model of how functional outcomes connect to emotional states and human identity needs. 
+  The ontology is continuously refined by convergent evidence patterns across the platform's 
+  entire corpus of competitive intelligence.
+</p>
+
+<img src="img4.png" alt="Data Source Architecture" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- OUTPUT FORMAT                              -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="output"></span>
+<h2>Output Format</h2>
+
+<p>
+  The final report is organized into seven navigable sections. Each section contains 
+  structured evidence cards with source attribution and confidence scoring. The output 
+  is designed to be consumed by analysts, strategists, and downstream systems — including 
+  Module 4, the Candidate Generation Engine.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Section</th>
+      <th>Contains</th>
+      <th>Source Mix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>The Magic Line</td><td>Synthetic summary: company self-perception vs. actual customer purchase drivers</td><td>All</td></tr>
+    <tr><td>Functional</td><td>Tangible jobs, operational outcomes, and measurable results customers hire the product to deliver</td><td>Primary + External</td></tr>
+    <tr><td>Emotional</td><td>Feelings obtained or escaped: control, relief, confidence, fear of failure, etc.</td><td>Primary + External</td></tr>
+    <tr><td>Human</td><td>Identity and status needs: who the customer becomes, what they believe about themselves</td><td>Synthesized</td></tr>
+    <tr><td>Chains</td><td>Traceable causal links from feature to human need, with anchor quotes</td><td>Synthesized</td></tr>
+    <tr><td>Gaps</td><td>Specific divergences between company language and market reality, ranked by significance</td><td>All</td></tr>
+    <tr><td>Marketing</td><td>Actionable directives: lead message, avoid message, emotional hook, positioning headline</td><td>Synthesized</td></tr>
+    <tr><td>Raw</td><td>Complete structured evidence archive for audit and downstream processing</td><td>All</td></tr>
+  </tbody>
+</table>
+
+<img src="img5.png" alt="Report Interface" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- THE MAGIC LINE                             -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="magic-line"></span>
+<h2>The Magic Line</h2>
+
+<p>
+  The Magic Line is the central artifact of the Value Translation Engine. It is a single 
+  synthetic statement that captures the distance between what a company believes it sells 
+  and what its customers are actually buying. It is not a slogan. It is a diagnostic.
+</p>
+
+<p>
+  Spotify believes it sells music streaming. Its customers buy mood management, the feeling 
+  of being understood, and the absence of loneliness. Salesforce believes it sells CRM. Its 
+  customers buy predictable revenue, the end of chaos, and the feeling of being in control. 
+  The Magic Line makes this distance visible in one sentence.
+</p>
+
+<p>
+  The line is constructed from convergent evidence across the entire corpus. It is not a 
+  guess. It is a weighted synthesis of customer testimonials, pain points, outcomes, and 
+  independent market signals. The confidence score reflects the density of evidence behind 
+  each side of the line.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Why the Magic Line Matters</div>
+  <p>
+    Most companies optimize their messaging around what they think they sell. The Magic Line 
+    reveals what happens when they optimize around what customers actually buy. The gap is 
+    where wasted ad spend lives. The gap is where lost deals go. The gap is where competitors 
+    who understand the customer better win.
+  </p>
+</div>
+
+<img src="img6.png" alt="The Magic Line Concept" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PURCHASE ONTOLOGY                            -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="purchase-types"></span>
+<h2>Purchase Ontology</h2>
+
+<p>
+  The engine classifies every purchase driver into one of three categories. This ontology 
+  is not arbitrary. It reflects the actual structure of human decision-making in competitive 
+  markets. Each category operates at a different depth, and each reveals a different kind 
+  of strategic opportunity.
+</p>
+
+<h3>Functional Purchases</h3>
+<p>
+  These are the tangible jobs customers hire a product to do. They are measurable, operational, 
+  and specific. "Close 40% more deals." "Reduce churn by a third." "Cut reporting time by 
+  eighty percent." The engine extracts these from outcomes, case studies, and testimonials — 
+  but only when they are specific. Generic claims are downweighted.
+</p>
+
+<h3>Emotional Purchases</h3>
+<p>
+  These are the feelings customers are paying to obtain or escape. They are not measurable 
+  in the same way, but they are detectable in language. When a customer says "we don't have 
+  to worry about X anymore," they are not buying a feature. They are buying freedom from 
+  worry. When they say "I finally feel like I know what's going on," they are buying the 
+  feeling of control. The engine surfaces these by analyzing emotional markers in customer 
+  voice — not by guessing.
+</p>
+
+<h3>Human Motivations</h3>
+<p>
+  These are the deepest layer: identity, status, and self-conception. What kind of person 
+  does this purchase make the buyer feel like? A competent marketer? A disciplined operator? 
+  Someone who is ahead of the curve? These motivations are inferred from the pattern of 
+  emotional and functional purchases, not stated directly. They are the most strategically 
+  valuable layer — and the hardest to discover without structured translation.
+</p>
+
+<img src="img7.png" alt="Three-Layer Purchase Ontology" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- EVIDENCE CHAINS                              -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="evidence-chains"></span>
+<h2>Evidence Chains</h2>
+
+<p>
+  An evidence chain is a traceable causal link from a company's feature or claim to the 
+  human need it ultimately satisfies. It is the antidote to vague positioning. Every step 
+  in the chain must follow from the previous one, and every chain must be anchored to a 
+  specific piece of evidence — ideally a customer quote.
+</p>
+
+<p>
+  A complete chain looks like this: <strong>Feature</strong> → <strong>Capability</strong> → 
+  <strong>Functional Outcome</strong> → <strong>Emotional State</strong> → <strong>Human Need</strong>.
+  If any step is missing, the chain is broken — and the strategic insight is incomplete.
+</p>
+
+<p>
+  The engine constructs these chains automatically from the evidence corpus. It identifies 
+  features from product descriptions, maps them to capabilities from use-case language, 
+  connects them to functional outcomes from testimonials, detects emotional states from pain 
+  point language, and infers human needs from the pattern of the chain. The result is not 
+  a list. It is a connected structure of causality.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Chain Integrity</div>
+  <p>
+    A chain with a missing step is flagged as incomplete. A chain with no anchor quote is 
+    flagged as inferred. The engine does not pretend to know what it cannot prove. This 
+    is why the output is trustworthy — and why the gaps are as valuable as the chains.
+  </p>
+</div>
+
+<img src="img8.png" alt="Evidence Chain Structure" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- PERCEPTION GAPS                              -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="perception-gaps"></span>
+<h2>Perception Gaps</h2>
+
+<p>
+  A perception gap is a specific divergence between what a company says it sells and what 
+  customers actually buy. These are not abstract mismatches. They are named, evidenced, and 
+  ranked. Each gap carries a significance score — critical, high, or medium — based on the 
+  strategic impact of the divergence and the density of evidence behind it.
+</p>
+
+<p>
+  Critical gaps are where the company's core messaging is fundamentally misaligned with 
+  market reality. High gaps are where a significant segment of the market is being missed. 
+  Medium gaps are where the messaging is accurate but incomplete. The engine surfaces all 
+  three, because even medium gaps represent unrealized revenue.
+</p>
+
+<p>
+  Every gap is accompanied by the exact company language that creates the divergence, the 
+  exact customer language that reveals the truth, and the evidence that makes the gap 
+  undeniable. This is not opinion. It is structured, auditable disagreement between the 
+  seller and the market.
+</p>
+
+<img src="img9.png" alt="Perception Gap Card" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- MARKETING INSIGHTS                           -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="marketing-insights"></span>
+<h2>Marketing Insights</h2>
+
+<p>
+  The final section of the report is not descriptive. It is prescriptive. Based on the 
+  full translation — the Magic Line, the purchase ontology, the evidence chains, and the 
+  perception gaps — the engine generates specific messaging directives designed to close 
+  the gap between company perception and market reality.
+</p>
+
+<p>
+  These directives include: what message to lead with, what language to avoid, the emotional 
+  hook that maps to actual purchase drivers, a positioning headline that reflects what customers 
+  buy rather than what the company sells, and strategic notes on how to restructure messaging 
+  to align with the reconstructed buyer logic.
+</p>
+
+<p>
+  The insights are not generic marketing advice. They are derived directly from the evidence 
+  corpus. If the engine says "lead with control, not automation," it is because the evidence 
+  shows that customers buy the feeling of control, not the feature of automation. If it says 
+  "avoid 'powerful' — customers do not use that word," it is because the independent search 
+  corpus shows that customers describe the product in different terms entirely.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Evidence-Based Messaging</div>
+  <p>
+    The engine does not generate messaging from brand guidelines. It generates messaging 
+    from customer evidence. The result is language that resonates with the market because 
+    it was built from the market's own words.
+  </p>
+</div>
+
+<img src="img10.png" alt="Marketing Insights Dashboard" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CONFIDENCE SCORING                           -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="confidence"></span>
+<h2>Confidence Scoring</h2>
+
+<p>
+  Not all intelligence is created equal. The engine scores every claim on a three-tier scale 
+  based on evidentiary strength. The scoring system is applied consistently across all seven 
+  output sections.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>Criteria</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>High</strong></td>
+      <td>Directly stated in customer voice and confirmed by independent sources, or convergent across multiple primary signals</td>
+      <td>A customer testimonial names a specific outcome; a review site corroborates the same outcome with different wording</td>
+    </tr>
+    <tr>
+      <td><strong>Medium</strong></td>
+      <td>Strongly implied by primary evidence, or stated in one credible independent source without full convergence</td>
+      <td>A pain point description implies an emotional state; a single review uses language consistent with that state</td>
+    </tr>
+    <tr>
+      <td><strong>Low</strong></td>
+      <td>Inferred from pattern matching across the corpus, or logically deduced from the chain without direct evidence</td>
+      <td>A human motivation inferred from the pattern of emotional purchases, but not stated explicitly by any customer</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Confidence is not a measure of importance. A low-confidence signal about a competitor's 
+  underlying human motivation may be the most strategically valuable insight in the report. 
+  Confidence simply tells you how much verification the claim has received — and where to 
+  look if you want to verify it further.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Confidence as a Feature</div>
+  <p>
+    Many intelligence systems hide uncertainty. This system surfaces it. A low-confidence 
+    claim with a clear evidence chain is often more actionable than a high-confidence claim 
+    with no chain, because you know exactly what to verify and how.
+  </p>
+</div>
+
+<img src="img11.png" alt="Confidence Scoring Visual" class="doc-image">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- DATA MODEL                                   -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="data-model"></span>
+<h2>Data Model</h2>
+
+<p>
+  The output is fully structured, designed to feed downstream analysis, visualization, and 
+  generative systems. Every field is typed, every array is bounded, and every nested object 
+  follows a consistent schema. The structure is version-stable and downstream-compatible.
+</p>
+
+<p>
+  The top-level structure organizes the seven analytical sections into a single coherent 
+  object, with provenance metadata, timestamping, and confidence scoring embedded at every 
+  level. The raw evidence corpus is preserved alongside the structured output for audit and 
+  verification.
+</p>
+
+<p>
+  This structure is consumed directly by Module 4, the Candidate Generation Engine, which 
+  uses the translated value map to construct competitive positioning candidates, messaging 
+  variants, and strategic recommendations. The schema is designed for machine consumption 
+  as well as human analysis.
+</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SOURCE TYPES                                 -->
+<!-- ═══════════════════════════════════════════ -->
+<span class="section-anchor" id="sources"></span>
+<h2>Source Types</h2>
+
+<p>
+  The engine recognizes and tags sources by type, so downstream consumers know whether a 
+  claim came from the company itself, an independent reviewer, or the synthesis process. 
+  This provenance tracking is essential for audit and for strategic decision-making.
+</p>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Source Type</th>
+      <th>Description</th>
+      <th>Trust Characteristics</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>primary_claim</td><td>Company's own language from website, pricing, or product pages</td><td>High for structure — low for objectivity</td></tr>
+    <tr><td>testimonial</td><td>Direct customer quote from case study, review, or named account</td><td>High for voice — curated by company</td></tr>
+    <tr><td>pain_point</td><td>Problem stated in customer or company language</td><td>High for motivation — check source</td></tr>
+    <tr><td>outcome</td><td>Quantified or specific result claimed by company or customer</td><td>High when quantified — low when vague</td></tr>
+    <tr><td>review_independent</td><td>Third-party review site, forum, or social platform</td><td>High for reality — variable for completeness</td></tr>
+    <tr><td>press_coverage</td><td>News article, funding announcement, or industry analysis</td><td>Medium-high for facts — low for analysis</td></tr>
+    <tr><td>synthesized</td><td>Inferred by the translation engine from convergent evidence</td><td>Low — requires manual verification</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- FOOTER                                       -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="docs-footer">
+  <div>SIGNAL — Value Translation Engine</div>
+  <div>Module 3 of the Competitive Intelligence Platform</div>
+</div>
+
+</div><!-- /content -->
+</main><!-- /main -->
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- RIGHT CONTENTS PANEL                       -->
+<!-- ═══════════════════════════════════════════ -->
+<aside class="contents-panel">
+  <div class="contents-title">Contents</div>
+  <a href="#why-translate" class="contents-link active">Why translate value?</a>
+  <a href="#how-it-works" class="contents-link level-2">Understanding the value</a>
+  <a href="#architecture" class="contents-link level-2">What the engine produces</a>
+  <a href="#output" class="contents-link level-2">How the pipeline works</a>
+  <a href="#magic-line" class="contents-link">Architecture</a>
+  <a href="#purchase-types" class="contents-link">Output Format</a>
+  <a href="#evidence-chains" class="contents-link">The Magic Line</a>
+  <a href="#perception-gaps" class="contents-link">Purchase Ontology</a>
+  <a href="#marketing-insights" class="contents-link">Evidence Chains</a>
+  <a href="#confidence" class="contents-link">Perception Gaps</a>
+  <a href="#data-model" class="contents-link">Marketing Insights</a>
+  <a href="#sources" class="contents-link">Confidence Scoring</a>
+  <a href="#sources" class="contents-link">Data Model</a>
+  <a href="#sources" class="contents-link">Source Types</a>
+</aside>
+
+</div><!-- /docs-shell -->
+
+<script>
+// Smooth scroll + active nav tracking
+const sections = document.querySelectorAll('.section-anchor');
+const contentsLinks = document.querySelectorAll('.contents-link');
+const sidebarLinks = document.querySelectorAll('.sidebar-link');
+
+function onScroll() {
+  let current = '';
+  sections.forEach(sec => {
+    const rect = sec.getBoundingClientRect();
+    if (rect.top <= 140) current = sec.id;
+  });
+
+  contentsLinks.forEach(link => {
+    link.classList.remove('active');
+    const href = link.getAttribute('href');
+    if (href === '#' + current) link.classList.add('active');
+  });
+
+  sidebarLinks.forEach(link => {
+    link.classList.remove('active');
+    const href = link.getAttribute('href');
+    if (href === '#' + current) link.classList.add('active');
+  });
+}
+window.addEventListener('scroll', onScroll);
+onScroll();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGNAL — Module 3: Value Translation Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06080a;
+  --surface: #0b0e12;
+  --surface2: #10141a;
+  --surface3: #161c24;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.1);
+  --accent: #00ffb2;
+  --accent-dim: rgba(0,255,178,0.12);
+  --accent-glow: 0 0 30px rgba(0,255,178,0.2);
+  --amber: #ffc553;
+  --amber-dim: rgba(255,197,83,0.1);
+  --red: #ff4b55;
+  --red-dim: rgba(255,75,85,0.1);
+  --blue: #4d9fff;
+  --blue-dim: rgba(77,159,255,0.1);
+  --purple: #a78bff;
+  --purple-dim: rgba(167,139,255,0.1);
+  --text: #e2eaf5;
+  --text2: #8899aa;
+  --text3: #445566;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: var(--mono); font-size: 12px; line-height: 1.7;
+  min-height: 100vh; overflow-x: hidden;
+}
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.6;
+}
+body::after {
+  content: ''; position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);
+  pointer-events: none; z-index: 0;
+}
+.shell { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 0 24px 100px; }
+
+/* HEADER */
+.header {
+  padding: 36px 0 28px; border-bottom: 1px solid var(--border);
+  margin-bottom: 40px; display: flex; align-items: center; justify-content: space-between;
+}
+.wordmark { display: flex; align-items: center; gap: 16px; }
+.signal-icon {
+  width: 38px; height: 38px; border: 1px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; box-shadow: var(--accent-glow); flex-shrink: 0;
+}
+.signal-icon::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(0,255,178,0.25); }
+.signal-icon svg { width: 16px; height: 16px; }
+.brand-name { font-family: var(--mono); font-weight: 600; font-size: 18px; letter-spacing: 0.22em; color: #fff; }
+.brand-tag { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text3); margin-top: 2px; }
+.status-row { display: flex; align-items: center; gap: 6px; font-size: 9px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; }
+.live-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* INPUT ZONE */
+.input-zone { margin-bottom: 28px; }
+.zone-label {
+  font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent);
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+}
+.zone-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, rgba(0,255,178,0.2), transparent); }
+
+/* Intel source bar */
+.intel-source-bar {
+  background: var(--surface); border: 1px solid var(--border2);
+  padding: 14px 18px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 14px;
+}
+.intel-source-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.intel-source-dot.loaded { background: var(--accent); box-shadow: 0 0 8px rgba(0,255,178,0.5); }
+.intel-source-dot.empty { background: var(--text3); }
+.intel-source-text { flex: 1; font-size: 11px; }
+.intel-source-text .company-name { color: #fff; font-weight: 500; }
+.intel-source-text .company-sub { color: var(--text3); font-size: 10px; }
+.intel-reload-btn {
+  background: transparent; border: 1px solid var(--border2); color: var(--text3);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 5px 12px; cursor: pointer; transition: all 0.18s; flex-shrink: 0;
+}
+.intel-reload-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Run row */
+.run-row { display: flex; gap: 12px; align-items: stretch; margin-top: 14px; }
+.run-btn {
+  background: transparent; border: 1px solid var(--accent); color: var(--accent);
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase; padding: 0 28px;
+  cursor: pointer; position: relative; overflow: hidden;
+  transition: color 0.22s; white-space: nowrap;
+  box-shadow: var(--accent-glow); display: flex; align-items: center; gap: 8px; height: 46px;
+}
+.run-btn::before {
+  content: ''; position: absolute; inset: 0; background: var(--accent);
+  transform: translateX(-100%); transition: transform 0.22s ease;
+}
+.run-btn:hover::before { transform: translateX(0); }
+.run-btn:hover { color: #000; }
+.run-btn > * { position: relative; z-index: 1; }
+.run-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+/* API CONFIG — identical to v2 */
+.api-config { margin-top: 14px; border: 1px solid var(--border); background: var(--surface); }
+.config-toggle {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  cursor: pointer; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--text3); transition: color 0.2s; user-select: none;
+}
+.config-toggle:hover { color: var(--text2); }
+.config-toggle .chevron { margin-left: auto; transition: transform 0.2s; font-size: 10px; }
+.config-toggle.open .chevron { transform: rotate(180deg); }
+.config-body { display: none; padding: 16px; border-top: 1px solid var(--border); gap: 12px; }
+.config-body.open { display: grid; grid-template-columns: 1fr 1fr; }
+.cfg-group { display: flex; flex-direction: column; gap: 5px; }
+.cfg-group.full { grid-column: 1/-1; }
+.cfg-label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text3); }
+.cfg-input {
+  background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+  font-family: var(--mono); font-size: 11px; padding: 9px 12px;
+  outline: none; transition: border-color 0.2s;
+}
+.cfg-input:focus { border-color: rgba(0,255,178,0.4); }
+.cfg-input::placeholder { color: var(--text3); }
+
+/* ERROR */
+.error-strip {
+  background: var(--red-dim); border: 1px solid rgba(255,75,85,0.3);
+  color: var(--red); padding: 12px 16px; font-size: 11px; display: none; margin-bottom: 20px;
+}
+.error-strip.show { display: block; }
+
+/* OPS / PROGRESS */
+.ops-panel { display: none; margin-bottom: 20px; }
+.ops-panel.show { display: block; }
+.ops-header { display: flex; align-items: center; border: 1px solid var(--border); border-bottom: none; overflow: hidden; }
+.phase-tab {
+  flex: 1; padding: 10px 8px; text-align: center; font-size: 8px;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3);
+  background: var(--surface); border-right: 1px solid var(--border); position: relative; transition: all 0.3s;
+}
+.phase-tab:last-child { border-right: none; }
+.phase-tab .ph-num { display: block; font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.1); line-height: 1; margin-bottom: 3px; transition: color 0.3s; }
+.phase-tab.active { color: var(--amber); background: var(--surface2); }
+.phase-tab.active .ph-num { color: var(--amber); }
+.phase-tab.done { color: rgba(0,255,178,0.6); background: rgba(0,255,178,0.03); }
+.phase-tab.done .ph-num { color: var(--accent); }
+.phase-tab.done::after { content: '✓'; position: absolute; top: 6px; right: 6px; font-size: 8px; color: var(--accent); }
+.ops-progress { height: 2px; background: var(--surface2); border: 1px solid var(--border); border-top: none; border-bottom: none; overflow: hidden; }
+.ops-progress-bar { height: 100%; background: linear-gradient(to right, var(--accent), #00c9ff); width: 0%; transition: width 0.5s ease; box-shadow: 0 0 12px rgba(0,255,178,0.5); }
+.terminal { background: var(--surface); border: 1px solid var(--border); border-top: none; }
+.terminal-bar { padding: 9px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 7px; background: var(--surface2); }
+.t-dot { width: 7px; height: 7px; border-radius: 50%; }
+.t-dot.r { background: #ff5f56; } .t-dot.y { background: #ffbd2e; } .t-dot.g { background: #27c93f; }
+.term-title { margin-left: 8px; font-size: 9px; color: var(--text3); letter-spacing: 0.1em; }
+.term-body { padding: 16px 20px; max-height: 260px; overflow-y: auto; font-size: 11px; line-height: 1.9; }
+.term-body::-webkit-scrollbar { width: 3px; }
+.term-body::-webkit-scrollbar-thumb { background: var(--border2); }
+.log { display: flex; align-items: flex-start; gap: 10px; animation: logSlide 0.18s ease; }
+@keyframes logSlide { from{opacity:0;transform:translateX(-4px)} to{opacity:1;transform:translateX(0)} }
+.log-ts { color: var(--text3); font-size: 9px; min-width: 48px; padding-top: 2px; }
+.log-sym { min-width: 12px; }
+.log-sym.ok { color: var(--accent); }
+.log-sym.spin { color: var(--amber); animation: rotate 1s linear infinite; display: inline-block; }
+.log-sym.err { color: var(--red); }
+.log-sym.info { color: var(--blue); }
+.log-sym.warn { color: var(--amber); }
+@keyframes rotate { to{transform:rotate(360deg)} }
+.log-msg { color: var(--text2); flex: 1; }
+.log-msg .hi { color: var(--text); }
+.log-msg .acc { color: var(--accent); }
+.log-msg .amb { color: var(--amber); }
+.log-msg .pur { color: var(--purple); }
+.log-msg .dim { color: var(--text3); }
+
+/* RESULT */
+.result { display: none; }
+.result.show { display: block; }
+
+/* MAGIC LINE */
+.magic-line-section {
+  border: 1px solid rgba(167,139,255,0.35);
+  background: linear-gradient(135deg, rgba(167,139,255,0.07), rgba(0,255,178,0.04) 60%, transparent);
+  padding: 40px 44px; margin-bottom: 2px; position: relative; overflow: hidden;
+}
+.magic-line-section::before {
+  content: 'VALUE'; position: absolute; right: -10px; top: 50%; transform: translateY(-50%);
+  font-family: var(--mono); font-size: 110px; font-weight: 700;
+  color: rgba(167,139,255,0.04); letter-spacing: -0.05em; pointer-events: none; user-select: none;
+}
+.magic-eyebrow {
+  font-size: 8px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--purple);
+  margin-bottom: 32px; display: flex; align-items: center; gap: 12px;
+}
+.magic-eyebrow::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, rgba(167,139,255,0.3), transparent); }
+.magic-sells-block { margin-bottom: 28px; }
+.magic-label-sm { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text3); margin-bottom: 8px; }
+.magic-sells-value { font-family: var(--sans); font-size: 28px; font-weight: 700; color: var(--text2); line-height: 1.2; }
+.magic-arrow { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--text3); font-size: 11px; }
+.magic-arrow::before,.magic-arrow::after { content: ''; flex: 1; height: 1px; background: var(--border2); }
+.arrow-label { font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+.magic-buys-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.buy-pill {
+  background: var(--surface2); border: 1px solid var(--border2);
+  padding: 8px 16px; font-size: 12px; color: var(--text);
+  position: relative; overflow: hidden; animation: pillIn 0.4s ease both;
+}
+.buy-pill::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+.buy-pill.functional::before { background: var(--accent); }
+.buy-pill.emotional::before { background: var(--amber); }
+.buy-pill.human::before { background: var(--purple); }
+@keyframes pillIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* RESULT NAV */
+.result-nav {
+  display: flex; border: 1px solid var(--border); border-top: none; border-bottom: none;
+  background: var(--surface2); overflow-x: auto;
+}
+.result-nav::-webkit-scrollbar { height: 2px; }
+.result-nav::-webkit-scrollbar-thumb { background: var(--border2); }
+.rnav-btn {
+  padding: 11px 15px; font-family: var(--mono); font-size: 9px;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--text3);
+  background: transparent; border: none; border-right: 1px solid var(--border);
+  cursor: pointer; transition: all 0.18s; white-space: nowrap;
+  display: flex; align-items: center; gap: 6px; position: relative;
+}
+.rnav-btn:hover { color: var(--text2); background: var(--surface3); }
+.rnav-btn.active { color: var(--accent); background: var(--surface3); }
+.rnav-btn.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--accent); }
+.rnav-btn .nbadge { background: rgba(0,255,178,0.12); color: var(--accent); font-size: 8px; padding: 1px 5px; border-radius: 2px; }
+.rnav-btn.amber-tab.active { color: var(--amber); }
+.rnav-btn.amber-tab.active::after { background: var(--amber); }
+.rnav-btn.amber-tab .nbadge { background: rgba(255,197,83,0.12); color: var(--amber); }
+.rnav-btn.purple-tab.active { color: var(--purple); }
+.rnav-btn.purple-tab.active::after { background: var(--purple); }
+.rnav-btn.purple-tab .nbadge { background: rgba(167,139,255,0.12); color: var(--purple); }
+.rnav-btn.red-tab.active { color: var(--red); }
+.rnav-btn.red-tab.active::after { background: var(--red); }
+.rnav-btn.blue-tab.active { color: var(--blue); }
+.rnav-btn.blue-tab.active::after { background: var(--blue); }
+
+/* SECTIONS */
+.rsection { border: 1px solid var(--border); background: var(--surface); padding: 28px 32px; display: none; }
+.rsection.active { display: block; }
+.sec-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.sec-icon { width: 34px; height: 34px; border: 1px solid var(--border2); background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.sec-title { font-family: var(--sans); font-size: 15px; font-weight: 600; color: #fff; }
+.sec-sub { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* OUTCOME ITEMS */
+.outcome-list { display: flex; flex-direction: column; gap: 6px; }
+.outcome-item { display: flex; align-items: center; background: var(--surface2); border: 1px solid var(--border); transition: border-color 0.18s; }
+.outcome-item:hover { border-color: var(--border2); }
+.outcome-bar-left { width: 4px; align-self: stretch; flex-shrink: 0; }
+.outcome-bar-left.functional { background: var(--accent); }
+.outcome-bar-left.emotional { background: var(--amber); }
+.outcome-bar-left.human { background: var(--purple); }
+.outcome-text { flex: 1; padding: 12px 16px; font-size: 12px; color: var(--text); }
+.outcome-evidence { padding: 0 16px; font-size: 10px; color: var(--text3); max-width: 340px; font-style: italic; line-height: 1.4; }
+.outcome-conf { padding: 0 14px; font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; flex-shrink: 0; }
+.outcome-conf.high { color: var(--accent); }
+.outcome-conf.medium { color: var(--amber); }
+.outcome-conf.low { color: var(--red); }
+
+/* CHAIN */
+.chain-block { border: 1px solid var(--border); margin-bottom: 12px; background: var(--surface2); position: relative; overflow: hidden; }
+.chain-block::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, var(--accent), var(--amber), var(--purple)); }
+.chain-inner { padding: 16px 20px 16px 24px; }
+.chain-feature { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; }
+.chain-feature span { color: var(--text); font-size: 12px; text-transform: none; letter-spacing: 0; }
+.chain-row { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); }
+.chain-arrow { color: var(--text3); font-size: 10px; padding-top: 2px; }
+.chain-tag { font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; padding: 2px 8px; flex-shrink: 0; margin-top: 2px; }
+.chain-tag.fn { color: var(--accent); border: 1px solid rgba(0,255,178,0.3); background: var(--accent-dim); }
+.chain-tag.em { color: var(--amber); border: 1px solid rgba(255,197,83,0.3); background: var(--amber-dim); }
+.chain-tag.hu { color: var(--purple); border: 1px solid rgba(167,139,255,0.3); background: var(--purple-dim); }
+.chain-value { font-size: 12px; color: var(--text); flex: 1; line-height: 1.5; }
+.chain-quote { font-size: 11px; color: var(--text2); font-style: italic; padding: 8px 12px; background: rgba(0,0,0,0.3); border-left: 2px solid var(--border2); margin-top: 8px; }
+
+/* GAP */
+.gap-card { background: var(--surface2); border: 1px solid rgba(255,75,85,0.2); margin-bottom: 10px; overflow: hidden; }
+.gap-significance { padding: 5px 14px; font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+.gap-significance.critical { color: var(--red); background: var(--red-dim); }
+.gap-significance.high { color: var(--amber); background: var(--amber-dim); }
+.gap-significance.medium { color: var(--text3); background: var(--surface3); }
+.gap-body { padding: 16px 18px; }
+.gap-says-label { font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text3); margin-bottom: 4px; }
+.gap-says-val { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+.gap-buys-label { font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.gap-buys-val { font-size: 13px; color: var(--text); font-weight: 500; }
+.gap-evidence { font-size: 9px; color: var(--text3); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+/* MARKETING */
+.insight-grid { display: grid; gap: 12px; }
+.insight-card { background: var(--surface2); border: 1px solid var(--border); padding: 16px 20px; }
+.insight-directive { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.insight-directive.lead { color: var(--accent); }
+.insight-directive.avoid { color: var(--red); }
+.insight-directive.hook { color: var(--amber); }
+.insight-val { font-size: 13px; color: var(--text); line-height: 1.5; }
+.insight-val.strike { text-decoration: line-through; color: var(--text3); }
+
+/* EXPORT */
+.export-row { display: flex; gap: 10px; margin-top: 24px; }
+.export-btn {
+  background: transparent; border: 1px solid var(--border2); color: var(--text3);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 9px 18px; cursor: pointer; transition: all 0.18s; display: flex; align-items: center; gap: 6px;
+}
+.export-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* MISC */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+.sub-label { font-size: 8px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text3); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.sub-label::after { content: ''; flex: 0 0 20px; height: 1px; background: var(--border2); }
+.raw-block { background: var(--surface2); border: 1px solid var(--border); padding: 16px; font-size: 10px; color: var(--text2); max-height: 400px; overflow-y: auto; white-space: pre; overflow-x: auto; font-family: var(--mono); line-height: 1.6; }
+.raw-block::-webkit-scrollbar { width: 3px; height: 3px; }
+.raw-block::-webkit-scrollbar-thumb { background: var(--border2); }
+.copy-btn { background: transparent; border: 1px solid var(--border2); color: var(--text3); font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; padding: 8px 16px; cursor: pointer; transition: all 0.18s; margin-top: 10px; }
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.empty { font-size: 11px; color: var(--text3); font-style: italic; padding: 12px 0; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); }
+
+/* ── LLM RELAY MODAL ── */
+.relay-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.88);
+  z-index: 9000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.relay-overlay.show { display: flex; }
+.relay-modal {
+  background: var(--surface);
+  border: 1px solid rgba(0,255,178,0.3);
+  box-shadow: 0 0 60px rgba(0,255,178,0.1), 0 0 0 1px rgba(0,255,178,0.05);
+  width: 100%; max-width: 1100px; max-height: 90vh;
+  display: flex; flex-direction: column;
+  animation: relayIn 0.22s ease;
+}
+@keyframes relayIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.relay-header {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface2); flex-shrink: 0;
+}
+.relay-badge {
+  font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--accent); background: var(--accent-dim);
+  border: 1px solid rgba(0,255,178,0.3); padding: 4px 10px;
+}
+.relay-title { font-size: 11px; color: var(--text); letter-spacing: 0.05em; }
+.relay-step { margin-left: auto; font-size: 9px; color: var(--text3); letter-spacing: 0.1em; }
+.relay-body {
+  display: grid; grid-template-columns: 1fr 1fr;
+  flex: 1; overflow: hidden; min-height: 0;
+}
+.relay-pane { display: flex; flex-direction: column; overflow: hidden; }
+.relay-pane + .relay-pane { border-left: 1px solid var(--border); }
+.relay-pane-header {
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface2); flex-shrink: 0;
+}
+.relay-pane-label { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text3); flex: 1; }
+.relay-copy-btn {
+  background: transparent; border: 1px solid rgba(0,255,178,0.35); color: var(--accent);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 5px 12px; cursor: pointer; transition: all 0.18s;
+}
+.relay-copy-btn:hover { background: var(--accent-dim); }
+.relay-copy-btn.copied { color: var(--text3); border-color: var(--border2); }
+.relay-prompt-box {
+  flex: 1; overflow-y: auto; padding: 16px 18px;
+  font-size: 11px; line-height: 1.75; color: var(--text2);
+  white-space: pre-wrap; word-break: break-word;
+  font-family: var(--mono); background: var(--surface); user-select: text;
+}
+.relay-prompt-box::-webkit-scrollbar { width: 4px; }
+.relay-prompt-box::-webkit-scrollbar-thumb { background: var(--border2); }
+.relay-response-area {
+  flex: 1; resize: none; border: none; outline: none;
+  background: var(--surface); color: var(--text);
+  font-family: var(--mono); font-size: 11px; line-height: 1.75;
+  padding: 16px 18px; overflow-y: auto;
+}
+.relay-response-area::placeholder { color: var(--text3); font-size: 11px; }
+.relay-response-area::-webkit-scrollbar { width: 4px; }
+.relay-response-area::-webkit-scrollbar-thumb { background: var(--border2); }
+.relay-footer {
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface2); flex-shrink: 0;
+}
+.relay-hint { font-size: 9px; color: var(--text3); letter-spacing: 0.08em; flex: 1; }
+.relay-hint strong { color: var(--text2); }
+.relay-submit-btn {
+  background: var(--accent); border: none; color: #000;
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 11px 28px; cursor: pointer; transition: opacity 0.18s;
+}
+.relay-submit-btn:hover { opacity: 0.88; }
+.relay-submit-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.relay-cancel-btn {
+  background: transparent; border: 1px solid var(--border2); color: var(--text3);
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 10px 18px; cursor: pointer; transition: all 0.18s;
+}
+.relay-cancel-btn:hover { border-color: var(--red); color: var(--red); }
+
+@media (max-width: 640px) {
+  .config-body.open { grid-template-columns: 1fr; }
+  .magic-line-section { padding: 28px 20px; }
+  .rsection { padding: 20px 18px; }
+  .phase-tab { padding: 8px 4px; font-size: 7px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="wordmark">
+      <div class="signal-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">SIGNAL</div>
+        <div class="brand-tag">Module 3 — Value Translation Engine</div>
+      </div>
+    </div>
+    <div class="status-row">
+      <div class="live-dot"></div>
+      <span id="statusText">Ready</span>
+    </div>
+  </header>
+
+  <!-- ERROR -->
+  <div class="error-strip" id="errorStrip"></div>
+
+  <!-- INPUT ZONE -->
+  <div class="input-zone">
+
+    <!-- Intel source indicator -->
+    <div class="zone-label">Module 2 Intel</div>
+    <div class="intel-source-bar" id="intelSourceBar">
+      <div class="intel-source-dot empty" id="intelDot"></div>
+      <div class="intel-source-text">
+        <div class="company-name" id="intelCompanyName">No intel loaded</div>
+        <div class="company-sub" id="intelCompanySub">Run Module 2 (company-intel-v2) first, then reload this page — or click Reload.</div>
+      </div>
+      <button class="intel-reload-btn" onclick="loadIntelFromStorage()">↺ Reload</button>
+    </div>
+
+    <!-- Run -->
+    <div class="run-row">
+      <button class="run-btn" id="runBtn" onclick="startTranslation()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Translate Value</span>
+      </button>
+    </div>
+
+    <!-- API config — identical to v2 -->
+    <div class="api-config" id="apiConfig">
+      <div class="config-toggle" id="configToggle" onclick="toggleConfig()">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        API Configuration
+        <span class="chevron">▾</span>
+      </div>
+      <div class="config-body" id="configBody">
+        <div class="cfg-group">
+          <label class="cfg-label">Serper API Key</label>
+          <input class="cfg-input" id="serperKey" type="password" placeholder="serper.dev key" />
+        </div>
+        <div class="cfg-group" style="display:none">
+          <label class="cfg-label">LLM API Key</label>
+          <input class="cfg-input" id="llmKey" type="password" placeholder="sk-..." />
+        </div>
+        <div class="cfg-group" style="display:none">
+          <label class="cfg-label">LLM Endpoint</label>
+          <input class="cfg-input" id="llmEndpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions" value="https://api.openai.com/v1/chat/completions" />
+        </div>
+        <div class="cfg-group" style="display:none">
+          <label class="cfg-label">Model</label>
+          <input class="cfg-input" id="llmModel" placeholder="gpt-4o" value="gpt-4o" />
+        </div>
+        <div class="cfg-group full" style="padding:8px 0 2px;">
+          <div style="font-size:9px;color:var(--accent);letter-spacing:0.12em;">⇌ LLM RELAY MODE ACTIVE — No LLM API key needed. Prompts will appear as popups for you to relay manually.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPS / PROGRESS -->
+  <div class="ops-panel" id="opsPanel">
+    <div class="ops-header">
+      <div class="phase-tab" id="pt1"><span class="ph-num">1</span>Load</div>
+      <div class="phase-tab" id="pt2"><span class="ph-num">2</span>Search</div>
+      <div class="phase-tab" id="pt3"><span class="ph-num">3</span>Prepare</div>
+      <div class="phase-tab" id="pt4"><span class="ph-num">4</span>Translate</div>
+      <div class="phase-tab" id="pt5"><span class="ph-num">5</span>Parse</div>
+      <div class="phase-tab" id="pt6"><span class="ph-num">6</span>Render</div>
+    </div>
+    <div class="ops-progress">
+      <div class="ops-progress-bar" id="progressBar"></div>
+    </div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div>
+        <div class="term-title">value-translation-engine — stdout</div>
+      </div>
+      <div class="term-body" id="termBody"></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result" id="result">
+
+    <!-- MAGIC LINE -->
+    <div class="magic-line-section">
+      <div class="magic-eyebrow">◈ The Magic Line</div>
+      <div class="magic-sells-block">
+        <div class="magic-label-sm">You think you sell</div>
+        <div class="magic-sells-value" id="magicSells">—</div>
+      </div>
+      <div class="magic-arrow"><span class="arrow-label">↓ what customers actually buy</span></div>
+      <div>
+        <div class="magic-label-sm" style="color:var(--accent)">Customers actually buy</div>
+        <div class="magic-buys-grid" id="magicBuys"></div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <div class="result-nav">
+      <button class="rnav-btn active" onclick="switchTab('functional')" id="tab-functional">⬡ Functional <span class="nbadge" id="badge-functional">0</span></button>
+      <button class="rnav-btn amber-tab" onclick="switchTab('emotional')" id="tab-emotional">◎ Emotional <span class="nbadge" id="badge-emotional">0</span></button>
+      <button class="rnav-btn purple-tab" onclick="switchTab('human')" id="tab-human">◇ Human <span class="nbadge" id="badge-human">0</span></button>
+      <button class="rnav-btn" onclick="switchTab('chains')" id="tab-chains">↳ Chains <span class="nbadge" id="badge-chains">0</span></button>
+      <button class="rnav-btn red-tab" onclick="switchTab('gaps')" id="tab-gaps">⚡ Gaps <span class="nbadge" id="badge-gaps">0</span></button>
+      <button class="rnav-btn blue-tab" onclick="switchTab('marketing')" id="tab-marketing">▲ Marketing</button>
+      <button class="rnav-btn" onclick="switchTab('raw')" id="tab-raw">{ } Raw</button>
+    </div>
+
+    <!-- FUNCTIONAL -->
+    <div class="rsection active" id="sec-functional">
+      <div class="sec-header">
+        <div class="sec-icon">⬡</div>
+        <div><div class="sec-title">Functional Purchases</div><div class="sec-sub">The tangible jobs customers are actually hiring this product to do</div></div>
+      </div>
+      <div class="outcome-list" id="functional-content"><div class="empty">Run the engine to see results.</div></div>
+    </div>
+
+    <!-- EMOTIONAL -->
+    <div class="rsection" id="sec-emotional">
+      <div class="sec-header">
+        <div class="sec-icon">◎</div>
+        <div><div class="sec-title">Emotional Purchases</div><div class="sec-sub">The feelings and internal states customers are paying for</div></div>
+      </div>
+      <div class="outcome-list" id="emotional-content"><div class="empty">Run the engine to see results.</div></div>
+    </div>
+
+    <!-- HUMAN -->
+    <div class="rsection" id="sec-human">
+      <div class="sec-header">
+        <div class="sec-icon">◇</div>
+        <div><div class="sec-title">Human Motivations</div><div class="sec-sub">The deeper identity and psychological needs being satisfied</div></div>
+      </div>
+      <div class="outcome-list" id="human-content"><div class="empty">Run the engine to see results.</div></div>
+    </div>
+
+    <!-- CHAINS -->
+    <div class="rsection" id="sec-chains">
+      <div class="sec-header">
+        <div class="sec-icon">↳</div>
+        <div><div class="sec-title">Evidence Chains</div><div class="sec-sub">Feature → Capability → Functional → Emotional → Human need</div></div>
+      </div>
+      <div id="chains-content"><div class="empty">Run the engine to see results.</div></div>
+    </div>
+
+    <!-- GAPS -->
+    <div class="rsection" id="sec-gaps">
+      <div class="sec-header">
+        <div class="sec-icon">⚡</div>
+        <div><div class="sec-title">Perception Gaps</div><div class="sec-sub">Where company self-perception diverges from actual customer purchase drivers</div></div>
+      </div>
+      <div id="gaps-content"><div class="empty">Run the engine to see results.</div></div>
+    </div>
+
+    <!-- MARKETING -->
+    <div class="rsection" id="sec-marketing">
+      <div class="sec-header">
+        <div class="sec-icon">▲</div>
+        <div><div class="sec-title">Marketing Insights</div><div class="sec-sub">Actionable messaging based on what customers actually buy</div></div>
+      </div>
+      <div id="marketing-content"><div class="empty">Run the engine to see results.</div></div>
+    </div>
+
+    <!-- RAW -->
+    <div class="rsection" id="sec-raw">
+      <div class="sec-header">
+        <div class="sec-icon">{ }</div>
+        <div><div class="sec-title">Raw JSON</div><div class="sec-sub">Full structured output — ready for Module 4</div></div>
+      </div>
+      <div id="raw-content"></div>
+    </div>
+
+  </div><!-- /result -->
+
+</div><!-- /shell -->
+
+<!-- ── LLM RELAY MODAL ── -->
+<div class="relay-overlay" id="relayOverlay">
+  <div class="relay-modal">
+    <div class="relay-header">
+      <div class="relay-badge">⇌ LLM Relay</div>
+      <div class="relay-title" id="relayTitle">Copy the prompt → paste into your LLM → paste the response back</div>
+      <div class="relay-step" id="relayStep"></div>
+    </div>
+    <div class="relay-body">
+      <div class="relay-pane">
+        <div class="relay-pane-header">
+          <span class="relay-pane-label">① Prompt to send to your LLM</span>
+          <button class="relay-copy-btn" id="relayCopyBtn" onclick="relayDoCopy()">⎘ Copy Prompt</button>
+        </div>
+        <div class="relay-prompt-box" id="relayPromptBox"></div>
+      </div>
+      <div class="relay-pane">
+        <div class="relay-pane-header">
+          <span class="relay-pane-label">② Paste LLM response here</span>
+        </div>
+        <textarea class="relay-response-area" id="relayResponseArea" placeholder="Paste the LLM's full response here, then click Submit…"></textarea>
+      </div>
+    </div>
+    <div class="relay-footer">
+      <div class="relay-hint"><strong>How to use:</strong> Copy the prompt → open your LLM → paste → copy the response → paste it here → Submit</div>
+      <button class="relay-cancel-btn" onclick="relayCancel()">✕ Abort Run</button>
+      <button class="relay-submit-btn" id="relaySubmitBtn" onclick="relaySubmit()">Submit Response →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let INTEL = null; // loaded from localStorage signal_intel
+let RESULT = null;
+
+const $ = id => document.getElementById(id);
+function setStatus(t) { $('statusText').textContent = t; }
+function showError(msg) { const el=$('errorStrip'); el.textContent='⚠ '+msg; el.classList.add('show'); }
+function clearError() { $('errorStrip').classList.remove('show'); }
+function esc(s) { if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ═══════════════════════════════════════════
+// TOGGLE CONFIG (identical to v2)
+// ═══════════════════════════════════════════
+function toggleConfig() {
+  $('configToggle').classList.toggle('open');
+  $('configBody').classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════
+// LOAD INTEL FROM LOCALSTORAGE
+// ═══════════════════════════════════════════
+function loadIntelFromStorage() {
+  try {
+    const raw = localStorage.getItem('signal_intel');
+    if (!raw) {
+      $('intelDot').className = 'intel-source-dot empty';
+      $('intelCompanyName').textContent = 'No intel found in storage';
+      $('intelCompanySub').textContent = 'Run Module 2 (company-intel-v2) first, then click Reload.';
+      INTEL = null;
+      return false;
+    }
+    INTEL = JSON.parse(raw);
+    const name = INTEL.name || INTEL.fingerprint?.companyName || 'Unknown Company';
+    const ts = INTEL.timestamp ? new Date(INTEL.timestamp).toLocaleString() : 'unknown time';
+    const sigCount = Object.keys(INTEL.extraction || {}).length;
+    $('intelDot').className = 'intel-source-dot loaded';
+    $('intelCompanyName').textContent = name;
+    $('intelCompanySub').textContent = `Loaded from Module 2 · ${ts} · ${sigCount} extraction keys`;
+    return true;
+  } catch(e) {
+    $('intelDot').className = 'intel-source-dot empty';
+    $('intelCompanyName').textContent = 'Error reading storage';
+    $('intelCompanySub').textContent = e.message;
+    INTEL = null;
+    return false;
+  }
+}
+
+// ═══════════════════════════════════════════
+// PHASE / LOG
+// ═══════════════════════════════════════════
+function setPhase(n) {
+  for(let i=1;i<=6;i++){
+    const el=$('pt'+i);
+    el.className='phase-tab';
+    if(i<n) el.classList.add('done');
+    else if(i===n) el.classList.add('active');
+  }
+  $('progressBar').style.width=Math.round((n-1)/6*100)+'%';
+}
+
+function log(msg, type='info') {
+  const body=$('termBody');
+  const ts=new Date().toTimeString().slice(0,8);
+  const icons={ok:'✓',spin:'◌',err:'✗',info:'›',warn:'!'};
+  const el=document.createElement('div');
+  el.className='log';
+  el.innerHTML=`<span class="log-ts">${ts}</span><span class="log-sym ${type}">${icons[type]||'›'}</span><span class="log-msg">${msg}</span>`;
+  body.appendChild(el);
+  body.scrollTop=body.scrollHeight;
+}
+
+// ═══════════════════════════════════════════
+// SERPER SEARCH
+// ═══════════════════════════════════════════
+async function serperSearch(query, key) {
+  try {
+    const resp = await fetch('https://google.serper.dev/search', {
+      method: 'POST',
+      headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: query, num: 10 })
+    });
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    return (data.organic||[]).map(r=>({ title:r.title||'', snippet:r.snippet||'', url:r.link||'' }));
+  } catch { return []; }
+}
+
+async function gatherVerificationEvidence(intel, serperKey) {
+  const name = intel.name || intel.fingerprint?.companyName || '';
+  if (!name || !serperKey) return [];
+
+  // These queries are designed to surface the REAL purchase drivers, not company marketing
+  const queries = [
+    `"${name}" site:reddit.com why do you use what problem does it solve`,
+    `"${name}" reviews "the best thing" OR "what I love" OR "why I switched"`,
+    `"${name}" site:g2.com OR site:capterra.com "what do you like best"`,
+    `"${name}" testimonial "used to" OR "before" OR "now we" OR "saved us"`,
+    `"${name}" competitors alternatives "switched from" OR "chose because"`,
+  ];
+
+  const results = [];
+  for (const q of queries) {
+    const hits = await serperSearch(q, serperKey);
+    hits.forEach(h => results.push({ query: q, ...h }));
+  }
+  return results;
+}
+
+// ═══════════════════════════════════════════
+// LLM RELAY — human-in-the-loop bypass
+// ═══════════════════════════════════════════
+let _relayResolve = null;
+let _relayReject  = null;
+let _relayCallCount = 0;
+
+async function callLLM(systemPrompt, userPrompt, key, endpoint, model) {
+  _relayCallCount++;
+  const promptText = `SYSTEM:\n${systemPrompt}\n\n${'─'.repeat(60)}\n\nUSER:\n${userPrompt}`;
+  return new Promise((resolve, reject) => {
+    _relayResolve = resolve;
+    _relayReject  = reject;
+    $('relayPromptBox').textContent = promptText;
+    $('relayResponseArea').value = '';
+    $('relayStep').textContent = `Call #${_relayCallCount}`;
+    $('relayTitle').textContent = 'Copy the prompt → paste into your LLM → paste the response back';
+    $('relayCopyBtn').textContent = '⎘ Copy Prompt';
+    $('relayCopyBtn').classList.remove('copied');
+    $('relaySubmitBtn').disabled = false;
+    $('relayOverlay').classList.add('show');
+    $('relayResponseArea').focus();
+  });
+}
+
+function relayDoCopy() {
+  const text = $('relayPromptBox').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    $('relayCopyBtn').textContent = '✓ Copied!';
+    $('relayCopyBtn').classList.add('copied');
+    setTimeout(() => {
+      $('relayCopyBtn').textContent = '⎘ Copy Prompt';
+      $('relayCopyBtn').classList.remove('copied');
+    }, 2500);
+  });
+}
+
+function relaySubmit() {
+  const response = $('relayResponseArea').value.trim();
+  if (!response) {
+    $('relayResponseArea').style.borderColor = 'var(--red)';
+    $('relayResponseArea').placeholder = '⚠ Please paste the LLM response first…';
+    setTimeout(() => { $('relayResponseArea').style.borderColor = ''; }, 1500);
+    return;
+  }
+  $('relayOverlay').classList.remove('show');
+  if (_relayResolve) { _relayResolve(response); _relayResolve = null; _relayReject = null; }
+}
+
+function relayCancel() {
+  $('relayOverlay').classList.remove('show');
+  if (_relayReject) { _relayReject(new Error('Run cancelled by user.')); _relayResolve = null; _relayReject = null; }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && $('relayOverlay').classList.contains('show')) {
+    relaySubmit();
+  }
+});
+
+// ═══════════════════════════════════════════
+// THE PROMPT — this is where the thinking happens
+// ═══════════════════════════════════════════
+function buildSystemPrompt() {
+  return `You are a Value Translation Engine. Your only job is to figure out the gap between what a company THINKS it sells and what customers are ACTUALLY buying.
+
+This distinction is everything. Spotify thinks it sells music streaming. What customers buy is: "someone who understands what I feel", mood management, the feeling of not being alone. Those are completely different things. Salesforce thinks it sells CRM. What customers buy is: predictable revenue, the end of chaos, feeling in control. HubSpot thinks it sells marketing software. What customers buy is: not losing leads in a spreadsheet, not embarrassing themselves in front of their boss, feeling like a competent marketer.
+
+Your analysis must go four layers deep:
+1. What the company says it sells (features, category, positioning)
+2. Functional purchases — the real jobs customers hire it to do
+3. Emotional purchases — the feelings they are paying to get or escape
+4. Human motivations — the identity and status needs underneath
+
+Rules:
+- Never describe features. Features are inputs. You are looking for what those features PRODUCE in a human being.
+- Start with testimonials, pain points, and outcomes first. That is where the truth lives. Company claims are last.
+- Pain points reveal what customers want to ESCAPE. Testimonials reveal what they actually got. Outcomes reveal what they were actually measuring.
+- If a testimonial says "we don't have to worry about X anymore" — that IS the purchase. They bought freedom from worry.
+- If a pain point is "missing follow-ups" — the purchase is not "automated follow-ups." The purchase is "nothing falling through the cracks" and emotionally: "not feeling like I'm dropping the ball."
+- Be specific. "Peace of mind" is too vague. "The feeling that nothing is falling through the cracks at 11pm" is specific.
+- Evidence chains must be tight and traceable. Every step must follow from the previous one.
+- Gaps must be brutal and specific. "Company says CRM, customers buy X" is not enough. Spell out exactly what the company's language is missing.
+
+Return ONLY valid JSON with no preamble, no markdown fences, no explanation.`;
+}
+
+function buildUserPrompt(intel, searchEvidence) {
+  const ex = intel.extraction || {};
+  const fp = intel.fingerprint || {};
+
+  // Distill the most signal-rich parts of the Module 2 extraction
+  const distilled = {
+    company: intel.name || fp.companyName || 'Unknown',
+    url: intel.url || '',
+    product: fp.product || '',
+    industry: fp.industry || '',
+    tagline: fp.tagline || fp.corePromise || '',
+    primaryBuyer: fp.primaryBuyer || '',
+
+    // The gold — customer voice
+    testimonials: (ex.testimonials || []).map(t => t.text || t.value || t).filter(Boolean),
+    pain_points: (ex.painPoints || ex.pain_points || []).map(p => p.value || p).filter(Boolean),
+    outcomes: (ex.outcomesPromised || ex.outcomes || []).map(o => o.value || o).filter(Boolean),
+    key_claims: (ex.keyClaims || ex.claims || []).map(c => c.value || c).filter(Boolean),
+
+    // Features and products
+    products: (ex.products || []).map(p => p.value || p).filter(Boolean),
+    features: (ex.features || []).map(f => f.value || f).filter(Boolean),
+
+    // Competitive context
+    competitors: (ex.competitors || []).map(c => c.name || c.value || c).filter(Boolean),
+
+    // Case study outcomes if present
+    case_studies: (ex.caseStudies || ex.case_studies || []).map(c => c.value || c).filter(Boolean),
+  };
+
+  const evidenceSummary = searchEvidence.length > 0
+    ? '\n\nEXTERNAL VERIFICATION EVIDENCE (from independent searches — weight these heavily, they are unfiltered customer voice):\n'
+      + searchEvidence.slice(0, 25).map(r => `[${r.query}]\n${r.title}\n${r.snippet}`).join('\n\n')
+    : '\n\n(No external search evidence — rely entirely on provided intel.)';
+
+  return `Here is the full company intelligence extracted by Module 2:
+
+${JSON.stringify(distilled, null, 2)}
+${evidenceSummary}
+
+Analyze this and return JSON in this exact structure:
+
+{
+  "company_thinks_it_sells": ["array of strings — how the company describes itself and its value"],
+
+  "functional_purchases": [
+    {
+      "outcome": "specific functional job being done — not a feature, a real outcome",
+      "confidence": "high|medium|low",
+      "evidence": "the specific quote, testimonial, or signal that reveals this"
+    }
+  ],
+
+  "emotional_purchases": [
+    {
+      "outcome": "specific emotional state being bought — or pain being escaped. Be specific, not generic.",
+      "confidence": "high|medium|low",
+      "evidence": "the specific signal that reveals this emotional driver"
+    }
+  ],
+
+  "human_motivations": [
+    {
+      "outcome": "the identity, status, or deep psychological need. What kind of person does this make them feel like?",
+      "confidence": "high|medium|low",
+      "evidence": "the signal that traces back to this motivation"
+    }
+  ],
+
+  "evidence_chains": [
+    {
+      "feature": "specific feature or company claim",
+      "capability": "what it actually enables",
+      "functional": "functional outcome for the customer",
+      "emotional": "emotional state this creates or eliminates",
+      "human": "deep human need satisfied",
+      "anchor_quote": "most revealing customer quote — empty string if none"
+    }
+  ],
+
+  "perception_gaps": [
+    {
+      "company_says": "exact company language or framing",
+      "customers_buy": "what is actually being purchased — specific and human",
+      "significance": "critical|high|medium",
+      "evidence": "what makes this gap clear"
+    }
+  ],
+
+  "marketing_insights": {
+    "should_lead_with": "the message that maps to actual purchase drivers",
+    "should_avoid": "the company language that misses the point",
+    "emotional_hook": "one sentence that speaks to the real emotional purchase — something a customer would say 'yes, exactly' to",
+    "positioning_headline": "a headline that reflects what customers actually buy, not what the company sells",
+    "messaging_notes": "2-3 sentences of strategic guidance on how to close the gap"
+  },
+
+  "the_magic_line": {
+    "you_think_you_sell": "short phrase — company's self-description",
+    "customers_actually_buy": ["array of short phrases — the real purchases, mix of functional/emotional/human"]
+  }
+}`;
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function renderResults(data) {
+  // MAGIC LINE
+  $('magicSells').textContent = data.the_magic_line?.you_think_you_sell
+    || (data.company_thinks_it_sells||[]).join(', ') || '—';
+
+  const buysArr = data.the_magic_line?.customers_actually_buy || [];
+  const typeMap = ['functional','functional','emotional','emotional','human','human','functional','emotional'];
+  $('magicBuys').innerHTML = buysArr.map((b,i) =>
+    `<div class="buy-pill ${typeMap[i]||'functional'}" style="animation-delay:${i*0.07}s">${esc(b)}</div>`
+  ).join('');
+
+  // FUNCTIONAL
+  const fn = data.functional_purchases || [];
+  $('badge-functional').textContent = fn.length;
+  $('functional-content').innerHTML = fn.length
+    ? fn.map(o=>`<div class="outcome-item">
+        <div class="outcome-bar-left functional"></div>
+        <div class="outcome-text">${esc(o.outcome)}</div>
+        ${o.evidence ? `<div class="outcome-evidence">${esc(o.evidence)}</div>` : ''}
+        <div class="outcome-conf ${o.confidence||'medium'}">${(o.confidence||'medium').toUpperCase()}</div>
+      </div>`).join('')
+    : '<div class="empty">No functional purchases identified.</div>';
+
+  // EMOTIONAL
+  const em = data.emotional_purchases || [];
+  $('badge-emotional').textContent = em.length;
+  $('emotional-content').innerHTML = em.length
+    ? em.map(o=>`<div class="outcome-item">
+        <div class="outcome-bar-left emotional"></div>
+        <div class="outcome-text">${esc(o.outcome)}</div>
+        ${o.evidence ? `<div class="outcome-evidence">${esc(o.evidence)}</div>` : ''}
+        <div class="outcome-conf ${o.confidence||'medium'}">${(o.confidence||'medium').toUpperCase()}</div>
+      </div>`).join('')
+    : '<div class="empty">No emotional purchases identified.</div>';
+
+  // HUMAN
+  const hu = data.human_motivations || [];
+  $('badge-human').textContent = hu.length;
+  $('human-content').innerHTML = hu.length
+    ? hu.map(o=>`<div class="outcome-item">
+        <div class="outcome-bar-left human"></div>
+        <div class="outcome-text">${esc(o.outcome)}</div>
+        ${o.evidence ? `<div class="outcome-evidence">${esc(o.evidence)}</div>` : ''}
+        <div class="outcome-conf ${o.confidence||'medium'}">${(o.confidence||'medium').toUpperCase()}</div>
+      </div>`).join('')
+    : '<div class="empty">No human motivations identified.</div>';
+
+  // CHAINS
+  const chains = data.evidence_chains || [];
+  $('badge-chains').textContent = chains.length;
+  $('chains-content').innerHTML = chains.length
+    ? chains.map(c=>`
+      <div class="chain-block">
+        <div class="chain-inner">
+          <div class="chain-feature">Feature / Claim: <span>${esc(c.feature||'')}</span></div>
+          ${c.capability?`<div class="chain-row"><span class="chain-arrow">→</span><span class="chain-tag fn">Capability</span><span class="chain-value">${esc(c.capability)}</span></div>`:''}
+          ${c.functional?`<div class="chain-row"><span class="chain-arrow">→</span><span class="chain-tag fn">Functional</span><span class="chain-value">${esc(c.functional)}</span></div>`:''}
+          ${c.emotional?`<div class="chain-row"><span class="chain-arrow">→</span><span class="chain-tag em">Emotional</span><span class="chain-value">${esc(c.emotional)}</span></div>`:''}
+          ${c.human?`<div class="chain-row"><span class="chain-arrow">→</span><span class="chain-tag hu">Human</span><span class="chain-value">${esc(c.human)}</span></div>`:''}
+          ${c.anchor_quote?`<div class="chain-quote">"${esc(c.anchor_quote)}"</div>`:''}
+        </div>
+      </div>`).join('')
+    : '<div class="empty">No evidence chains constructed.</div>';
+
+  // GAPS
+  const gaps = data.perception_gaps || [];
+  $('badge-gaps').textContent = gaps.length;
+  $('gaps-content').innerHTML = gaps.length
+    ? gaps.map(g=>`
+      <div class="gap-card">
+        <div class="gap-significance ${g.significance||'medium'}">⚡ Gap — ${(g.significance||'medium').toUpperCase()}</div>
+        <div class="gap-body">
+          <div class="gap-says-label">Company believes it sells</div>
+          <div class="gap-says-val">${esc(g.company_says)}</div>
+          <div class="gap-buys-label">↓ customers actually buy</div>
+          <div class="gap-buys-val">${esc(g.customers_buy)}</div>
+          ${g.evidence?`<div class="gap-evidence">Evidence: ${esc(g.evidence)}</div>`:''}
+        </div>
+      </div>`).join('')
+    : '<div class="empty">No significant perception gaps identified.</div>';
+
+  // MARKETING
+  const mi = data.marketing_insights || {};
+  $('marketing-content').innerHTML = `
+    <div class="insight-grid">
+      ${mi.should_lead_with?`<div class="insight-card"><div class="insight-directive lead">▲ Lead With</div><div class="insight-val">${esc(mi.should_lead_with)}</div></div>`:''}
+      ${mi.should_avoid?`<div class="insight-card"><div class="insight-directive avoid">✕ Avoid</div><div class="insight-val strike">${esc(mi.should_avoid)}</div></div>`:''}
+      ${mi.emotional_hook?`<div class="insight-card"><div class="insight-directive hook">◎ Emotional Hook</div><div class="insight-val" style="font-style:italic">"${esc(mi.emotional_hook)}"</div></div>`:''}
+      ${mi.positioning_headline?`<div class="insight-card"><div class="insight-directive lead">◈ Positioning Headline</div><div class="insight-val" style="font-size:16px;font-weight:600;color:#fff">${esc(mi.positioning_headline)}</div></div>`:''}
+      ${mi.messaging_notes?`<div class="insight-card" style="grid-column:1/-1"><div class="insight-directive">Strategy Notes</div><div class="insight-val">${esc(mi.messaging_notes)}</div></div>`:''}
+    </div>
+    <div class="export-row">
+      <button class="export-btn" onclick="exportJSON()">⬇ Export JSON</button>
+      <button class="export-btn" onclick="copyMagicLine()">⎘ Copy Magic Line</button>
+    </div>`;
+
+  // RAW
+  $('raw-content').innerHTML = `
+    <div class="raw-block">${esc(JSON.stringify(data, null, 2))}</div>
+    <button class="copy-btn" id="copyRawBtn" onclick="copyRaw()">⎘ Copy Raw JSON</button>`;
+}
+
+// ═══════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.rsection').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.rnav-btn').forEach(b=>b.classList.remove('active'));
+  $('sec-'+name).classList.add('active');
+  $('tab-'+name).classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════
+function copyRaw() {
+  navigator.clipboard.writeText(JSON.stringify(RESULT||{}, null, 2)).then(()=>{
+    $('copyRawBtn').textContent='✓ Copied';
+    setTimeout(()=>{ if($('copyRawBtn')) $('copyRawBtn').textContent='⎘ Copy Raw JSON'; },2000);
+  });
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(RESULT||{}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'module3-value-translation.json';
+  a.click();
+}
+function copyMagicLine() {
+  const ml = (RESULT||{}).the_magic_line || {};
+  const text = `You think you sell: ${ml.you_think_you_sell||'—'}\n\nCustomers actually buy:\n${(ml.customers_actually_buy||[]).map(b=>'• '+b).join('\n')}`;
+  navigator.clipboard.writeText(text).then(()=>alert('Magic Line copied!'));
+}
+
+// ═══════════════════════════════════════════
+// ORCHESTRATOR
+// ═══════════════════════════════════════════
+async function startTranslation() {
+  clearError();
+  const llmKey   = $('llmKey').value.trim();
+  const llmEnd   = $('llmEndpoint').value.trim();
+  const llmModel = $('llmModel').value.trim();
+  const serperKey = $('serperKey').value.trim();
+
+  if (!INTEL) { showError('No Module 2 intel loaded. Click Reload to try again.'); return; }
+
+  _relayCallCount = 0;
+  $('runBtn').disabled = true;
+  $('opsPanel').classList.add('show');
+  $('result').classList.remove('show');
+  $('termBody').innerHTML = '';
+  $('progressBar').style.width = '0%';
+  setStatus('Translating…');
+
+  const companyName = INTEL.name || INTEL.fingerprint?.companyName || 'Target';
+
+  try {
+    // Phase 1 — Load & verify intel
+    setPhase(1);
+    log(`— Phase 1: Loading Module 2 Intel —`, 'info');
+    log(`Company: <span class="hi">${esc(companyName)}</span>`, 'ok');
+    const ex = INTEL.extraction || {};
+    const testimonialCount = (ex.testimonials||[]).length;
+    const painCount = (ex.painPoints||ex.pain_points||[]).length;
+    const outcomeCount = (ex.outcomesPromised||ex.outcomes||[]).length;
+    const featureCount = (ex.features||[]).length;
+    log(`Testimonials: <span class="acc">${testimonialCount}</span> · Pains: <span class="acc">${painCount}</span> · Outcomes: <span class="acc">${outcomeCount}</span> · Features: <span class="acc">${featureCount}</span>`, 'ok');
+    if (testimonialCount === 0 && painCount === 0) {
+      log('⚠ Low signal — no testimonials or pain points found. Results may be shallow.', 'warn');
+    }
+
+    // Phase 2 — Verification searches
+    setPhase(2);
+    log('— Phase 2: External Verification Searches —', 'info');
+    let searchEvidence = [];
+    if (serperKey) {
+      log(`Searching for unfiltered customer voice for <span class="acc">${esc(companyName)}</span>…`, 'spin');
+      searchEvidence = await gatherVerificationEvidence(INTEL, serperKey);
+      log(`Retrieved <span class="acc">${searchEvidence.length}</span> external signals`, 'ok');
+    } else {
+      log('No Serper key — skipping verification searches. <span class="amb">Add a key for deeper results.</span>', 'warn');
+    }
+
+    // Phase 3 — Build prompt
+    setPhase(3);
+    log('— Phase 3: Assembling Evidence Package —', 'info');
+    const systemPrompt = buildSystemPrompt();
+    const userPrompt = buildUserPrompt(INTEL, searchEvidence);
+    const promptSize = systemPrompt.length + userPrompt.length;
+    log(`Evidence package: <span class="acc">${promptSize.toLocaleString()}</span> chars → LLM`, 'ok');
+
+    // Phase 4 — LLM call
+    setPhase(4);
+    log('— Phase 4: Value Translation (LLM Relay) —', 'spin');
+    log(`Waiting for relay response…`, 'info');
+    const llmResponse = await callLLM(systemPrompt, userPrompt, '', '', '');
+    log(`Response received — <span class="acc">${llmResponse.length.toLocaleString()}</span> chars`, 'ok');
+
+    // Phase 5 — Parse
+    setPhase(5);
+    log('— Phase 5: Parsing JSON Output —', 'spin');
+    let parsed;
+    try {
+      let clean = llmResponse.replace(/```json\s*/gi,'').replace(/```\s*/g,'').trim();
+      const start = clean.indexOf('{');
+      const end = clean.lastIndexOf('}');
+      if (start !== -1 && end !== -1) clean = clean.slice(start, end+1);
+      parsed = JSON.parse(clean);
+    } catch(e) {
+      throw new Error('Failed to parse LLM response as JSON: ' + e.message);
+    }
+    RESULT = parsed;
+
+    const fnC = (parsed.functional_purchases||[]).length;
+    const emC = (parsed.emotional_purchases||[]).length;
+    const huC = (parsed.human_motivations||[]).length;
+    const gpC = (parsed.perception_gaps||[]).length;
+    const chC = (parsed.evidence_chains||[]).length;
+    log(`Functional: <span class="acc">${fnC}</span> · Emotional: <span class="acc">${emC}</span> · Human: <span class="acc">${huC}</span> · Gaps: <span class="acc">${gpC}</span> · Chains: <span class="acc">${chC}</span>`, 'ok');
+
+    if (parsed.the_magic_line) {
+      log(`Magic Line: <span class="pur">${esc(parsed.the_magic_line.you_think_you_sell)}</span> → <span class="acc">${(parsed.the_magic_line.customers_actually_buy||[]).slice(0,3).join(', ')}</span>`, 'ok');
+    }
+
+    // Save output to localStorage for Module 4
+    localStorage.setItem('signal_value_translation', JSON.stringify({
+      company: companyName,
+      timestamp: Date.now(),
+      result: parsed
+    }));
+    log('Output saved to localStorage — key: <span class="acc">signal_value_translation</span>', 'ok');
+
+    // Phase 6 — Render
+    setPhase(6);
+    log('— Phase 6: Rendering —', 'spin');
+    renderResults(parsed);
+
+    $('progressBar').style.width='100%';
+    for(let i=1;i<=6;i++) $('pt'+i).className='phase-tab done';
+    $('result').classList.add('show');
+    setStatus('Done');
+    $('result').scrollIntoView({ behavior:'smooth', block:'start' });
+
+  } catch(err) {
+    log(`Fatal: ${esc(err.message)}`, 'err');
+    showError(err.message);
+    setStatus('Error');
+  }
+
+  $('runBtn').disabled = false;
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Load intel from storage immediately
+  loadIntelFromStorage();
+
+  // Load saved API keys (same keys as v2)
+  const savedSerper = localStorage.getItem('signal_serper');
+  const savedLLM    = localStorage.getItem('signal_llm');
+  const savedEnd    = localStorage.getItem('signal_end');
+  const savedModel  = localStorage.getItem('signal_model');
+  if (savedSerper) $('serperKey').value = savedSerper;
+  if (savedLLM)    $('llmKey').value    = savedLLM;
+  if (savedEnd)    $('llmEndpoint').value = savedEnd;
+  if (savedModel)  $('llmModel').value  = savedModel;
+
+  // Save keys on change (same keys as v2 — shared)
+  $('serperKey').addEventListener('change', e => localStorage.setItem('signal_serper', e.target.value));
+  $('llmKey').addEventListener('change',    e => localStorage.setItem('signal_llm',    e.target.value));
+  $('llmEndpoint').addEventListener('change',e => localStorage.setItem('signal_end',   e.target.value));
+  $('llmModel').addEventListener('change',  e => localStorage.setItem('signal_model',  e.target.value));
+
+  // Open config if no Serper key found
+  if (!savedSerper) {
+    $('configToggle').classList.add('open');
+    $('configBody').classList.add('open');
+  }
+});
+</script>
+</body>
+</html>

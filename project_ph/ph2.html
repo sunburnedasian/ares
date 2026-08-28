@@ -1,0 +1,3037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 2 — Signal Hunter | LeadForge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   LEADFORGE PHASE 2 — SIGNAL HUNTER (COMPLETE)
+   Design Tokens & Reset
+═══════════════════════════════════════════════════════════════════ */
+:root {
+  --bg:        #060a0f;
+  --s0:        #080d16;
+  --s1:        #0c1420;
+  --s2:        #101c2c;
+  --s3:        #152030;
+  --border:    #1c2d40;
+  --border2:   #243850;
+  --text:      #c8daea;
+  --text2:     #7a9cb8;
+  --dim:       #3d5870;
+  --fade:      #253545;
+  --amber:     #f97316;
+  --amber2:    #fb923c;
+  --amber-bg:  rgba(249,115,22,.09);
+  --amber-bd:  rgba(249,115,22,.24);
+  --cyan:      #22d3ee;
+  --cyan-bg:   rgba(34,211,238,.07);
+  --cyan-bd:   rgba(34,211,238,.22);
+  --green:     #4ade80;
+  --green-bg:  rgba(74,222,128,.07);
+  --green-bd:  rgba(74,222,128,.22);
+  --red:       #f87171;
+  --red-bg:    rgba(248,113,113,.07);
+  --red-bd:    rgba(248,113,113,.22);
+  --purple:    #a78bfa;
+  --purple-bg: rgba(167,139,250,.07);
+  --purple-bd: rgba(167,139,250,.22);
+  --yellow:    #fbbf24;
+  --yellow-bg: rgba(251,191,36,.07);
+  --yellow-bd: rgba(251,191,36,.22);
+  --pink:      #f472b6;
+  --pink-bg:   rgba(244,114,182,.07);
+  --pink-bd:   rgba(244,114,182,.22);
+  --indigo:    #6366f1;
+  --indigo-bg: rgba(99,102,241,.07);
+  --indigo-bd: rgba(99,102,241,.22);
+  --teal:      #14b8a6;
+  --teal-bg:   rgba(20,184,166,.07);
+  --teal-bd:   rgba(20,184,166,.22);
+  --grid-line: rgba(34,211,238,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ═══════════════════ TOP BAR ═══════════════════ */
+.topbar{
+  height:46px;background:rgba(8,13,22,.96);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;
+  padding:0 16px;gap:12px;flex-shrink:0;z-index:100;position:relative;
+}
+.logo{font-family:'Oxanium',monospace;font-size:.76rem;font-weight:800;color:var(--amber);letter-spacing:.14em;text-transform:uppercase;}
+.vsep{width:1px;height:18px;background:var(--border);}
+.phase-pill{
+  font-family:'Oxanium',monospace;font-size:.6rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);
+  background:var(--cyan-bg);border:1px solid var(--cyan-bd);padding:3px 10px;border-radius:20px;
+}
+.pipe-mini{display:flex;align-items:center;gap:0;margin-left:6px;}
+.pm-step{
+  display:flex;align-items:center;gap:5px;padding:3px 10px;
+  font-family:'Oxanium',monospace;font-size:.58rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--fade);
+  position:relative;transition:color .3s;white-space:nowrap;
+}
+.pm-step .pm-dot{width:6px;height:6px;border-radius:50%;background:var(--fade);flex-shrink:0;transition:all .3s;}
+.pm-step.active .pm-dot{background:var(--cyan);box-shadow:0 0 6px var(--cyan);animation:pulse-dot .8s ease-in-out infinite;}
+.pm-step.done .pm-dot{background:var(--green);}
+.pm-step.active{color:var(--cyan);}
+.pm-step.done{color:var(--green);}
+.pm-arrow{color:var(--border2);font-size:.6rem;}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.topbar-status{display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:.67rem;color:var(--dim);}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--fade);}
+.sdot.idle{background:var(--yellow);}
+.sdot.running{background:var(--cyan);animation:sdot-blink .7s ease-in-out infinite;}
+.sdot.done{background:var(--green);}
+.sdot.err{background:var(--red);}
+.sdot.paused{background:var(--amber);}
+@keyframes sdot-blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+/* ═══════════════════ LAYOUT ═══════════════════ */
+.layout{display:flex;height:calc(100vh - 46px);overflow:hidden;}
+
+/* ═══════════════════ SIDEBAR ═══════════════════ */
+.sidebar{
+  width:280px;flex-shrink:0;background:rgba(8,13,22,.92);
+  border-right:1px solid var(--border);overflow-y:auto;
+  display:flex;flex-direction:column;
+}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);}
+.sb-sec{border-bottom:1px solid var(--border);}
+.sb-sec-head{
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
+  font-family:'Oxanium',monospace;font-size:.6rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--dim);cursor:pointer;
+  transition:color .15s;user-select:none;
+}
+.sb-sec-head:hover{color:var(--text2);}
+.sb-sec-body{padding:10px 12px;}
+.sb-row{display:flex;justify-content:space-between;align-items:flex-start;padding:4px 0;border-bottom:1px solid rgba(28,45,64,.5);}
+.sb-row:last-child{border-bottom:none;}
+.sb-k{font-size:.65rem;color:var(--dim);}
+.sb-v{font-size:.67rem;color:var(--text);font-weight:500;text-align:right;word-break:break-all;max-width:150px;}
+.sb-v.c{color:var(--cyan);font-weight:600;}
+.sb-v.a{color:var(--amber);font-weight:600;}
+.sb-v.g{color:var(--green);font-weight:600;}
+.sb-v.p{color:var(--purple);font-weight:600;}
+.sb-v.t{color:var(--teal);font-weight:600;}
+.sb-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;}
+.stag{font-size:.58rem;padding:2px 6px;border-radius:10px;background:var(--s2);border:1px solid var(--border);color:var(--dim);}
+.stag.a{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber2);}
+.stag.c{background:var(--cyan-bg);border-color:var(--cyan-bd);color:var(--cyan);}
+.stag.g{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.stag.r{background:var(--red-bg);border-color:var(--red-bd);color:var(--red);}
+.stag.p{background:var(--purple-bg);border-color:var(--purple-bd);color:var(--purple);}
+.stag.t{background:var(--teal-bg);border-color:var(--teal-bd);color:var(--teal);}
+
+/* Live Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px;}
+.metric-tile{
+  background:var(--s1);border:1px solid var(--border);border-radius:8px;
+  padding:9px 10px;text-align:center;position:relative;overflow:hidden;
+}
+.metric-tile::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--border);transition:background .3s,width .3s;
+}
+.metric-tile.active::after{background:var(--cyan);}
+.metric-tile.done::after{background:var(--green);}
+.mt-num{
+  font-family:'Oxanium',monospace;font-size:1.25rem;font-weight:800;
+  color:var(--amber);line-height:1;margin-bottom:3px;transition:color .3s;
+}
+.mt-num.c{color:var(--cyan);}
+.mt-num.g{color:var(--green);}
+.mt-num.p{color:var(--purple);}
+.mt-num.t{color:var(--teal);}
+.mt-lbl{font-size:.58rem;color:var(--dim);line-height:1.2;}
+
+/* Execution stats */
+.exec-stats{
+  padding:8px 12px;font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;color:var(--dim);border-top:1px solid var(--border);
+}
+.exec-stat-row{display:flex;justify-content:space-between;padding:2px 0;}
+.exec-stat-row .v{color:var(--text2);}
+
+/* Key manager */
+.key-input-row{display:flex;gap:6px;margin-bottom:6px;}
+.key-input{
+  flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:7px;
+  padding:6px 9px;font-family:'JetBrains Mono',monospace;font-size:.65rem;
+  color:var(--text);outline:none;transition:border-color .15s;
+}
+.key-input:focus{border-color:var(--amber);}
+.key-input::placeholder{color:var(--fade);}
+.btn-add-key{
+  background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber);
+  border-radius:7px;padding:6px 10px;font-size:.7rem;cursor:pointer;
+  transition:all .15s;font-weight:600;white-space:nowrap;
+}
+.btn-add-key:hover{background:var(--amber);color:#fff;}
+.key-pill{
+  display:flex;align-items:center;gap:6px;background:var(--s1);
+  border:1px solid var(--border);border-radius:6px;padding:4px 8px;
+  margin-bottom:3px;font-family:'JetBrains Mono',monospace;font-size:.62rem;
+}
+.key-text{flex:1;color:var(--text2);}
+.key-usage{color:var(--dim);font-size:.58rem;}
+.key-health{color:var(--green);font-size:.58rem;}
+.key-health.warn{color:var(--yellow);}
+.key-health.err{color:var(--red);}
+.key-del{
+  color:var(--fade);cursor:pointer;padding:0 2px;transition:color .15s;
+  font-weight:bold;
+}
+.key-del:hover{color:var(--red);}
+.key-type-label{
+  font-family:'Oxanium',monospace;font-size:.55rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;
+  display:flex;align-items:center;gap:5px;
+}
+.key-type-label.groq{color:var(--purple);}
+.key-type-label.serper{color:var(--cyan);}
+.key-sep{height:8px;}
+
+/* ═══════════════════ MAIN ═══════════════════ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* Tab Bar */
+.tabbar{
+  display:flex;align-items:center;background:rgba(8,13,22,.95);
+  border-bottom:1px solid var(--border);padding:0 16px;flex-shrink:0;
+  gap:2px;
+}
+.tab{
+  padding:11px 14px;font-family:'Oxanium',monospace;font-size:.63rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;
+  transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:6px;
+}
+.tab:hover{color:var(--text2);}
+.tab.active{color:var(--amber);border-bottom-color:var(--amber);}
+.tab .tab-count{
+  font-size:.55rem;background:var(--s2);border:1px solid var(--border);
+  padding:1px 5px;border-radius:8px;color:var(--dim);min-width:20px;text-align:center;
+}
+.tab.active .tab-count{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber);}
+.tab-actions{margin-left:auto;display:flex;gap:7px;align-items:center;}
+.btn-sm{
+  padding:5px 12px;border-radius:7px;font-family:'Oxanium',monospace;
+  font-size:.6rem;font-weight:700;letter-spacing:.05em;cursor:pointer;
+  transition:all .15s;border:none;
+}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--dim);}
+.btn-ghost:hover{border-color:var(--amber);color:var(--amber);}
+.btn-run-main{
+  background:linear-gradient(135deg,#c45208,var(--amber));
+  color:#fff;box-shadow:0 2px 12px rgba(249,115,22,.3);font-size:.66rem;
+}
+.btn-run-main:hover{box-shadow:0 4px 20px rgba(249,115,22,.5);transform:translateY(-1px);}
+.btn-run-main:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-pause{background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber);}
+.btn-pause:hover{background:var(--amber);color:#fff;}
+.btn-stop{background:var(--red-bg);border:1px solid var(--red-bd);color:var(--red);}
+.btn-stop:hover{background:var(--red);color:#fff;}
+.btn-phase3{background:linear-gradient(135deg,#3730a3,var(--indigo));color:#fff;}
+.btn-phase3:hover{box-shadow:0 4px 14px rgba(99,102,241,.4);}
+.btn-phase3:disabled{opacity:.35;cursor:not-allowed;}
+.btn-enrich{
+  background:var(--teal-bg);border:1px solid var(--teal-bd);color:var(--teal);
+}
+.btn-enrich:hover{background:var(--teal);color:#fff;}
+
+/* Tab content */
+.tab-content{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.tab-pane{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.tab-pane.active{display:flex;}
+.scrollable{overflow-y:auto;flex:1;padding:18px 20px;}
+.scrollable::-webkit-scrollbar{width:3px;}
+.scrollable::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* ═══════════════════ DASHBOARD TAB ═══════════════════ */
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;}
+.dash-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;
+}
+.dash-card-h{
+  padding:9px 13px;background:var(--s2);border-bottom:1px solid var(--border);
+  font-family:'Oxanium',monospace;font-size:.62rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:7px;
+}
+.dash-card-b{padding:12px 14px;}
+
+/* Persona readout */
+.persona-readout{
+  background:var(--s0);border:1px solid var(--border);border-radius:8px;
+  padding:10px 12px;margin-bottom:10px;
+}
+.pr-title{
+  font-family:'Oxanium',monospace;font-size:.58rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:6px;
+}
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.pr-item{
+  display:flex;align-items:center;gap:6px;font-size:.68rem;color:var(--text2);
+}
+.pr-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.pr-dot.idea{background:var(--red);}
+.pr-dot.mvp{background:var(--yellow);}
+.pr-dot.early{background:var(--amber);}
+.pr-dot.growth{background:var(--green);}
+.pr-dot.scale{background:var(--cyan);}
+
+/* Archetype targets */
+.arch-target{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;
+  border-radius:8px;margin-bottom:6px;border:1px solid var(--border);
+  background:var(--s0);transition:border-color .15s;cursor:default;
+}
+.arch-target:hover{border-color:var(--border2);}
+.arch-pri-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+}
+.arch-pri-dot.P{background:var(--green);}
+.arch-pri-dot.S{background:var(--amber);}
+.arch-pri-dot.T{background:var(--purple);}
+.arch-target-name{font-size:.76rem;font-weight:500;flex:1;}
+.arch-target-est{
+  font-family:'Oxanium',monospace;font-size:.62rem;color:var(--amber2);
+  background:var(--amber-bg);border:1px solid var(--amber-bd);
+  padding:2px 7px;border-radius:8px;
+}
+
+/* Signal category legend */
+.sig-legend{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.sig-row{
+  display:flex;align-items:center;gap:7px;padding:5px 8px;
+  border-radius:6px;background:var(--s0);border:1px solid var(--border);
+}
+.sig-badge{
+  font-family:'Oxanium',monospace;font-size:.56rem;font-weight:800;
+  width:18px;height:18px;border-radius:4px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;
+}
+.sig-label{font-size:.65rem;color:var(--text2);}
+
+/* Ready state */
+.ready-panel{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:16px;padding:40px;text-align:center;
+}
+.ready-orbit{
+  position:relative;width:90px;height:90px;margin-bottom:6px;
+}
+.ready-orbit .core{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:2rem;z-index:2;
+}
+.ready-orbit::before{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  border:1px solid var(--amber-bd);animation:orbit1 8s linear infinite;
+}
+.ready-orbit::after{
+  content:'';position:absolute;inset:-12px;border-radius:50%;
+  border:1px dashed var(--border2);animation:orbit1 14s linear infinite reverse;
+}
+@keyframes orbit1{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.ready-title{font-family:'Oxanium',monospace;font-size:1.2rem;font-weight:800;color:var(--text);}
+.ready-sub{font-size:.78rem;color:var(--text2);line-height:1.65;max-width:420px;}
+.config-checklist{
+  width:100%;max-width:400px;display:flex;flex-direction:column;gap:5px;
+}
+.cfg-check{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  background:var(--s1);border:1px solid var(--border);border-radius:8px;
+  font-size:.74rem;
+}
+.cfg-check .ck{width:16px;height:16px;border-radius:50%;border:1.5px solid;
+  display:flex;align-items:center;justify-content:center;font-size:.55rem;flex-shrink:0;}
+.cfg-check.ok .ck{border-color:var(--green);color:var(--green);background:var(--green-bg);}
+.cfg-check.warn .ck{border-color:var(--yellow);color:var(--yellow);}
+.cfg-check.err .ck{border-color:var(--red);color:var(--red);background:var(--red-bg);}
+.cfg-check.ok{color:var(--text);}
+.cfg-check.warn{color:var(--yellow);}
+.cfg-check.err{color:var(--text2);}
+.btn-execute{
+  background:linear-gradient(135deg,#c45208,var(--amber));
+  color:#fff;border:none;padding:14px 52px;border-radius:12px;
+  font-family:'Oxanium',monospace;font-size:.9rem;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;box-shadow:0 4px 28px rgba(249,115,22,.3);
+}
+.btn-execute:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(249,115,22,.45);}
+.btn-execute:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-enrich-standalone{
+  background:linear-gradient(135deg,#0f766e,var(--teal));
+  color:#fff;border:none;padding:12px 36px;border-radius:10px;
+  font-family:'Oxanium',monospace;font-size:.8rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
+  transition:all .2s;box-shadow:0 2px 16px rgba(20,184,166,.25);
+}
+.btn-enrich-standalone:hover{transform:translateY(-1px);box-shadow:0 4px 24px rgba(20,184,166,.4);}
+.btn-back{
+  background:transparent;border:1px solid var(--border2);color:var(--dim);
+  padding:9px 20px;border-radius:9px;font-family:'Oxanium',monospace;
+  font-size:.7rem;font-weight:700;letter-spacing:.07em;cursor:pointer;
+}
+.btn-back:hover{border-color:var(--text2);color:var(--text2);}
+.no-data-panel{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;padding:60px 40px;text-align:center;
+}
+.no-data-icon{font-size:2.5rem;opacity:.4;}
+.no-data-title{font-family:'Oxanium',monospace;font-size:1.1rem;font-weight:700;color:var(--text2);}
+.no-data-sub{font-size:.78rem;color:var(--dim);max-width:320px;line-height:1.6;}
+
+/* ═══════════════════ LOG TAB ═══════════════════ */
+.log-terminal{
+  flex:1;background:var(--s0);font-family:'JetBrains Mono',monospace;
+  font-size:.69rem;line-height:1.75;padding:14px 16px;overflow-y:auto;
+}
+.log-terminal::-webkit-scrollbar{width:3px;}
+.log-terminal::-webkit-scrollbar-thumb{background:var(--border2);}
+.ll{display:flex;gap:8px;word-break:break-all;animation:ll-in .1s ease;}
+@keyframes ll-in{from{opacity:0;transform:translateX(-4px);}to{opacity:1;transform:none;}}
+.lt{color:var(--fade);flex-shrink:0;user-select:none;font-size:.63rem;}
+.lm{flex:1;}
+.l-hd .lm{color:var(--amber2);font-weight:600;}
+.l-step .lm{color:var(--cyan);}
+.l-ok .lm{color:var(--green);}
+.l-warn .lm{color:var(--yellow);}
+.l-err .lm{color:var(--red);}
+.l-data .lm{color:var(--purple);}
+.l-api .lm{color:var(--amber);}
+.l-info .lm{color:var(--text2);}
+.l-sep .lm{color:var(--border2);}
+.l-dim .lm{color:var(--dim);padding-left:12px;}
+.l-result .lm{color:var(--text);padding-left:12px;}
+.l-signal .lm{color:var(--pink);padding-left:12px;}
+.l-enrich .lm{color:var(--teal);padding-left:12px;}
+.l-intel .lm{color:var(--indigo);padding-left:12px;}
+.log-bottom-bar{
+  padding:7px 14px;background:var(--s0);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+  font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--dim);
+}
+.cursor-blink{
+  display:inline-block;width:6px;height:11px;background:var(--cyan);
+  vertical-align:middle;animation:cur .9s step-end infinite;margin-left:2px;
+}
+@keyframes cur{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* ═══════════════════ DORKS TAB ═══════════════════ */
+.dorks-filter-bar{
+  padding:9px 16px;background:var(--s0);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap;
+}
+.filter-btn{
+  padding:4px 10px;border-radius:16px;font-family:'Oxanium',monospace;
+  font-size:.6rem;font-weight:700;letter-spacing:.06em;cursor:pointer;
+  border:1px solid var(--border2);color:var(--dim);background:transparent;
+  transition:all .12s;
+}
+.filter-btn:hover{border-color:var(--amber);color:var(--amber);}
+.filter-btn.active{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber);}
+.filter-input{
+  background:var(--s1);border:1px solid var(--border);border-radius:7px;
+  padding:5px 10px;font-family:'JetBrains Mono',monospace;font-size:.65rem;
+  color:var(--text);outline:none;width:200px;
+}
+.filter-input:focus{border-color:var(--amber);}
+.filter-input::placeholder{color:var(--fade);}
+.dorks-count{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--dim);}
+
+.dorks-list{overflow-y:auto;flex:1;padding:12px 14px;}
+.dorks-list::-webkit-scrollbar{width:3px;}
+.dorks-list::-webkit-scrollbar-thumb{background:var(--border2);}
+.dork-cat-section{margin-bottom:16px;}
+.dork-cat-head{
+  display:flex;align-items:center;gap:8px;margin-bottom:7px;
+  padding:0 2px;cursor:pointer;
+}
+.dork-cat-badge{
+  font-family:'Oxanium',monospace;font-size:.58rem;font-weight:800;
+  width:22px;height:22px;border-radius:5px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;
+}
+.dork-cat-title{font-family:'Oxanium',monospace;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;}
+.dork-cat-count{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim);background:var(--s2);padding:1px 7px;border-radius:8px;}
+.dork-cat-toggle{font-size:.6rem;color:var(--fade);margin-left:auto;}
+.dork-items{display:flex;flex-direction:column;gap:2px;}
+.dork-item{
+  display:flex;align-items:center;gap:8px;padding:6px 10px;
+  background:var(--s0);border:1px solid var(--border);border-radius:6px;
+  font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--text2);
+  cursor:pointer;transition:all .12s;
+}
+.dork-item:hover{border-color:var(--amber-bd);color:var(--text);}
+.dork-item.executed{border-color:var(--green-bd);background:var(--green-bg);}
+.dork-item.executed .dork-text{color:var(--green);}
+.dork-item.executing{border-color:var(--cyan-bd);background:var(--cyan-bg);animation:exec-pulse 1s ease infinite;}
+@keyframes exec-pulse{0%,100%{opacity:1;}50%{opacity:.7;}}
+.dork-text{flex:1;word-break:break-all;}
+.dork-meta{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+.dork-sig{font-size:.55rem;padding:1px 5px;border-radius:6px;background:var(--s2);border:1px solid var(--border);color:var(--dim);}
+.dork-sig.pain{background:var(--red-bg);border-color:var(--red-bd);color:var(--red);}
+.dork-sig.change{background:var(--yellow-bg);border-color:var(--yellow-bd);color:var(--yellow);}
+.dork-sig.intent{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.dork-sig.community{background:var(--purple-bg);border-color:var(--purple-bd);color:var(--purple);}
+.dork-status{font-size:.58rem;flex-shrink:0;color:var(--fade);}
+.dork-item.executed .dork-status{color:var(--green);}
+.dork-copy-btn{
+  flex-shrink:0;font-size:.58rem;color:var(--amber);opacity:0;transition:opacity .12s;
+}
+.dork-item:hover .dork-copy-btn{opacity:1;}
+
+/* ═══════════════════ RESULTS TAB ═══════════════════ */
+.results-toolbar{
+  padding:8px 14px;background:var(--s0);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;
+}
+.sort-select{
+  background:var(--s1);border:1px solid var(--border);border-radius:6px;
+  padding:4px 8px;font-family:'JetBrains Mono',monospace;font-size:.63rem;
+  color:var(--text2);outline:none;cursor:pointer;
+}
+.arch-filter-btns{display:flex;gap:4px;}
+.af-btn{
+  padding:3px 9px;border-radius:12px;font-family:'Oxanium',monospace;
+  font-size:.58rem;font-weight:700;letter-spacing:.06em;cursor:pointer;
+  border:1px solid var(--border2);color:var(--dim);background:transparent;
+  transition:all .12s;text-transform:uppercase;
+}
+.af-btn.all.active,.af-btn.all:hover{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber);}
+.af-btn.prim.active,.af-btn.prim:hover{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.af-btn.sec.active,.af-btn.sec:hover{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber2);}
+.af-btn.tert.active,.af-btn.tert:hover{background:var(--purple-bg);border-color:var(--purple-bd);color:var(--purple);}
+.score-threshold{
+  display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;
+  font-size:.63rem;color:var(--dim);margin-left:auto;
+}
+.score-threshold input[type=range]{width:80px;accent-color:var(--amber);}
+.results-stats{
+  display:flex;align-items:center;gap:14px;
+  font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--dim);
+  padding:5px 14px;background:var(--s1);border-bottom:1px solid var(--border);
+  flex-shrink:0;flex-wrap:wrap;
+}
+.rs-stat .v{color:var(--text2);}
+.rs-stat.hi .v{color:var(--green);}
+.leads-grid{display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;padding:12px 14px;}
+.leads-grid::-webkit-scrollbar{width:3px;}
+.leads-grid::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* Lead Card */
+.lead-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;transition:border-color .15s,box-shadow .2s;
+  animation:lead-in .25s ease forwards;
+}
+.lead-card:hover{border-color:var(--border2);box-shadow:0 4px 20px rgba(0,0,0,.3);}
+.lead-card.primary-match{border-left:3px solid var(--green);}
+.lead-card.secondary-match{border-left:3px solid var(--amber);}
+.lead-card.tertiary-match{border-left:3px solid var(--purple);}
+.lead-card.enriched{border:1px solid var(--teal-bd);box-shadow:0 0 12px rgba(20,184,166,.08);}
+.lead-card-top{
+  padding:10px 14px;display:flex;align-items:center;gap:10px;
+  cursor:pointer;
+}
+.lead-domain{font-family:'Oxanium',monospace;font-size:.85rem;font-weight:700;color:var(--text);flex:1;}
+.lead-score-wrap{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.lead-score-num{
+  font-family:'Oxanium',monospace;font-size:.85rem;font-weight:800;
+  min-width:32px;text-align:right;
+}
+.score-90{color:var(--green);}
+.score-70{color:var(--amber2);}
+.score-50{color:var(--yellow);}
+.score-lo{color:var(--text2);}
+.lead-score-bar{width:60px;height:4px;background:var(--s3);border-radius:2px;overflow:hidden;}
+.lead-score-fill{height:100%;border-radius:2px;transition:width .5s ease;}
+.fill-90{background:linear-gradient(90deg,var(--cyan),var(--green));}
+.fill-70{background:linear-gradient(90deg,var(--amber),var(--amber2));}
+.fill-50{background:var(--yellow);}
+.fill-lo{background:var(--dim);}
+.lead-card-meta{
+  padding:0 14px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.match-badge{
+  font-family:'Oxanium',monospace;font-size:.56rem;font-weight:800;
+  letter-spacing:.08em;padding:2px 7px;border-radius:10px;text-transform:uppercase;
+}
+.mb-primary{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);}
+.mb-secondary{background:var(--amber-bg);color:var(--amber2);border:1px solid var(--amber-bd);}
+.mb-tertiary{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-bd);}
+.enrich-badge{
+  font-family:'Oxanium',monospace;font-size:.55rem;font-weight:700;
+  padding:1px 6px;border-radius:8px;background:var(--teal-bg);
+  border:1px solid var(--teal-bd);color:var(--teal);
+}
+.signal-pill{
+  font-size:.6rem;padding:2px 6px;border-radius:8px;
+  background:var(--s2);border:1px solid var(--border);color:var(--dim);
+}
+.signal-pill.hiring{background:var(--cyan-bg);border-color:var(--cyan-bd);color:var(--cyan);}
+.signal-pill.funding{background:var(--green-bg);border-color:var(--green-bd);color:var(--green);}
+.signal-pill.email{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber2);}
+.signal-pill.dm{background:var(--purple-bg);border-color:var(--purple-bd);color:var(--purple);}
+.signal-pill.growth{background:var(--yellow-bg);border-color:var(--yellow-bd);color:var(--yellow);}
+.signal-pill.pain{background:var(--red-bg);border-color:var(--red-bd);color:var(--red);}
+.signal-pill.competitor{background:var(--pink-bg);border-color:var(--pink-bd);color:var(--pink);}
+.lead-card-detail{
+  border-top:1px solid var(--border);padding:10px 14px;display:none;
+}
+.lead-card-detail.open{display:block;}
+.detail-snippet{
+  font-size:.72rem;color:var(--text2);line-height:1.55;margin-bottom:9px;
+  padding:8px 10px;background:var(--s0);border-radius:7px;
+  border:1px solid var(--border);font-style:italic;
+}
+.detail-row{display:flex;gap:8px;margin-bottom:5px;font-size:.7rem;}
+.detail-label{color:var(--dim);flex-shrink:0;width:90px;}
+.detail-val{color:var(--text2);flex:1;word-break:break-all;}
+.detail-val.em{color:var(--amber2);font-weight:500;}
+.detail-val.cyan{color:var(--cyan);}
+.detail-val.teal{color:var(--teal);font-weight:500;}
+
+/* Enrichment section */
+.enrich-section{
+  background:var(--teal-bg);border:1px solid var(--teal-bd);border-radius:7px;
+  padding:10px 12px;margin-top:8px;margin-bottom:8px;
+}
+.enrich-title{
+  font-family:'Oxanium',monospace;font-size:.58rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--teal);margin-bottom:8px;
+}
+.enrich-row{
+  display:flex;gap:8px;margin-bottom:4px;font-size:.68rem;
+}
+.enrich-row .label{color:var(--dim);flex-shrink:0;width:80px;}
+.enrich-row .val{color:var(--text2);flex:1;}
+.enrich-row .val.conf-high{color:var(--green);font-weight:500;}
+.enrich-row .val.conf-med{color:var(--yellow);font-weight:500;}
+.enrich-row .val.conf-low{color:var(--red);font-weight:500;}
+.email-pattern-box{
+  background:var(--s0);border:1px solid var(--border);border-radius:5px;
+  padding:5px 8px;font-family:'JetBrains Mono',monospace;font-size:.62rem;
+  color:var(--text2);margin-top:4px;
+}
+
+/* Why Now Intelligence */
+.why-now-box{
+  background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:7px;
+  padding:10px 12px;font-size:.74rem;color:var(--amber2);margin-top:8px;line-height:1.6;
+}
+.why-now-title{
+  font-family:'Oxanium',monospace;font-size:.6rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--amber);margin-bottom:5px;
+}
+.why-now-reasons{margin-bottom:6px;}
+.why-now-reasons li{margin-bottom:3px;list-style:none;padding-left:14px;position:relative;}
+.why-now-reasons li::before{content:'→';position:absolute;left:0;color:var(--amber);}
+.why-now-angle{
+  border-top:1px solid var(--amber-bd);padding-top:6px;margin-top:6px;
+  font-weight:500;color:var(--text);
+}
+.why-now-pain{
+  font-size:.68rem;color:var(--red);margin-top:4px;
+}
+
+/* Score breakdown */
+.score-breakdown{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;
+}
+.sb-item{
+  background:var(--s0);border:1px solid var(--border);border-radius:6px;
+  padding:6px 8px;text-align:center;
+}
+.sb-label{font-size:.55rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;}
+.sb-val{font-family:'Oxanium',monospace;font-size:.8rem;font-weight:700;color:var(--text);}
+.sb-val.firm{color:var(--cyan);}
+.sb-val.tech{color:var(--purple);}
+.sb-val.intent{color:var(--green);}
+
+/* Lookalike badge */
+.lookalike-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:.55rem;padding:2px 6px;border-radius:8px;
+  background:var(--indigo-bg);border:1px solid var(--indigo-bd);color:var(--indigo);
+}
+
+/* Lead actions */
+.lead-actions{
+  display:flex;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border);
+}
+.btn-lead-view{
+  flex:1;padding:6px;border-radius:6px;font-family:'Oxanium',monospace;
+  font-size:.6rem;font-weight:700;letter-spacing:.05em;cursor:pointer;
+  border:1px solid var(--border2);color:var(--text2);background:transparent;
+  transition:all .12s;text-align:center;
+}
+.btn-lead-view:hover{border-color:var(--amber);color:var(--amber);}
+.btn-lead-enrich{
+  flex:1;padding:6px;border-radius:6px;font-family:'Oxanium',monospace;
+  font-size:.6rem;font-weight:700;letter-spacing:.05em;cursor:pointer;
+  background:var(--teal-bg);border:1px solid var(--teal-bd);color:var(--teal);
+  transition:all .12s;text-align:center;
+}
+.btn-lead-enrich:hover{background:var(--teal);color:#fff;}
+.btn-lead-add{
+  flex:1;padding:6px;border-radius:6px;font-family:'Oxanium',monospace;
+  font-size:.6rem;font-weight:700;letter-spacing:.05em;cursor:pointer;
+  background:var(--green-bg);border:1px solid var(--green-bd);color:var(--green);
+  transition:all .12s;text-align:center;
+}
+.btn-lead-add:hover{background:var(--green);color:#fff;}
+.btn-lead-skip{
+  padding:6px 10px;border-radius:6px;font-family:'Oxanium',monospace;
+  font-size:.6rem;font-weight:700;cursor:pointer;
+  background:var(--red-bg);border:1px solid var(--red-bd);color:var(--red);
+  transition:all .12s;
+}
+.btn-lead-skip:hover{background:var(--red);color:#fff;}
+.no-leads-msg{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:40px;color:var(--dim);font-size:.78rem;text-align:center;
+}
+
+/* Enrichment overlay for batch */
+.enrich-overlay{
+  position:fixed;inset:0;background:rgba(6,10,15,.85);backdrop-filter:blur(4px);
+  z-index:500;display:none;align-items:center;justify-content:center;
+}
+.enrich-overlay.active{display:flex;}
+.enrich-modal{
+  background:var(--s1);border:1px solid var(--border);border-radius:12px;
+  padding:24px 28px;max-width:420px;width:90%;text-align:center;
+}
+.enrich-modal-title{
+  font-family:'Oxanium',monospace;font-size:1rem;font-weight:700;color:var(--teal);margin-bottom:8px;
+}
+.enrich-modal-sub{
+  font-size:.78rem;color:var(--text2);line-height:1.6;margin-bottom:16px;
+}
+.enrich-progress-bar{
+  height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin:12px 0;
+}
+.enrich-progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--teal),var(--cyan));
+  transition:width .3s;width:0%;
+}
+.enrich-modal-stats{
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--dim);
+  display:flex;justify-content:space-between;
+}
+
+/* Progress bar */
+.exec-progress-bar{
+  height:2px;background:var(--border);flex-shrink:0;overflow:hidden;
+}
+.exec-progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--cyan),var(--amber));
+  transition:width .3s;width:0%;
+}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:22px;right:22px;background:var(--s3);
+  border:1px solid var(--border2);border-radius:9px;padding:9px 16px;
+  font-size:.75rem;color:var(--text);z-index:999;opacity:0;
+  transition:opacity .2s;pointer-events:none;
+  font-family:'JetBrains Mono',monospace;
+}
+.toast.show{opacity:1;}
+
+/* Empty state for tabs */
+.empty-tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;flex:1;color:var(--dim);font-size:.78rem;text-align:center;
+}
+.empty-tab-icon{font-size:1.8rem;opacity:.3;}
+
+.hidden{display:none!important;}
+.spin{display:inline-block;width:10px;height:10px;border:1.5px solid var(--border2);border-top-color:var(--cyan);border-radius:50%;animation:sp .7s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+
+@media(max-width:900px){
+  .sidebar{display:none;}
+  .dash-grid{grid-template-columns:1fr 1fr;}
+  .pipe-mini{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ TOP BAR ═══════════════════ -->
+<div class="topbar">
+  <span class="logo">LeadForge</span>
+  <div class="vsep"></div>
+  <span class="phase-pill">Phase 2 — Signal Hunter</span>
+  <div class="pipe-mini">
+    <div class="pm-step done" id="pm-p1"><div class="pm-dot"></div>P1 Loaded</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-persona"><div class="pm-dot"></div>Persona</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-gen"><div class="pm-dot"></div>Generate</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-exec"><div class="pm-dot"></div>Execute</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-enrich"><div class="pm-dot"></div>Enrich</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-intel"><div class="pm-dot"></div>Intel</div>
+    <span class="pm-arrow">›</span>
+    <div class="pm-step" id="pm-done"><div class="pm-dot"></div>Leads</div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-status">
+      <div class="sdot idle" id="sdot"></div>
+      <span id="status-txt">Awaiting execution</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LAYOUT ═══════════════════ -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+
+    <!-- Phase 1 Brief -->
+    <div class="sb-sec">
+      <div class="sb-sec-head" onclick="toggleSbSec(this)">📋 Phase 1 Brief <span>▾</span></div>
+      <div class="sb-sec-body" id="sb-brief">
+        <div style="font-size:.65rem;color:var(--dim);text-align:center;padding:8px 0;">Loading...</div>
+      </div>
+    </div>
+
+    <!-- Persona Engine -->
+    <div class="sb-sec">
+      <div class="sb-sec-head" onclick="toggleSbSec(this)">🧠 Persona Model <span>▾</span></div>
+      <div class="sb-sec-body" id="sb-persona">
+        <div style="font-size:.65rem;color:var(--dim);text-align:center;padding:8px 0;">Run analysis to derive persona</div>
+      </div>
+    </div>
+
+    <!-- Live Metrics -->
+    <div class="sb-sec">
+      <div class="sb-sec-head" onclick="toggleSbSec(this)">📊 Live Metrics <span>▾</span></div>
+      <div class="metric-grid">
+        <div class="metric-tile" id="mt-dorks"><div class="mt-num" id="mv-dorks">0</div><div class="mt-lbl">Dorks</div></div>
+        <div class="metric-tile" id="mt-searches"><div class="mt-num c" id="mv-searches">0</div><div class="mt-lbl">Searches</div></div>
+        <div class="metric-tile" id="mt-urls"><div class="mt-num" id="mv-urls">0</div><div class="mt-lbl">URLs</div></div>
+        <div class="metric-tile" id="mt-leads"><div class="mt-num g" id="mv-leads">0</div><div class="mt-lbl">Leads</div></div>
+        <div class="metric-tile" id="mt-enriched"><div class="mt-num t" id="mv-enriched">0</div><div class="mt-lbl">Enriched</div></div>
+        <div class="metric-tile" id="mt-signals"><div class="mt-num c" id="mv-signals">0</div><div class="mt-lbl">Signals</div></div>
+      </div>
+      <div class="exec-stats">
+        <div class="exec-stat-row"><span>Queue</span><span class="v" id="ev-queue">0 / 0</span></div>
+        <div class="exec-stat-row"><span>Running</span><span class="v" id="ev-running">0</span></div>
+        <div class="exec-stat-row"><span>Filtered out</span><span class="v" id="ev-filtered">0</span></div>
+        <div class="exec-stat-row"><span>Enrichment queue</span><span class="v" id="ev-enrich-q">0</span></div>
+        <div class="exec-stat-row"><span>Elapsed</span><span class="v" id="ev-elapsed">0s</span></div>
+        <div class="exec-stat-row"><span>Rate</span><span class="v" id="ev-rate">—</span></div>
+      </div>
+    </div>
+
+    <!-- API Keys -->
+    <div class="sb-sec">
+      <div class="sb-sec-head" onclick="toggleSbSec(this)">🔑 API Keys <span>▾</span></div>
+      <div class="sb-sec-body">
+        <div class="key-type-label groq">⚡ Groq Keys</div>
+        <div id="groq-keys-list"></div>
+        <div class="key-input-row">
+          <input type="password" class="key-input" id="groq-key-inp" placeholder="gsk_...">
+          <button class="btn-add-key" onclick="addGroqKey()">+ Add</button>
+        </div>
+        <div class="key-sep"></div>
+        <div class="key-type-label serper">🔍 Serper Keys</div>
+        <div id="serper-keys-list"></div>
+        <div class="key-input-row">
+          <input type="password" class="key-input" id="serper-key-inp" placeholder="Serper API key...">
+          <button class="btn-add-key" onclick="addSerperKey()">+ Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Execution Config -->
+    <div class="sb-sec">
+      <div class="sb-sec-head" onclick="toggleSbSec(this)">⚙ Execution Config <span>▾</span></div>
+      <div class="sb-sec-body">
+        <div class="sb-row"><span class="sb-k">Concurrency</span>
+          <select id="cfg-concurrency" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.65rem;">
+            <option value="2">2 parallel</option>
+            <option value="3">3 parallel</option>
+            <option value="4" selected>4 parallel</option>
+            <option value="6">6 parallel</option>
+          </select>
+        </div>
+        <div class="sb-row"><span class="sb-k">Results/dork</span>
+          <select id="cfg-results" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.65rem;">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="15">15</option>
+          </select>
+        </div>
+        <div class="sb-row"><span class="sb-k">Min score</span>
+          <input type="number" id="cfg-min-score" value="40" min="0" max="100"
+            style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.65rem;width:55px;text-align:right;">
+        </div>
+        <div class="sb-row"><span class="sb-k">Delay (ms)</span>
+          <input type="number" id="cfg-delay" value="400" min="0" max="5000"
+            style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.65rem;width:65px;text-align:right;">
+        </div>
+        <div class="sb-row"><span class="sb-k">Enrichment depth</span>
+          <select id="cfg-enrich" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.65rem;">
+            <option value="none">None (skip)</option>
+            <option value="light" selected>Light (fast)</option>
+            <option value="deep">Deep (slow, thorough)</option>
+          </select>
+        </div>
+        <div class="sb-row"><span class="sb-k">Intel generation</span>
+          <select id="cfg-intel" style="background:var(--s2);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:2px 5px;font-size:.65rem;">
+            <option value="none">None</option>
+            <option value="basic" selected>Basic (fast)</option>
+            <option value="deep">Deep (AI-powered)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /sidebar -->
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="exec-progress-bar"><div class="exec-progress-fill" id="exec-prog"></div></div>
+
+    <!-- Tab Bar -->
+    <div class="tabbar">
+      <div class="tab active" data-tab="dash" onclick="switchTab('dash')">🏠 Dashboard</div>
+      <div class="tab" data-tab="log" onclick="switchTab('log')">▶ Log <span class="tab-count" id="tc-log">0</span></div>
+      <div class="tab" data-tab="dorks" onclick="switchTab('dorks')">🔎 Dorks <span class="tab-count" id="tc-dorks">0</span></div>
+      <div class="tab" data-tab="results" onclick="switchTab('results')">✦ Leads <span class="tab-count" id="tc-results">0</span></div>
+      <div class="tab-actions" id="tab-actions">
+        <button class="btn-sm btn-ghost" onclick="copyAllDorks()" id="btn-copy-dorks" disabled>Copy Dorks</button>
+        <button class="btn-sm btn-ghost" onclick="exportLeads()" id="btn-export" disabled>Export CSV</button>
+        <button class="btn-sm btn-enrich hidden" id="btn-enrich" onclick="startBatchEnrichment()">🔮 Enrich All</button>
+        <button class="btn-sm btn-pause hidden" id="btn-pause" onclick="togglePause()">Pause</button>
+        <button class="btn-sm btn-stop hidden" id="btn-stop" onclick="stopExecution()">Stop</button>
+        <button class="btn-sm btn-phase3" id="btn-p3" onclick="goPhase3()" disabled>Phase 3 →</button>
+      </div>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+
+      <!-- DASHBOARD -->
+      <div class="tab-pane active" id="tab-dash">
+        <div class="scrollable" id="dash-content">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div class="tab-pane" id="tab-log">
+        <div class="log-terminal" id="log-term"></div>
+        <div class="log-bottom-bar">
+          <span id="log-count-txt">0 events</span>
+          <span id="log-cursor-wrap"><span class="cursor-blink" id="log-cursor"></span></span>
+        </div>
+      </div>
+
+      <!-- DORKS -->
+      <div class="tab-pane" id="tab-dorks">
+        <div class="dorks-filter-bar">
+          <button class="filter-btn active" data-cat="ALL" onclick="filterDorkCat(this,'ALL')">All</button>
+          <button class="filter-btn" data-cat="A" onclick="filterDorkCat(this,'A')">A: Companies</button>
+          <button class="filter-btn" data-cat="B" onclick="filterDorkCat(this,'B')">B: Directories</button>
+          <button class="filter-btn" data-cat="C" onclick="filterDorkCat(this,'C')">C: LinkedIn</button>
+          <button class="filter-btn" data-cat="D" onclick="filterDorkCat(this,'D')">D: Jobs</button>
+          <button class="filter-btn" data-cat="E" onclick="filterDorkCat(this,'E')">E: Press</button>
+          <button class="filter-btn" data-cat="F" onclick="filterDorkCat(this,'F')">F: Stack</button>
+          <button class="filter-btn" data-cat="G" onclick="filterDorkCat(this,'G')">G: Email</button>
+          <button class="filter-btn" data-cat="H" onclick="filterDorkCat(this,'H')">H: Social</button>
+          <button class="filter-btn" data-cat="I" onclick="filterDorkCat(this,'I')">I: Events</button>
+          <button class="filter-btn" data-cat="SIGNAL" onclick="filterDorkCat(this,'SIGNAL')">⚡ Signals</button>
+          <input type="text" class="filter-input" id="dork-search-inp" placeholder="Search dorks..." oninput="renderDorksList()">
+          <span class="dorks-count" id="dorks-count-txt">0 dorks</span>
+        </div>
+        <div class="dorks-list" id="dorks-list">
+          <div class="empty-tab"><div class="empty-tab-icon">🔎</div>Run analysis to generate dorks</div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="tab-pane" id="tab-results">
+        <div class="results-toolbar">
+          <div class="arch-filter-btns">
+            <button class="af-btn all active" data-af="all" onclick="filterLeads(this,'all')">All</button>
+            <button class="af-btn prim" data-af="primary" onclick="filterLeads(this,'primary')">Primary</button>
+            <button class="af-btn sec" data-af="secondary" onclick="filterLeads(this,'secondary')">Secondary</button>
+            <button class="af-btn tert" data-af="tertiary" onclick="filterLeads(this,'tertiary')">Tertiary</button>
+          </div>
+          <select class="sort-select" id="sort-select" onchange="renderLeads()">
+            <option value="score">Sort: Score ↓</option>
+            <option value="domain">Sort: Domain A-Z</option>
+            <option value="signals">Sort: Signals ↓</option>
+            <option value="intent">Sort: Intent ↓</option>
+            <option value="enriched">Sort: Enriched first</option>
+          </select>
+          <div class="score-threshold">
+            Min score:
+            <input type="range" id="score-thresh" min="0" max="100" value="40" oninput="onScoreThresh(this)">
+            <span id="score-thresh-val">40</span>
+          </div>
+        </div>
+        <div class="results-stats" id="results-stats"></div>
+        <div class="leads-grid" id="leads-grid">
+          <div class="empty-tab"><div class="empty-tab-icon">✦</div>Execute searches to discover leads</div>
+        </div>
+      </div>
+
+    </div><!-- /tab-content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- Enrichment Overlay -->
+<div class="enrich-overlay" id="enrich-overlay">
+  <div class="enrich-modal">
+    <div class="enrich-modal-title">🔮 Waterfall Enrichment</div>
+    <div class="enrich-modal-sub">Running multi-stage enrichment across your qualified leads. This may take several minutes for deep mode.</div>
+    <div class="enrich-progress-bar"><div class="enrich-progress-fill" id="enrich-prog"></div></div>
+    <div class="enrich-modal-stats">
+      <span id="enrich-stat-done">0 done</span>
+      <span id="enrich-stat-total">0 total</span>
+    </div>
+    <div style="margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim);" id="enrich-current">Initializing...</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     JAVASCRIPT ENGINE — COMPLETE
+     Segment 2: Waterfall Enrichment, AI Intelligence, Phase 3 Handoff
+══════════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ─────────────────────────────────────────────
+// CONSTANTS
+// ─────────────────────────────────────────────
+const SERPER_ENDPOINT   = 'https://google.serper.dev/search';
+const GROQ_ENDPOINT     = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODEL        = 'llama-3.3-70b-versatile';
+const MAX_TOTAL_DORKS   = 150;
+const MAX_LEADS_STORED  = 1000;
+const MAX_RAW_URLS      = 5000;
+
+const SIGNAL_TYPES = {
+  PAIN:     { label: 'Pain',     color: '#f87171', bg: 'rgba(248,113,113,.10)' },
+  CHANGE:   { label: 'Change',   color: '#fbbf24', bg: 'rgba(251,191,36,.10)' },
+  INTENT:   { label: 'Intent',   color: '#4ade80', bg: 'rgba(74,222,128,.10)' },
+  COMMUNITY:{ label: 'Community',color: '#a78bfa', bg: 'rgba(167,139,250,.10)' },
+  STATIC:   { label: 'Static',   color: '#7a9cb8', bg: 'rgba(122,156,184,.10)' },
+};
+
+const CAT_META = {
+  A: { label:'Direct Companies',    color:'#f97316', bg:'rgba(249,115,22,.12)' },
+  B: { label:'Directory Listings',  color:'#22d3ee', bg:'rgba(34,211,238,.10)' },
+  C: { label:'LinkedIn Profiles',   color:'#0a8fd4', bg:'rgba(10,143,212,.10)' },
+  D: { label:'Job Postings',        color:'#4ade80', bg:'rgba(74,222,128,.10)' },
+  E: { label:'Press / News',        color:'#fbbf24', bg:'rgba(251,191,36,.10)' },
+  F: { label:'Technical Stack',     color:'#a78bfa', bg:'rgba(167,139,250,.10)' },
+  G: { label:'Email Patterns',      color:'#fb923c', bg:'rgba(251,146,60,.10)' },
+  H: { label:'Social Signals',      color:'#f472b6', bg:'rgba(244,114,182,.10)' },
+  I: { label:'Event Attendees',     color:'#34d399', bg:'rgba(52,211,153,.10)' },
+};
+
+const JUNK_DOMAINS = new Set([
+  'reddit.com','wikipedia.org','twitter.com','x.com','facebook.com','instagram.com',
+  'youtube.com','tiktok.com','github.com','gitlab.com','stackoverflow.com',
+  'medium.com','substack.com','quora.com','yelp.com','tripadvisor.com',
+  'glassdoor.com','indeed.com','ziprecruiter.com','monster.com','careerbuilder.com',
+  'dice.com','lever.co','greenhouse.io','workday.com','bamboohr.com',
+  'clutch.co','g2.com','capterra.com','getapp.com','softwareadvice.com','trustpilot.com',
+  'crunchbase.com','angellist.co','pitchbook.com','techcrunch.com','venturebeat.com',
+  'forbes.com','businessinsider.com','inc.com','entrepreneur.com','fastcompany.com',
+  'wsj.com','nytimes.com','bloomberg.com','reuters.com','wired.com','theverge.com',
+  'producthunt.com','news.ycombinator.com','indiehackers.com',
+  'amazon.com','ebay.com','etsy.com','walmart.com','target.com',
+  'apple.com','google.com','microsoft.com','salesforce.com','oracle.com','sap.com',
+  'hubspot.com','zendesk.com','shopify.com','stripe.com','notion.so','figma.com',
+  'slack.com','dropbox.com','twilio.com','cloudflare.com','datadog.com','snowflake.com',
+  'linkedin.com','lnkd.in',
+  'blogger.com','wordpress.com','tumblr.com','soundcloud.com','vimeo.com',
+  'dailymotion.com','flickr.com','pinterest.com','snapchat.com',
+  'meetup.com','eventbrite.com','splashthat.com',
+]);
+
+const PAIN_KEYWORDS = [
+  'frustrated','struggling','pain','challenge','problem','issue','difficult',
+  'bottleneck','inefficient','manual','workaround','hate','disappointed',
+  'limitation','missing feature','not working','broken','slow','expensive',
+  'alternative','replacement','switching','migrating','moving away',
+];
+
+const CHANGE_KEYWORDS = [
+  'hiring','new role','expanding','growing team','opened office','launched',
+  'announced','released','introduced','pivot','rebranded','merged','acquired',
+  'funding round','seed','series a','series b','raised','investment','backed by',
+];
+
+const INTENT_KEYWORDS = [
+  'looking for','seeking','need','want','searching for','evaluating',
+  'considering','comparison','vs','versus','better than','alternative to',
+  'recommendation','suggest','tool for','software for','platform for',
+];
+
+const JUNK_TITLE_PATTERNS = [
+  /apply now/i, /submit resume/i, /view all jobs/i, /open positions/i,
+  /job listing/i, /career page/i, /login/i, /sign up/i, /sign in/i,
+  /register/i, /privacy policy/i, /terms of service/i, /cookie policy/i,
+  /sitemap/i, /404/i, /page not found/i,
+];
+
+const SCORE_WEIGHTS = {
+  firmographic: 0.30,
+  technographic: 0.30,
+  intent: 0.40,
+};
+
+// Email pattern confidence levels
+const EMAIL_PATTERNS = [
+  { pattern: 'firstname@domain', example: 'john@company.com', confidence: 'high' },
+  { pattern: 'first.last@domain', example: 'john.smith@company.com', confidence: 'high' },
+  { pattern: 'firstlast@domain', example: 'johnsmith@company.com', confidence: 'medium' },
+  { pattern: 'f.last@domain', example: 'j.smith@company.com', confidence: 'medium' },
+  { pattern: 'last@domain', example: 'smith@company.com', confidence: 'low' },
+  { pattern: 'hello@domain', example: 'hello@company.com', confidence: 'low' },
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+const ST = {
+  phase1:    null,
+  persona:   null,
+  status:    'idle',
+  startTime: null,
+  apiKeys:   { groq:[], serper:[], groqIdx:0, serperIdx:0, serperUsage:{}, groqUsage:{} },
+  dorks:     { A:[],B:[],C:[],D:[],E:[],F:[],G:[],H:[],I:[], total:0 },
+  dorkMeta:  {},
+  dorkStatus:{},
+  execution: { queue:[], running:0, completed:0, paused:false, stopReq:false },
+  rawResults:[],
+  domainMap: new Map(),
+  leads:     [],
+  metrics:   { dorksGenerated:0, searchesRun:0, urlsCollected:0, urlsFiltered:0, leadsQualified:0, enriched:0, signalsFound:0, intelGenerated:0 },
+  ui:        { activeTab:'dash', activeDorkCat:'ALL', activeLeadFilter:'all', logCount:0 },
+};
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', init);
+
+function init() {
+  loadAPIKeys();
+  loadPhase1();
+  updateElapsedTimer();
+  renderSidebar();
+}
+
+function loadPhase1() {
+  try {
+    const raw = localStorage.getItem('leadforge_phase1');
+    if (!raw) { showNoDashboard(); return; }
+    ST.phase1 = JSON.parse(raw);
+    derivePersona();
+    const keysRaw = localStorage.getItem('leadforge_keys');
+    if (keysRaw) {
+      const keys = JSON.parse(keysRaw);
+      if (keys.ai_key && keys.ai_key.startsWith('gsk_') && !ST.apiKeys.groq.includes(keys.ai_key)) ST.apiKeys.groq.push(keys.ai_key);
+      if (keys.serper_key && !ST.apiKeys.serper.includes(keys.serper_key)) ST.apiKeys.serper.push(keys.serper_key);
+    }
+    if (ST.phase1.api_keys) {
+      if (ST.phase1.api_keys.groq) ST.apiKeys.groq = [...new Set([...ST.apiKeys.groq, ...(Array.isArray(ST.phase1.api_keys.groq) ? ST.phase1.api_keys.groq : [ST.phase1.api_keys.groq])])];
+      if (ST.phase1.api_keys.serper) ST.apiKeys.serper = [...new Set([...ST.apiKeys.serper, ...(Array.isArray(ST.phase1.api_keys.serper) ? ST.phase1.api_keys.serper : [ST.phase1.api_keys.serper])])];
+    }
+    saveAPIKeys();
+    renderKeyLists();
+    showReadyDashboard();
+    renderSidebar();
+    renderPersonaSidebar();
+    setPipeStep('pm-p1', 'done');
+    setPipeStep('pm-persona', 'done');
+    setStatus('idle', 'Phase 1 + Persona loaded — ready');
+  } catch(e) {
+    console.error('Failed to load Phase 1', e);
+    showNoDashboard();
+  }
+}
+
+function loadAPIKeys() {
+  try {
+    const raw = localStorage.getItem('lf_p2_keys');
+    if (raw) {
+      const k = JSON.parse(raw);
+      ST.apiKeys.groq   = k.groq   || [];
+      ST.apiKeys.serper = k.serper || [];
+    }
+  } catch(e) {}
+  renderKeyLists();
+}
+
+function saveAPIKeys() {
+  localStorage.setItem('lf_p2_keys', JSON.stringify({ groq: ST.apiKeys.groq, serper: ST.apiKeys.serper }));
+}
+
+// ─────────────────────────────────────────────
+// PERSONA ENGINE
+// ─────────────────────────────────────────────
+function derivePersona() {
+  const p1 = ST.phase1;
+  if (!p1) return;
+  const company = p1.company || '';
+  const product = p1.product || {};
+  const goals = p1.goals || {};
+  const icp = p1.icp || {};
+  const archetypes = p1.archetypes || [];
+  
+  let founderStage = 'mvp';
+  const traction = goals.traction_level || '';
+  const revenue = goals.revenue_stage || '';
+  if (traction.includes('none') || traction.includes('idea')) founderStage = 'idea';
+  else if (traction.includes('early') || traction.includes('some')) founderStage = 'early_traction';
+  else if (traction.includes('growth') || revenue.includes('scaling')) founderStage = 'growth';
+  else if (revenue.includes('mature') || traction.includes('strong')) founderStage = 'scale';
+  
+  let productMaturity = 'beta';
+  const status = product.status || '';
+  if (status.includes('concept') || status.includes('idea')) productMaturity = 'concept';
+  else if (status.includes('launched') || status.includes('live')) productMaturity = 'launched';
+  else if (status.includes('mature') || status.includes('established')) productMaturity = 'mature';
+  
+  let salesSophistication = 'basic';
+  const sales = goals.sales_sophistication || '';
+  if (sales.includes('none') || sales.includes('zero')) salesSophistication = 'none';
+  else if (sales.includes('intermediate') || sales.includes('some')) salesSophistication = 'intermediate';
+  else if (sales.includes('advanced') || sales.includes('system')) salesSophistication = 'advanced';
+  
+  let primaryHuntMode = 'signal_hunt';
+  if (founderStage === 'idea' || founderStage === 'mvp') primaryHuntMode = 'community_embed';
+  else if (salesSophistication === 'none' || salesSophistication === 'basic') primaryHuntMode = 'signal_hunt';
+  else if (productMaturity === 'mature') primaryHuntMode = 'competitor_poach';
+  
+  let riskTolerance = 'medium';
+  if (founderStage === 'idea') riskTolerance = 'high';
+  else if (founderStage === 'scale') riskTolerance = 'low';
+  
+  let idealLeadStage = 'startup';
+  const minEmp = icp.min_employees || 10;
+  if (minEmp >= 200) idealLeadStage = 'mid_market';
+  else if (minEmp >= 1000) idealLeadStage = 'enterprise';
+  else if (minEmp >= 50) idealLeadStage = 'smb';
+  
+  const communityFocus = [];
+  if (product.category === 'SaaS' || product.category === 'software') {
+    communityFocus.push('IndieHackers', 'Reddit SaaS', 'HN');
+  }
+  if (founderStage === 'idea' || founderStage === 'mvp') {
+    communityFocus.push('ProductHunt', 'Reddit startups');
+  }
+  if (icp.industries?.some(i => i.toLowerCase().includes('ecommerce') || i.toLowerCase().includes('retail'))) {
+    communityFocus.push('Shopify forums', 'BigCommerce');
+  }
+  
+  ST.persona = {
+    founderStage, productMaturity, salesSophistication, tractionLevel: traction,
+    primaryHuntMode, riskTolerance, idealLeadStage, communityFocus,
+    archetypeWeights: archetypes.reduce((acc, a) => {
+      acc[a.name] = a.priority === 'PRIMARY' ? 1.0 : a.priority === 'SECONDARY' ? 0.7 : 0.4;
+      return acc;
+    }, {}),
+  };
+  
+  log(`[PERSONA] Derived: ${founderStage} founder | ${productMaturity} product | ${salesSophistication} sales | Mode: ${primaryHuntMode}`, 'l-data');
+}
+
+function renderPersonaSidebar() {
+  const el = document.getElementById('sb-persona');
+  if (!ST.persona) {
+    el.innerHTML = '<div style="font-size:.65rem;color:var(--dim);text-align:center;padding:8px 0;">No persona data</div>';
+    return;
+  }
+  const p = ST.persona;
+  el.innerHTML = `
+    <div class="persona-readout">
+      <div class="pr-title">Derived Hunt Profile</div>
+      <div class="pr-grid">
+        <div class="pr-item"><div class="pr-dot ${p.founderStage}"></div>Stage: ${p.founderStage}</div>
+        <div class="pr-item"><div class="pr-dot ${p.productMaturity}"></div>Product: ${p.productMaturity}</div>
+        <div class="pr-item">🎯 Mode: ${p.primaryHuntMode}</div>
+        <div class="pr-item">⚡ Risk: ${p.riskTolerance}</div>
+      </div>
+      <div style="margin-top:6px;font-size:.6rem;color:var(--dim);">
+        Focus: ${p.communityFocus.join(', ') || 'General'}
+      </div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────
+// SIDEBAR & DASHBOARD
+// ─────────────────────────────────────────────
+function renderSidebar() {
+  const p = ST.phase1;
+  const el = document.getElementById('sb-brief');
+  if (!p) { el.innerHTML = '<div style="font-size:.65rem;color:var(--dim);">No Phase 1 data</div>'; return; }
+  const company = p.company || p.query?.company || '';
+  const tier = p.tier || '—';
+  const tierColor = tier === 'SWEET_SPOT' ? 'g' : tier === 'CAUTION' ? 'a' : '';
+  const archs = (p.archetypes||[]).length;
+  const industries = (p.icp?.industries || []).slice(0,4);
+  const locations = (p.icp?.locations || []).slice(0,2);
+  const dms = (p.decision_makers?.primary || []).slice(0,4);
+  el.innerHTML = `
+    <div class="sb-row"><span class="sb-k">Company</span><span class="sb-v">${esc(company)}</span></div>
+    <div class="sb-row"><span class="sb-k">Tier</span><span class="sb-v ${tierColor}">${tier.replace('_',' ')}</span></div>
+    <div class="sb-row"><span class="sb-k">ICP Score</span><span class="sb-v a">${p.icp_validation?.score||'—'}</span></div>
+    <div class="sb-row"><span class="sb-k">Archetypes</span><span class="sb-v c">${archs}</span></div>
+    <div style="margin-top:7px;"><div class="sb-k" style="margin-bottom:4px;">Industries</div>
+      <div class="sb-tags">${industries.map(i=>`<span class="stag a">${esc(i)}</span>`).join('')}</div>
+    </div>
+    <div style="margin-top:6px;"><div class="sb-k" style="margin-bottom:4px;">Locations</div>
+      <div class="sb-tags">${locations.map(l=>`<span class="stag c">${esc(l)}</span>`).join('')}</div>
+    </div>
+    <div style="margin-top:6px;"><div class="sb-k" style="margin-bottom:4px;">Decision Makers</div>
+      <div class="sb-tags">${dms.map(d=>`<span class="stag g">${esc(d)}</span>`).join('')}</div>
+    </div>`;
+}
+
+function showNoDashboard() {
+  document.getElementById('dash-content').innerHTML = `
+  <div class="no-data-panel">
+    <div class="no-data-icon">⚠</div>
+    <div class="no-data-title">Phase 1 Data Not Found</div>
+    <div class="no-data-sub">Phase 2 requires a completed Phase 1 analysis. Please go back and run Phase 1 first.</div>
+    <button class="btn-back" onclick="window.location.href='ph1.html'">← Back to Phase 1</button>
+  </div>`;
+  setStatus('err', 'No Phase 1 data');
+}
+
+function showReadyDashboard() {
+  const p = ST.phase1;
+  const persona = ST.persona;
+  const archs = p.archetypes || [];
+  const hasGroq = ST.apiKeys.groq.length > 0;
+  const hasSerper = ST.apiKeys.serper.length > 0;
+  const archHTML = archs.slice(0,5).map(a => {
+    const pri = (a.priority||'SECONDARY').charAt(0);
+    return `<div class="arch-target">
+      <div class="arch-pri-dot ${pri}"></div>
+      <div class="arch-target-name">${esc(a.name||'Target')}</div>
+      <span class="arch-target-est">~${fmtN(a.estimated_universe||0)}</span>
+    </div>`;
+  }).join('');
+  const sigLegendHTML = Object.entries(SIGNAL_TYPES).map(([k,v]) =>
+    `<div class="sig-row">
+      <div class="sig-badge" style="background:${v.bg};color:${v.color};">${k[0]}</div>
+      <span class="sig-label">${v.label} Signal</span>
+    </div>`
+  ).join('');
+  document.getElementById('dash-content').innerHTML = `
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="dash-card-h" style="color:var(--green);">🎯 Target Archetypes</div>
+      <div class="dash-card-b">${archHTML||'<div style="font-size:.72rem;color:var(--dim);">No archetypes in Phase 1 data</div>'}</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-h" style="color:var(--amber);">⚡ Signal Types</div>
+      <div class="dash-card-b"><div class="sig-legend">${sigLegendHTML}</div></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-h" style="color:var(--cyan);">📈 Pipeline Targets</div>
+      <div class="dash-card-b">
+        <div class="sb-row"><span class="sb-k">Leads/mo target</span><span class="sb-v a">${fmtN(p.goals?.monthly_leads_target||p.pipeline?.monthly||200)}</span></div>
+        <div class="sb-row"><span class="sb-k">TAM estimate</span><span class="sb-v c">${fmtN(p.pipeline?.tam||0)}</span></div>
+        <div class="sb-row"><span class="sb-k">Hunt mode</span><span class="sb-v p">${persona?.primaryHuntMode||'—'}</span></div>
+        <div class="sb-row"><span class="sb-k">Industries</span><span class="sb-v">${(p.icp?.industries||[]).length}</span></div>
+        <div class="sb-row"><span class="sb-k">Exclusions</span><span class="sb-v" style="color:var(--red);">${(p.exclusions||[]).length}</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="ready-panel">
+    <div class="ready-orbit"><div class="core">⚡</div></div>
+    <div class="ready-title">Signal Hunter Ready</div>
+    <div class="ready-sub">
+      Generates 80–150 <b>signal-hunting dorks</b> from your Phase 1 intelligence. Hunts for pain, change, intent, and community activity — not just company listings. Executes via Serper API with <b>waterfall enrichment</b> and <b>AI "Why Now" intelligence</b>.
+    </div>
+    <div class="config-checklist">
+      <div class="cfg-check ${hasGroq?'ok':'warn'}">
+        <div class="ck">${hasGroq?'✓':'?'}</div>
+        Groq API key ${hasGroq ? `— ${ST.apiKeys.groq.length} key(s) for AI enhancement` : '— missing (using internal generator)'}
+      </div>
+      <div class="cfg-check ${hasSerper?'ok':'err'}">
+        <div class="ck">${hasSerper?'✓':'✗'}</div>
+        Serper key ${hasSerper ? `— ${ST.apiKeys.serper.length} key(s) loaded (round-robin)` : '— required for search execution'}
+      </div>
+      <div class="cfg-check ok">
+        <div class="ck">✓</div>
+        Phase 1 data — ${(p.archetypes||[]).length} archetypes, ${(p.icp?.industries||[]).length} industries
+      </div>
+      <div class="cfg-check ok">
+        <div class="ck">✓</div>
+        Persona engine — ${persona?.founderStage||'—'} stage, ${persona?.primaryHuntMode||'—'} mode
+      </div>
+      <div class="cfg-check ok">
+        <div class="ck">✓</div>
+        Waterfall enrichment — 3-tier contact discovery
+      </div>
+      <div class="cfg-check ok">
+        <div class="ck">✓</div>
+        AI "Why Now" intelligence — per-lead narrative generation
+      </div>
+    </div>
+    ${!hasSerper ? '<div style="background:var(--red-bg);border:1px solid var(--red-bd);border-radius:9px;padding:10px 14px;font-size:.73rem;color:var(--red);max-width:400px;text-align:center;">⚠ Add a Serper API key in the sidebar to enable search execution. Get one free at serper.dev</div>' : ''}
+    <button class="btn-execute" id="btn-main-execute" onclick="startExecution()" ${!hasSerper?'disabled':''}>
+      ⚡ Execute Signal Hunter
+    </button>
+    <button class="btn-back" onclick="window.location.href='ph1.html'">← Back to Phase 1</button>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// API KEY MANAGEMENT
+// ─────────────────────────────────────────────
+function renderKeyLists() {
+  renderKeyList('groq-keys-list', ST.apiKeys.groq, 'groq');
+  renderKeyList('serper-keys-list', ST.apiKeys.serper, 'serper');
+}
+function renderKeyList(containerId, keys, type) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = keys.length
+    ? keys.map((k,i) => {
+        const usage = type === 'serper' ? (ST.apiKeys.serperUsage[k]||0) : (ST.apiKeys.groqUsage[k]||0);
+        const health = usage > 800 ? 'err' : usage > 500 ? 'warn' : '';
+        const healthText = usage > 800 ? 'CRIT' : usage > 500 ? 'HIGH' : 'OK';
+        return `<div class="key-pill">
+          <span class="key-text">${maskKey(k)}</span>
+          <span class="key-usage">${usage} calls</span>
+          <span class="key-health ${health}">${healthText}</span>
+          <span class="key-del" onclick="removeKey('${type}',${i})">×</span>
+        </div>`;
+      }).join('')
+    : `<div style="font-size:.62rem;color:var(--fade);padding:3px 2px 6px;">No keys added</div>`;
+}
+function maskKey(k) {
+  if (!k || k.length < 8) return k;
+  return k.slice(0,6) + '•'.repeat(Math.min(8,k.length-8)) + k.slice(-4);
+}
+function addGroqKey() {
+  const inp = document.getElementById('groq-key-inp');
+  const k = inp.value.trim();
+  if (!k) return toast('Enter a Groq key');
+  if (ST.apiKeys.groq.includes(k)) return toast('Key already added');
+  ST.apiKeys.groq.push(k); inp.value = '';
+  saveAPIKeys(); renderKeyLists();
+  toast('Groq key added');
+}
+function addSerperKey() {
+  const inp = document.getElementById('serper-key-inp');
+  const k = inp.value.trim();
+  if (!k) return toast('Enter a Serper key');
+  if (ST.apiKeys.serper.includes(k)) return toast('Key already added');
+  ST.apiKeys.serper.push(k); inp.value = '';
+  saveAPIKeys(); renderKeyLists();
+  toast('Serper key added');
+  if (ST.status === 'idle') showReadyDashboard();
+}
+function removeKey(type, idx) {
+  ST.apiKeys[type].splice(idx, 1);
+  saveAPIKeys(); renderKeyLists();
+  toast('Key removed');
+}
+
+// ─────────────────────────────────────────────
+// KEY ROTATION
+// ─────────────────────────────────────────────
+function nextGroqKey() {
+  const k = ST.apiKeys.groq;
+  if (!k.length) throw new Error('No Groq keys configured');
+  let bestIdx = 0, bestUsage = Infinity;
+  for (let i = 0; i < k.length; i++) {
+    const usage = ST.apiKeys.groqUsage[k[i]] || 0;
+    if (usage < bestUsage) { bestUsage = usage; bestIdx = i; }
+  }
+  const key = k[bestIdx];
+  ST.apiKeys.groqUsage[key] = (ST.apiKeys.groqUsage[key] || 0) + 1;
+  return key;
+}
+function nextSerperKey() {
+  const k = ST.apiKeys.serper;
+  if (!k.length) throw new Error('No Serper keys configured. Add a key in the sidebar.');
+  let attempts = 0;
+  while (attempts < k.length) {
+    const key = k[ST.apiKeys.serperIdx % k.length];
+    ST.apiKeys.serperIdx = (ST.apiKeys.serperIdx + 1) % k.length;
+    const usage = ST.apiKeys.serperUsage[key] || 0;
+    if (usage < 2500) {
+      ST.apiKeys.serperUsage[key] = usage + 1;
+      return key;
+    }
+    attempts++;
+  }
+  const key = k[ST.apiKeys.serperIdx % k.length];
+  ST.apiKeys.serperIdx = (ST.apiKeys.serperIdx + 1) % k.length;
+  ST.apiKeys.serperUsage[key] = (ST.apiKeys.serperUsage[key] || 0) + 1;
+  return key;
+}
+
+// ─────────────────────────────────────────────
+// CONCURRENCY
+// ─────────────────────────────────────────────
+class Semaphore {
+  constructor(max) { this.max = max; this.cur = 0; this.q = []; }
+  async acquire() {
+    if (this.cur < this.max) { this.cur++; return; }
+    await new Promise(r => this.q.push(r));
+    this.cur++;
+  }
+  release() {
+    this.cur--;
+    if (this.q.length) this.q.shift()();
+  }
+}
+
+// ─────────────────────────────────────────────
+// INTERNAL DORK GENERATOR
+// ─────────────────────────────────────────────
+function generateInternalDorks(p1, persona) {
+  const industries = p1.icp?.industries || [];
+  const locations = p1.icp?.locations || ['United States'];
+  const dms = p1.decision_makers?.primary || ['CEO','Founder'];
+  const competitors = p1.competitors?.main || [];
+  const product = p1.product?.tagline || p1.product?.name || '';
+  const productName = p1.product?.name || '';
+  const minEmp = p1.icp?.min_employees || 10;
+  const maxEmp = p1.icp?.max_employees || 200;
+  const exclusions = p1.exclusions || [];
+  const painPoint = p1.goals?.biggest_pain_point || '';
+  
+  const customNeg = exclusions.slice(0,5)
+    .map(e => e.split(' ')[0])
+    .filter(w => w.length > 3 && /^[a-zA-Z]/.test(w))
+    .map(w => `-${w.toLowerCase()}`)
+    .join(' ');
+  
+  const NEG = `-blog -news -forum -wikipedia -medium -quora -yelp ${customNeg}`;
+  const NEG_JOBS = `-job -jobs -career -careers -apply`;
+  
+  const d = { A:new Set(), B:new Set(), C:new Set(), D:new Set(), E:new Set(), F:new Set(), G:new Set(), H:new Set(), I:new Set() };
+  const meta = {};
+  
+  function addDork(cat, dork, signalType = 'STATIC', priority = 5) {
+    d[cat].add(dork);
+    meta[dork] = { cat, signalType, priority, source: 'internal' };
+  }
+  
+  industries.slice(0,4).forEach(ind => {
+    const i = ind.toLowerCase().trim();
+    const iQ = `"${i}"`;
+    locations.slice(0,3).forEach(loc => {
+      const l = loc.trim();
+      const lQ = `"${l}"`;
+      addDork('A', `${iQ} company ${lQ} "about us" OR "our services" OR "contact" ${NEG} ${NEG_JOBS}`, 'STATIC', 3);
+      addDork('A', `intitle:${iQ} ${lQ} "services" OR "solutions" site:.com OR site:.io OR site:.co ${NEG}`, 'STATIC', 3);
+      addDork('A', `${iQ} ${lQ} "frustrated with" OR "struggling with" OR "alternative to" software ${NEG}`, 'PAIN', 9);
+      addDork('A', `${iQ} ${lQ} "need a better" OR "looking for replacement" OR "moving away from" ${NEG}`, 'PAIN', 9);
+      addDork('A', `${iQ} ${lQ} "inefficient" OR "manual process" OR "spreadsheet hell" ${NEG}`, 'PAIN', 8);
+      addDork('A', `${iQ} ${lQ} "evaluating" OR "considering" OR "looking for" software platform ${NEG}`, 'INTENT', 9);
+      addDork('A', `${iQ} ${lQ} "comparison" OR "vs" OR "versus" software ${NEG}`, 'INTENT', 8);
+      addDork('A', `${iQ} ${lQ} "recommendation" OR "suggest" OR "best tool for" ${NEG}`, 'INTENT', 7);
+      addDork('A', `${iQ} ${lQ} "we are hiring" OR "join our team" "sales" OR "marketing" ${NEG_JOBS}`, 'CHANGE', 8);
+      addDork('A', `${iQ} ${lQ} "expanding" OR "growing team" OR "new office" 2024 2025 ${NEG}`, 'CHANGE', 7);
+    });
+    addDork('A', `${iQ} "contact us" OR "about us" CEO OR Founder ${NEG} ${NEG_JOBS}`, 'STATIC', 3);
+    addDork('A', `"${i} software" OR "${i} platform" OR "${i} solutions" "pricing" OR "demo" ${NEG}`, 'INTENT', 6);
+    addDork('A', `intitle:"${i}" inurl:about OR inurl:team site:.com ${NEG}`, 'STATIC', 3);
+    competitors.slice(0,3).forEach(comp => {
+      addDork('A', `"${i}" "${comp}" alternative OR "moving away from ${comp}" OR "${comp} vs" ${NEG}`, 'PAIN', 9);
+      addDork('A', `"${i}" "disappointed with ${comp}" OR "${comp} limitation" OR "${comp} problem" ${NEG}`, 'PAIN', 9);
+    });
+  });
+  
+  industries.slice(0,3).forEach(ind => {
+    const i = ind.toLowerCase();
+    addDork('B', `site:clutch.co "${i}" "min project size" OR "hourly rate"`, 'STATIC', 4);
+    addDork('B', `site:g2.com/categories "${i}" "compare"`, 'INTENT', 5);
+    addDork('B', `site:capterra.com/categories "${i}" "reviews"`, 'INTENT', 5);
+    addDork('B', `site:crunchbase.com/organization "${i}" "funding" OR "seed"`, 'CHANGE', 6);
+    addDork('B', `site:angel.co/company "${i}" "raising" OR "hiring"`, 'CHANGE', 6);
+  });
+  
+  industries.slice(0,3).forEach(ind => {
+    const i = ind.toLowerCase();
+    dms.slice(0,3).forEach(dm => {
+      addDork('C', `site:linkedin.com/in "${dm.toLowerCase()}" "${i}" "hiring" OR "growing" OR "expanding" -job`, 'CHANGE', 7);
+      addDork('C', `site:linkedin.com/in "${dm.toLowerCase()}" "${i}" "looking for" OR "seeking" -job`, 'INTENT', 8);
+    });
+    addDork('C', `site:linkedin.com/company "${i}" "hiring" OR "new role"`, 'CHANGE', 6);
+  });
+  addDork('C', `site:linkedin.com/in "founder" OR "ceo" "started" OR "launched" 2024 2025 -job`, 'CHANGE', 7);
+  
+  industries.slice(0,3).forEach(ind => {
+    const i = ind.toLowerCase();
+    addDork('D', `"${i}" "head of sales" OR "VP sales" OR "sales director" "hiring" OR "apply" site:greenhouse.io OR site:lever.co`, 'CHANGE', 8);
+    addDork('D', `"${i}" "business development" OR "account executive" "we are hiring" ${NEG_JOBS}`, 'CHANGE', 7);
+    addDork('D', `"${i}" "marketing manager" OR "growth marketer" "remote" OR "hybrid" 2024 2025`, 'CHANGE', 6);
+    addDork('D', `"${i}" "operations manager" OR "process improvement" OR "efficiency" hiring`, 'PAIN', 7);
+  });
+  addDork('D', `"startup" "first sales hire" OR "first marketing hire" 2024 2025`, 'CHANGE', 9);
+  
+  industries.slice(0,3).forEach(ind => {
+    const i = ind.toLowerCase();
+    addDork('E', `"${i}" ("raised" OR "funding" OR "seed round" OR "series a") 2024 2025 -forbes -techcrunch`, 'CHANGE', 9);
+    addDork('E', `"${i}" ("launched" OR "announces" OR "expands" OR "grows") 2024 2025 -forbes`, 'CHANGE', 7);
+    addDork('E', `site:businesswire.com "${i}" 2024 OR 2025`, 'CHANGE', 6);
+    addDork('E', `"${i}" startup "acquired" OR "merger" OR "partnership" 2024 2025`, 'CHANGE', 8);
+  });
+  
+  competitors.slice(0,3).forEach(comp => {
+    addDork('F', `"using ${comp}" OR "${comp} alternative" OR "migrating from ${comp}" site:.com`, 'PAIN', 8);
+    addDork('F', `"${comp} customer" OR "powered by ${comp}" "review" OR "comparison" site:.com`, 'INTENT', 6);
+  });
+  industries.slice(0,2).forEach(ind => {
+    addDork('F', `site:builtwith.com "${ind.toLowerCase()}" companies technology`, 'STATIC', 4);
+    addDork('F', `site:stackshare.io "${ind.toLowerCase()}" company stack`, 'STATIC', 4);
+  });
+  
+  industries.slice(0,2).forEach(ind => {
+    const i = ind.toLowerCase();
+    addDork('G', `"${i}" company "CEO" OR "Founder" "contact" "@" email -linkedin -twitter site:.com`, 'INTENT', 6);
+    addDork('G', `"${i}" ("contact@" OR "hello@" OR "info@") "CEO" OR "Founder" site:.com`, 'INTENT', 5);
+  });
+  addDork('G', `"startup" "founder" "email" "reach out" OR "contact me at" site:twitter.com OR site:x.com`, 'INTENT', 5);
+  
+  industries.slice(0,3).forEach(ind => {
+    const i = ind.toLowerCase();
+    addDork('H', `site:reddit.com/r/startups OR site:reddit.com/r/SaaS "${i}" "struggling" OR "frustrated" OR "recommend" 2024 2025`, 'PAIN', 9);
+    addDork('H', `site:reddit.com/r/entrepreneur OR site:reddit.com/r/smallbusiness "${i}" "looking for" OR "need help" OR "advice"`, 'INTENT', 8);
+    addDork('H', `site:news.ycombinator.com "${i}" "Ask HN" OR "Show HN" 2024 2025`, 'COMMUNITY', 7);
+    addDork('H', `site:news.ycombinator.com "Who is hiring" "${i}" OR "remote" 2024 2025`, 'CHANGE', 7);
+    addDork('H', `site:indiehackers.com "${i}" "milestone" OR "launched" OR "looking for"`, 'COMMUNITY', 7);
+    addDork('H', `site:producthunt.com "${i}" "launched" OR "featured" 2024 2025`, 'CHANGE', 6);
+    addDork('H', `site:twitter.com OR site:x.com "${i}" "looking for" OR "recommend" OR "alternative to" 2024 2025`, 'INTENT', 7);
+    addDork('H', `site:twitter.com OR site:x.com "${i}" "just launched" OR "announcing" OR "excited to share"`, 'CHANGE', 6);
+  });
+  addDork('H', `site:reddit.com/r/startups "SaaS" "pain" OR "challenge" OR "struggling" "customer acquisition" OR "sales"`, 'PAIN', 8);
+  addDork('H', `site:reddit.com/r/SaaS "churn" OR "retention" OR "onboarding" "problem" OR "issue"`, 'PAIN', 8);
+  addDork('H', `site:news.ycombinator.com "Ask HN" "best tool for" OR "recommendation" OR "what do you use"`, 'INTENT', 7);
+  
+  industries.slice(0,2).forEach(ind => {
+    const i = ind.toLowerCase();
+    addDork('I', `"${i}" conference 2024 2025 (speakers OR "speaker list" OR "presenting")`, 'CHANGE', 5);
+    addDork('I', `"${i}" summit 2024 2025 "attendees" OR "who attended" OR "participant list"`, 'INTENT', 4);
+    addDork('I', `"${i}" webinar 2024 "register" OR "sign up" "free"`, 'INTENT', 4);
+  });
+  
+  if (persona?.primaryHuntMode === 'community_embed') {
+    industries.slice(0,2).forEach(ind => {
+      const i = ind.toLowerCase();
+      addDork('H', `site:reddit.com "${i}" "side project" OR "bootstrapped" OR "solo founder"`, 'COMMUNITY', 8);
+      addDork('H', `site:indiehackers.com "${i}" "new project" OR "just started" OR "feedback"`, 'COMMUNITY', 8);
+    });
+  }
+  
+  if (persona?.primaryHuntMode === 'competitor_poach') {
+    competitors.slice(0,5).forEach(comp => {
+      addDork('A', `"${comp}" alternative OR "better than ${comp}" OR "${comp} vs" review 2024 2025`, 'PAIN', 9);
+      addDork('H', `site:reddit.com "${comp}" "frustrated" OR "disappointed" OR "problem" OR "issue"`, 'PAIN', 9);
+      addDork('H', `site:twitter.com "${comp}" "looking for alternative" OR "switching" OR "migrating"`, 'PAIN', 9);
+    });
+  }
+  
+  const result = {};
+  let total = 0;
+  const cats = ['A','B','C','D','E','F','G','H','I'];
+  const caps = { A:22, B:12, C:14, D:18, E:14, F:12, G:10, H:28, I:10 };
+  cats.forEach(cat => {
+    const arr = [...d[cat]].filter(dork => dork.length > 10 && dork.length < 300);
+    result[cat] = arr.slice(0, caps[cat] || 15);
+    total += result[cat].length;
+  });
+  
+  if (total < MAX_TOTAL_DORKS) {
+    industries.slice(0,2).forEach(ind => {
+      const i = ind.toLowerCase();
+      const extra = `site:reddit.com "${i}" "what do you use" OR "stack" OR "tooling" 2024 2025`;
+      if (total < MAX_TOTAL_DORKS && !result.H.includes(extra)) {
+        result.H.push(extra);
+        meta[extra] = { cat: 'H', signalType: 'INTENT', priority: 7, source: 'internal' };
+        total++;
+      }
+    });
+  }
+  
+  return { dorks: result, meta, total };
+}
+
+// ─────────────────────────────────────────────
+// AI DORK GENERATOR
+// ─────────────────────────────────────────────
+async function generateAIDorks(p1, persona) {
+  const key = nextGroqKey();
+  const systemPrompt = `You are an elite B2B signal-hunting specialist. Generate Google search dorks that find LEADS WITH ACTIVE BUYING SIGNALS.
+Hunt for: PAIN (frustration, alternatives), CHANGE (hiring, funding, launches), INTENT (evaluating, comparing), COMMUNITY (Reddit, HN, IndieHackers).
+CRITICAL: NEVER target google, facebook, twitter, reddit, wikipedia, linkedin (only as site: operator), amazon, microsoft, apple, salesforce, indeed, glassdoor, yelp, medium.
+Always add: -blog -news -forum -wikipedia -medium.
+LinkedIn dorks MUST use site:linkedin.com/in or site:linkedin.com/company.
+Return ONLY valid JSON. No markdown, no explanation.`;
+
+  const archSummary = (p1.archetypes||[]).slice(0,3).map(a =>
+    `${a.priority}: ${a.name} — ${a.why_they_buy||a.profile||''}`
+  ).join('\n');
+  const personaHint = persona ? `
+HUNT MODE: ${persona.primaryHuntMode}
+FOUNDER STAGE: ${persona.founderStage}
+SALES SOPHISTICATION: ${persona.salesSophistication}
+COMMUNITY FOCUS: ${persona.communityFocus.join(', ')}` : '';
+
+  const userPrompt = `Generate 50-70 precision SIGNAL-HUNTING dorks for:
+COMPANY: ${p1.company||''}
+PRODUCT: ${p1.product?.tagline||''}
+USP: ${p1.product?.usp||''}
+INDUSTRIES: ${(p1.icp?.industries||[]).join(', ')}
+LOCATIONS: ${(p1.icp?.locations||[]).join(', ')}
+DM TITLES: ${(p1.decision_makers?.primary||[]).join(', ')}
+COMPETITORS: ${(p1.competitors?.main||[]).join(', ')}
+PAIN POINT: ${p1.goals?.biggest_pain_point||''}
+ARCHETYPES:
+${archSummary}
+EXCLUSIONS: ${(p1.exclusions||[]).slice(0,8).join(', ')}
+${personaHint}
+
+Return EXACT JSON: {"A":[],"B":[],"C":[],"D":[],"E":[],"F":[],"G":[],"H":[],"I":[]}
+A=company sites (pain/intent/change), B=directories, C=linkedin, D=jobs, E=press/news, F=tech stack, G=email patterns, H=social/community, I=events.
+Each dork should find SIGNALS, not static listings. Include community dorks for Reddit, HN, IndieHackers, ProductHunt.`;
+
+  const resp = await fetch(GROQ_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [{ role:'system', content:systemPrompt }, { role:'user', content:userPrompt }],
+      max_tokens: 4000,
+      temperature: 0.15,
+    })
+  });
+  if (!resp.ok) {
+    const t = await resp.text().catch(()=>'');
+    throw new Error(`Groq ${resp.status}: ${t.slice(0,200)}`);
+  }
+  const json = await resp.json();
+  const raw = json.choices?.[0]?.message?.content || '';
+  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
+  if (s === -1) throw new Error('No JSON in Groq response');
+  const parsed = JSON.parse(raw.slice(s, e+1));
+  
+  const meta = {};
+  Object.entries(parsed).forEach(([cat, arr]) => {
+    (arr || []).forEach(dork => {
+      let signalType = 'STATIC';
+      const lower = dork.toLowerCase();
+      if (PAIN_KEYWORDS.some(k => lower.includes(k))) signalType = 'PAIN';
+      else if (INTENT_KEYWORDS.some(k => lower.includes(k))) signalType = 'INTENT';
+      else if (CHANGE_KEYWORDS.some(k => lower.includes(k))) signalType = 'CHANGE';
+      else if (lower.includes('reddit') || lower.includes('hackernews') || lower.includes('indiehackers') || lower.includes('producthunt')) signalType = 'COMMUNITY';
+      meta[dork] = { cat, signalType, priority: 6, source: 'ai' };
+    });
+  });
+  
+  return { dorks: parsed, meta };
+}
+
+// ─────────────────────────────────────────────
+// DORK MERGE
+// ─────────────────────────────────────────────
+function mergeDorks(internal, ai) {
+  const merged = { A:new Set(), B:new Set(), C:new Set(), D:new Set(), E:new Set(), F:new Set(), G:new Set(), H:new Set(), I:new Set() };
+  const meta = {};
+  const cats = ['A','B','C','D','E','F','G','H','I'];
+  
+  cats.forEach(c => {
+    (internal.dorks[c] || []).forEach(d => { merged[c].add(d); meta[d] = internal.meta[d]; });
+    (ai.dorks?.[c] || []).forEach(d => {
+      const clean = d.trim();
+      if (clean.length > 10 && clean.length < 300) {
+        merged[c].add(clean);
+        if (!meta[clean]) meta[clean] = ai.meta[clean];
+      }
+    });
+  });
+  
+  const result = {};
+  let total = 0;
+  const caps = { A:25, B:14, C:16, D:20, E:16, F:14, G:12, H:30, I:12 };
+  cats.forEach(c => {
+    result[c] = [...merged[c]].slice(0, caps[c] || 15);
+    total += result[c].length;
+  });
+  
+  return { dorks: result, meta, total };
+}
+
+// ─────────────────────────────────────────────
+// SERPER API
+// ─────────────────────────────────────────────
+async function searchSerper(dork, numResults) {
+  const key = nextSerperKey();
+  const resp = await fetch(SERPER_ENDPOINT, {
+    method: 'POST',
+    headers: { 'X-API-KEY': key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: dork, num: numResults, gl: 'us', hl: 'en' })
+  });
+  if (!resp.ok) {
+    const t = await resp.text().catch(()=>'');
+    throw new Error(`Serper ${resp.status}: ${t.slice(0,150)}`);
+  }
+  return resp.json();
+}
+
+// ─────────────────────────────────────────────
+// URL PROCESSING
+// ─────────────────────────────────────────────
+function canonicalizeUrl(url) {
+  try {
+    const u = new URL(url);
+    const remove = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','ref','fbclid','gclid','mc_cid','mc_eid','_ga','__hstc','_hsenc'];
+    remove.forEach(p => u.searchParams.delete(p));
+    return `${u.protocol}//${u.hostname.toLowerCase()}${u.pathname.replace(/\/{2,}/g,'/').replace(/\/$/,'') || ''}`;
+  } catch { return url; }
+}
+function extractDomain(url) {
+  try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); }
+  catch { return url; }
+}
+function isJunkDomain(domain) {
+  if (JUNK_DOMAINS.has(domain)) return true;
+  const junkSubs = ['.gov','.edu','.mil'];
+  if (junkSubs.some(s => domain.endsWith(s))) return true;
+  const junkWords = ['forum','wiki','blog','news','press','media','magazine','journal'];
+  if (junkWords.some(w => domain.startsWith(w+'.') || domain.includes('.'+w+'.'))) return true;
+  return false;
+}
+function isJunkTitle(title) {
+  if (!title) return false;
+  return JUNK_TITLE_PATTERNS.some(p => p.test(title));
+}
+function extractEmails(text) {
+  const re = /[\w.+-]+@[\w-]+\.\w{2,}/g;
+  return [...new Set((text.match(re)||[]).filter(e => 
+    !e.includes('example') && !e.includes('noreply') && !e.includes('no-reply') && !e.includes('support@') && !e.includes('help@')
+  ))];
+}
+function detectSignals(text) {
+  const t = text.toLowerCase();
+  const signals = [];
+  if (PAIN_KEYWORDS.some(k => t.includes(k))) signals.push('pain');
+  if (CHANGE_KEYWORDS.some(k => t.includes(k))) signals.push('change');
+  if (INTENT_KEYWORDS.some(k => t.includes(k))) signals.push('intent');
+  if (/hiring|job opening|we.re growing|join our team/.test(t)) signals.push('hiring');
+  if (/raised|funding|seed|series [abc]|investor|invest/.test(t)) signals.push('funding');
+  if (/expand|scaling|growing|launch|announce/.test(t)) signals.push('growth');
+  if (/ceo|founder|co-founder|president|owner/.test(t)) signals.push('dm');
+  if (extractEmails(text).length > 0) signals.push('email');
+  return [...new Set(signals)];
+}
+function detectDMs(text, dmTitles) {
+  const t = text.toLowerCase();
+  return dmTitles.filter(dm => t.includes(dm.toLowerCase()));
+}
+function detectPainSnippet(snippet) {
+  const t = (snippet || '').toLowerCase();
+  const pains = [];
+  PAIN_KEYWORDS.forEach(kw => { if (t.includes(kw)) pains.push(kw); });
+  return pains.slice(0,3);
+}
+function detectCompetitorMention(text, competitors) {
+  const t = text.toLowerCase();
+  return competitors.filter(c => t.includes(c.toLowerCase()));
+}
+
+// ─────────────────────────────────────────────
+// MULTI-LAYER SCORING
+// ─────────────────────────────────────────────
+function calculateScores(url, title, snippet, position, dorkCat, dorkMeta, p1, persona) {
+  const fullText = `${title} ${snippet}`.toLowerCase();
+  const dmTitles = [...(p1.decision_makers?.primary||[]),...(p1.decision_makers?.secondary||[])];
+  const competitors = p1.competitors?.main || [];
+  const industries = p1.icp?.industries || [];
+  const domain = extractDomain(url);
+  
+  let firmographic = 0;
+  const indMatch = industries.some(ind => fullText.includes(ind.toLowerCase()));
+  if (indMatch) firmographic += 50;
+  if (/\.(com|io|co|net|org)$/.test(domain)) firmographic += 20;
+  else if (/\.(ai|tech|app|dev)$/.test(domain)) firmographic += 15;
+  const archMatch = matchArchetype(domain, snippet, title, p1.archetypes || []);
+  const archWeight = persona?.archetypeWeights?.[archMatch.name] || 0.5;
+  firmographic += Math.floor(archWeight * 30);
+  firmographic = Math.min(100, firmographic);
+  
+  let technographic = 0;
+  const compMentions = detectCompetitorMention(fullText, competitors);
+  if (compMentions.length > 0) {
+    technographic += 40;
+    if (fullText.includes('alternative') || fullText.includes('moving away')) technographic += 30;
+  }
+  if (/saas|platform|software|api|integration|automation/.test(fullText)) technographic += 20;
+  if (/salesforce|hubspot|marketo|zendesk|stripe/.test(fullText)) technographic += 15;
+  technographic = Math.min(100, technographic);
+  
+  let intent = 0;
+  intent += Math.max(5, 50 - (position * 5));
+  const signals = detectSignals(`${title} ${snippet}`);
+  if (signals.includes('pain')) intent += 25;
+  if (signals.includes('intent')) intent += 30;
+  if (signals.includes('change')) intent += 20;
+  if (signals.includes('hiring')) intent += 15;
+  if (signals.includes('funding')) intent += 20;
+  if (signals.includes('growth')) intent += 10;
+  if (signals.includes('email')) intent += 10;
+  if (signals.includes('dm')) intent += 10;
+  if (dorkCat === 'D') intent += 15;
+  if (dorkCat === 'H') intent += 12;
+  if (dorkCat === 'E') intent += 10;
+  if (dorkMeta?.signalType === 'PAIN') intent += 15;
+  if (dorkMeta?.signalType === 'INTENT') intent += 20;
+  if (dorkMeta?.signalType === 'CHANGE') intent += 10;
+  intent = Math.min(100, intent);
+  
+  const finalScore = Math.round(
+    firmographic * SCORE_WEIGHTS.firmographic +
+    technographic * SCORE_WEIGHTS.technographic +
+    intent * SCORE_WEIGHTS.intent
+  );
+  
+  return { final: Math.max(0, Math.min(100, finalScore)), firmographic, technographic, intent, signals, archMatch };
+}
+
+function matchArchetype(domain, snippet, title, archetypes) {
+  const text = `${domain} ${title} ${snippet}`.toLowerCase();
+  const sorted = (archetypes||[]).slice().sort((a,b) => {
+    const pa = a.priority==='PRIMARY'?0:a.priority==='SECONDARY'?1:2;
+    const pb = b.priority==='PRIMARY'?0:b.priority==='SECONDARY'?1:2;
+    return pa - pb;
+  });
+  for (const arch of sorted) {
+    const keywords = [
+      ...(arch.name||'').toLowerCase().split(/\s+/),
+      ...(arch.profile||'').toLowerCase().split(/\s+/).slice(0,10),
+    ].filter(w => w.length > 4);
+    const matches = keywords.filter(kw => text.includes(kw)).length;
+    if (matches >= 2) return { name: arch.name, priority: arch.priority || 'SECONDARY' };
+  }
+  return { name: 'General', priority: 'TERTIARY' };
+}
+
+// ─────────────────────────────────────────────
+// MAIN EXECUTION PIPELINE
+// ─────────────────────────────────────────────
+async function startExecution() {
+  if (!ST.phase1) return;
+  if (!ST.apiKeys.serper.length) return toast('Add a Serper API key first');
+
+  setStatus('running', 'Generating dorks...');
+  switchTab('log');
+  ST.status = 'generating';
+  ST.startTime = Date.now();
+  ST.execution.stopReq = false;
+  ST.execution.paused = false;
+  ST.rawResults = [];
+  ST.domainMap = new Map();
+  ST.leads = [];
+  ST.metrics = { dorksGenerated:0, searchesRun:0, urlsCollected:0, urlsFiltered:0, leadsQualified:0, enriched:0, signalsFound:0, intelGenerated:0 };
+
+  document.getElementById('btn-main-execute') && (document.getElementById('btn-main-execute').disabled = true);
+  showExecControls(true);
+  document.getElementById('btn-enrich').classList.add('hidden');
+
+  setPipeStep('pm-persona','done');
+  setPipeStep('pm-gen','active');
+  logSep();
+  logHd('PHASE 2 — SIGNAL HUNTER v3.0 INITIATED');
+  logSep();
+  log(`[CONFIG] Concurrency: ${getCfg('concurrency')} | Results/dork: ${getCfg('results')} | Min score: ${getCfg('minScore')} | Enrichment: ${getCfg('enrich')} | Intel: ${getCfg('intel')}`, 'l-info');
+  log(`[CONFIG] Groq keys: ${ST.apiKeys.groq.length} | Serper keys: ${ST.apiKeys.serper.length}`, 'l-info');
+  log(`[PERSONA] Hunt mode: ${ST.persona?.primaryHuntMode} | Stage: ${ST.persona?.founderStage} | Communities: ${ST.persona?.communityFocus.join(', ')}`, 'l-info');
+  logSep();
+  logHd('STEP 1 — SIGNAL-HUNTING DORK GENERATION');
+  log('  ┌─ Running internal signal-hunting generator...', 'l-step');
+  await sleep(300);
+
+  let internalDorks;
+  try {
+    internalDorks = generateInternalDorks(ST.phase1, ST.persona);
+    log(`  ✓ Internal generator: ${internalDorks.total} dorks`, 'l-ok');
+    const signalCounts = {};
+    Object.values(internalDorks.meta).forEach(m => {
+      signalCounts[m.signalType] = (signalCounts[m.signalType] || 0) + 1;
+    });
+    log(`    Signal distribution: ${Object.entries(signalCounts).map(([k,v])=>`${k}:${v}`).join(' | ')}`, 'l-signal');
+  } catch(e) {
+    logErr(`Internal generator failed: ${e.message}`);
+    internalDorks = { dorks: { A:[],B:[],C:[],D:[],E:[],F:[],G:[],H:[],I:[] }, meta: {}, total: 0 };
+  }
+  await sleep(200);
+
+  let aiDorks = null;
+  if (ST.apiKeys.groq.length > 0) {
+    log('  ┌─ Calling Groq AI for advanced signal-hunting dorks...', 'l-api');
+    try {
+      aiDorks = await generateAIDorks(ST.phase1, ST.persona);
+      const aiTotal = Object.values(aiDorks.dorks).reduce((s,a)=>s+a.length,0);
+      log(`  ✓ Groq returned ${aiTotal} AI-generated signal dorks`, 'l-ok');
+    } catch(e) {
+      logWarn(`Groq AI dork generation failed: ${e.message}`);
+    }
+  } else {
+    logWarn('No Groq key — skipping AI enhancement');
+  }
+
+  const merged = mergeDorks(internalDorks, aiDorks);
+  Object.assign(ST.dorks, merged.dorks);
+  ST.dorkMeta = merged.meta;
+  ST.dorks.total = merged.total;
+  
+  const allDorks = [];
+  Object.entries(merged.dorks).forEach(([cat, arr]) => {
+    arr.forEach(d => allDorks.push({ dork: d, cat, meta: merged.meta[d] }));
+  });
+  ST.execution.queue = allDorks;
+  ST.metrics.dorksGenerated = merged.total;
+
+  updateMetric('dorks', merged.total);
+  updateTabCount('dorks', merged.total);
+  renderDorksList();
+  log(`  ✓ Merged + deduped: ${merged.total} total signal dorks ready`, 'l-ok');
+  log(`  → Now executing ${merged.total} searches via Serper API...`, 'l-step');
+  setPipeStep('pm-gen','done');
+
+  // ── EXECUTE SEARCHES ──
+  setPipeStep('pm-exec','active');
+  setStatus('running','Executing searches...');
+  ST.status = 'executing';
+  logSep();
+  logHd(`STEP 2 — PARALLEL SEARCH EXECUTION (${allDorks.length} dorks)`);
+  await sleep(300);
+
+  const sem = new Semaphore(getCfg('concurrency'));
+  const DELAY_MS = getCfg('delay');
+  const NUM_RES = getCfg('results');
+  let completed = 0, errors = 0;
+
+  const tasks = allDorks.map(({ dork, cat, meta }) => async () => {
+    while (ST.execution.paused && !ST.execution.stopReq) await sleep(300);
+    if (ST.execution.stopReq) return;
+    await sem.acquire();
+    ST.execution.running++;
+    updateMetric('searches', ++completed);
+    ST.metrics.searchesRun = completed;
+    markDork(dork, 'running');
+    setExecQueue(completed, allDorks.length);
+    updateProgress(completed / allDorks.length * 40);
+
+    try {
+      if (DELAY_MS > 0) await sleep(DELAY_MS + Math.random() * 150);
+      const result = await searchSerper(dork, NUM_RES);
+      const organic = result.organic || [];
+      organic.forEach(item => {
+        ST.rawResults.push({
+          url: item.link || '', title: item.title || '', snippet: item.snippet || '',
+          position: item.position || 99, dork, cat, dorkMeta: meta, timestamp: Date.now(),
+        });
+      });
+      ST.metrics.urlsCollected += organic.length;
+      updateMetric('urls', ST.metrics.urlsCollected);
+      markDork(dork, 'done');
+      if (organic.length > 0) {
+        const sigLabel = meta?.signalType || 'STATIC';
+        log(`  ✓ [${cat}|${sigLabel}] "${trunc(dork,50)}" → ${organic.length} results`, 'l-ok');
+      }
+    } catch(e) {
+      errors++;
+      markDork(dork, 'error');
+      logErr(`[${cat}] "${trunc(dork,40)}" — ${e.message}`);
+    } finally {
+      ST.execution.running--;
+      sem.release();
+      updateExecRunning(ST.execution.running);
+    }
+  });
+
+  await Promise.all(tasks.map(t => t()));
+  if (ST.execution.stopReq) logWarn('Execution stopped by user');
+  setPipeStep('pm-exec','done');
+  log(`  ✓ Execution complete: ${ST.metrics.searchesRun}/${allDorks.length} searches | ${ST.metrics.urlsCollected} URLs | ${errors} errors`, 'l-ok');
+
+  // ── PROCESS & FILTER ──
+  setPipeStep('pm-enrich','active');
+  setStatus('running','Processing & filtering URLs...');
+  ST.status = 'processing';
+  logSep();
+  logHd(`STEP 3 — URL PROCESSING PIPELINE (${ST.rawResults.length} raw URLs)`);
+  await sleep(300);
+
+  let filteredCount = 0, signalCount = 0;
+
+  ST.rawResults.forEach(item => {
+    const url = canonicalizeUrl(item.url);
+    const domain = extractDomain(url);
+    if (isJunkDomain(domain)) { filteredCount++; return; }
+    if (url.length < 12) { filteredCount++; return; }
+    if (isJunkTitle(item.title)) { filteredCount++; return; }
+    
+    const exclusions = ST.phase1.exclusions || [];
+    const textCheck = `${domain} ${item.title} ${item.snippet}`.toLowerCase();
+    const excluded = exclusions.some(excl => {
+      const e = excl.toLowerCase().split(' ')[0];
+      return e.length > 3 && textCheck.includes(e);
+    });
+    if (excluded) { filteredCount++; return; }
+
+    const scores = calculateScores(url, item.title, item.snippet, item.position, item.cat, item.dorkMeta, ST.phase1, ST.persona);
+    const minScore = getCfg('minScore');
+    if (scores.final < minScore) { filteredCount++; return; }
+    if (scores.signals.length > 0) signalCount += scores.signals.length;
+
+    const existing = ST.domainMap.get(domain);
+    if (!existing || existing.score < scores.final) {
+      const emails = extractEmails(`${item.title} ${item.snippet}`);
+      const dmFound = detectDMs(`${item.title} ${item.snippet}`, ST.phase1.decision_makers?.primary || []);
+      const pains = detectPainSnippet(item.snippet);
+      const compMentions = detectCompetitorMention(`${item.title} ${item.snippet}`, ST.phase1.competitors?.main || []);
+      
+      ST.domainMap.set(domain, {
+        domain, url, title: item.title, snippet: item.snippet,
+        score: scores.final,
+        scoreBreakdown: { firmographic: scores.firmographic, technographic: scores.technographic, intent: scores.intent },
+        signals: scores.signals,
+        archetype: scores.archMatch.priority,
+        archetypeName: scores.archMatch.name,
+        sourceDork: item.dork, dorkCat: item.cat, dorkSignalType: item.dorkMeta?.signalType || 'STATIC',
+        emails, dmFound, pains, compMentions,
+        whyNow: buildWhyNowBasic(scores.signals, item.snippet, pains, compMentions),
+        timestamp: item.timestamp,
+        enriched: false,
+        enrichment: null,
+        intelligence: null,
+      });
+    }
+  });
+
+  ST.metrics.urlsFiltered = filteredCount;
+  ST.metrics.signalsFound = signalCount;
+  
+  let leads = [...ST.domainMap.values()].sort((a,b) => b.score - a.score);
+  if (leads.length > MAX_LEADS_STORED) leads = leads.slice(0, MAX_LEADS_STORED);
+  ST.leads = leads;
+  ST.metrics.leadsQualified = leads.length;
+
+  updateMetric('leads', leads.length);
+  updateMetric('signals', signalCount);
+  updateTabCount('results', leads.length);
+  updateExecFiltered(filteredCount);
+
+  log(`  ✓ Filtered out ${filteredCount} junk / low-score URLs`, 'l-ok');
+  log(`  ✓ Deduped to ${ST.domainMap.size} unique domains`, 'l-ok');
+  log(`  ✓ ${leads.length} qualified leads (score ≥ ${getCfg('minScore')})`, 'l-ok');
+  log(`  ✓ ${signalCount} total signals detected`, 'l-signal');
+  log(`  Distribution: HIGH(≥70): ${leads.filter(l=>l.score>=70).length} | MED(50-69): ${leads.filter(l=>l.score>=50&&l.score<70).length} | OK(40-49): ${leads.filter(l=>l.score>=40&&l.score<50).length}`, 'l-data');
+
+  setPipeStep('pm-enrich','done');
+
+  // ── AUTO-ENRICHMENT (if configured) ──
+  const enrichMode = getCfg('enrich');
+  if (enrichMode !== 'none' && leads.length > 0) {
+    await runBatchEnrichment(leads, enrichMode);
+  }
+
+  // ── AI INTELLIGENCE (if configured) ──
+  const intelMode = getCfg('intel');
+  if (intelMode !== 'none' && ST.apiKeys.groq.length > 0 && leads.length > 0) {
+    await runBatchIntelligence(leads, intelMode);
+  }
+
+  // ── STORAGE & FINALIZE ──
+  setPipeStep('pm-intel','active');
+  logSep();
+  logHd('STEP 5 — STORAGE & FINALIZATION');
+  
+  const leadsToSave = leads.map(l => ({
+    domain: l.domain, primary_url: l.url, company_name: l.domain.split('.')[0],
+    priority_score: l.score, score_breakdown: l.scoreBreakdown,
+    archetype_match: l.archetype, archetype_name: l.archetypeName,
+    signal_count: l.signals.length, signals: l.signals,
+    source_dork: l.sourceDork, dork_category: l.dorkCat, dork_signal_type: l.dorkSignalType,
+    detected_emails: l.emails, detected_titles: l.dmFound,
+    detected_pains: l.pains, competitor_mentions: l.compMentions,
+    why_now: l.whyNow, timestamp: l.timestamp,
+    enriched: l.enriched, enrichment: l.enrichment,
+    intelligence: l.intelligence,
+  }));
+  
+  const urlsToSave = ST.rawResults.slice(0, MAX_RAW_URLS).map(r => ({
+    url: r.url, domain: extractDomain(r.url), dork_used: r.dork,
+    snippet: r.snippet, title: r.title, position: r.position,
+    category: r.cat, timestamp: r.timestamp,
+  }));
+  
+  try {
+    localStorage.setItem('leadforge_leads_phase2', JSON.stringify(leadsToSave));
+    localStorage.setItem('leadforge_urls_phase2', JSON.stringify(urlsToSave));
+    log(`  ✓ Saved ${leadsToSave.length} leads to localStorage`, 'l-ok');
+    log(`  ✓ Saved ${urlsToSave.length} raw URLs to localStorage`, 'l-ok');
+  } catch(e) {
+    logWarn(`Storage write failed: ${e.message}`);
+  }
+
+  const elapsed = ((Date.now() - ST.startTime) / 1000).toFixed(1);
+  logSep();
+  log(`✅ PHASE 2 COMPLETE — ${leads.length} leads ready for Phase 3`, 'l-ok');
+  log(`   Time: ${elapsed}s | Searches: ${ST.metrics.searchesRun} | Rate: ${(ST.metrics.searchesRun/parseFloat(elapsed)||1).toFixed(1)}/s`, 'l-data');
+  log(`   ${ST.metrics.enriched} enriched | ${ST.metrics.intelGenerated} with AI intelligence | ${signalCount} signals`, 'l-signal');
+  logSep();
+
+  ST.status = 'done';
+  setStatus('done', `${leads.length} leads | ${ST.metrics.enriched} enriched | ${ST.metrics.intelGenerated} intel`);
+  showExecControls(false);
+  document.getElementById('btn-enrich').classList.remove('hidden');
+  updateProgress(100);
+  document.getElementById('btn-export').disabled = false;
+  document.getElementById('btn-copy-dorks').disabled = false;
+  document.getElementById('btn-p3').disabled = false;
+  renderLeads();
+  renderResultsStats();
+  switchTab('results');
+}
+
+// ─────────────────────────────────────────────
+// WATERFALL ENRICHMENT ENGINE
+// ─────────────────────────────────────────────
+async function runBatchEnrichment(leads, mode) {
+  logSep();
+  logHd(`STEP 4 — WATERFALL ENRICHMENT (${mode.toUpperCase()} MODE)`);
+  log(`  Target: ${leads.length} leads | Concurrency: 2 | Delay: 800ms`, 'l-info');
+  
+  const overlay = document.getElementById('enrich-overlay');
+  const progFill = document.getElementById('enrich-prog');
+  const statDone = document.getElementById('enrich-stat-done');
+  const statTotal = document.getElementById('enrich-stat-total');
+  const currentTxt = document.getElementById('enrich-current');
+  
+  overlay.classList.add('active');
+  statTotal.textContent = `${leads.length} total`;
+  
+  const sem = new Semaphore(2); // Lower concurrency for enrichment
+  const batchSize = mode === 'deep' ? leads.length : Math.min(leads.length, Math.ceil(leads.length * 0.5));
+  const targets = leads.slice(0, batchSize).filter(l => !l.enriched);
+  
+  let done = 0;
+  const tasks = targets.map((lead, idx) => async () => {
+    await sem.acquire();
+    currentTxt.textContent = `Enriching ${lead.domain}...`;
+    
+    try {
+      await sleep(600 + Math.random() * 400);
+      const enrichment = await waterfallEnrich(lead, mode);
+      lead.enrichment = enrichment;
+      lead.enriched = true;
+      ST.metrics.enriched++;
+      updateMetric('enriched', ST.metrics.enriched);
+      log(`  ✓ [${lead.domain}] Enriched: ${enrichment.emails.length} emails | ${enrichment.contacts.length} contacts | Pattern: ${enrichment.emailPattern?.pattern || 'unknown'}`, 'l-enrich');
+    } catch(e) {
+      logWarn(`  ⚠ [${lead.domain}] Enrichment failed: ${e.message}`);
+      lead.enrichment = { emails: [], contacts: [], emailPattern: null, linkedInSignals: [], subPages: [], confidence: 'low' };
+      lead.enriched = true;
+    } finally {
+      done++;
+      progFill.style.width = `${(done / targets.length) * 100}%`;
+      statDone.textContent = `${done} done`;
+      sem.release();
+    }
+  });
+  
+  await Promise.all(tasks.map(t => t()));
+  overlay.classList.remove('active');
+  log(`  ✓ Enrichment complete: ${ST.metrics.enriched}/${targets.length} leads enriched`, 'l-ok');
+}
+
+async function waterfallEnrich(lead, mode) {
+  const domain = lead.domain;
+  const baseUrl = lead.url;
+  const enrichment = {
+    emails: [...lead.emails],
+    contacts: [],
+    emailPattern: null,
+    linkedInSignals: [],
+    subPages: [],
+    confidence: 'low',
+    sources: [],
+  };
+  
+  // Tier 1: Sub-page discovery via Serper (free)
+  const subPages = ['contact', 'about', 'team', 'careers', 'leadership', 'people', 'staff'];
+  if (mode === 'deep') {
+    for (const page of subPages.slice(0, 3)) {
+      try {
+        const dork = `site:${domain} inurl:${page} OR intitle:${page}`;
+        const result = await searchSerper(dork, 5);
+        const items = result.organic || [];
+        items.forEach(item => {
+          if (!isJunkDomain(extractDomain(item.link))) {
+            enrichment.subPages.push({ url: item.link, title: item.title, type: page });
+            const pageEmails = extractEmails(`${item.title} ${item.snippet}`);
+            pageEmails.forEach(e => { if (!enrichment.emails.includes(e)) enrichment.emails.push(e); });
+          }
+        });
+        enrichment.sources.push(`subpage:${page}`);
+        await sleep(400);
+      } catch(e) { /* skip failed subpage */ }
+    }
+  }
+  
+  // Tier 2: Email pattern inference from found emails
+  if (enrichment.emails.length > 0) {
+    const domainEmails = enrichment.emails.filter(e => e.includes(`@${domain}`));
+    if (domainEmails.length > 0) {
+      const first = domainEmails[0].split('@')[0].toLowerCase();
+      let matchedPattern = EMAIL_PATTERNS.find(p => {
+        if (p.pattern === 'firstname@domain' && /^[a-z]+$/.test(first) && first.length > 2) return true;
+        if (p.pattern === 'first.last@domain' && first.includes('.')) return true;
+        if (p.pattern === 'firstlast@domain' && /^[a-z]{4,}$/.test(first)) return true;
+        if (p.pattern === 'f.last@domain' && first.length === 2 && first.includes('.')) return true;
+        return false;
+      });
+      if (!matchedPattern) matchedPattern = EMAIL_PATTERNS[0];
+      enrichment.emailPattern = { ...matchedPattern, inferred: true };
+      enrichment.confidence = 'medium';
+      enrichment.sources.push('pattern:inference');
+    }
+  }
+  
+  // Tier 3: LinkedIn signal search (free via Serper)
+  try {
+    const dms = ST.phase1.decision_makers?.primary || ['CEO', 'Founder'];
+    const dm = dms[0] || 'CEO';
+    const liDork = `site:linkedin.com/in "${dm.toLowerCase()}" "${domain.replace('.com','').replace('.io','')}" -job`;
+    const result = await searchSerper(liDork, 5);
+    const items = result.organic || [];
+    items.forEach(item => {
+      if (item.link.includes('linkedin.com/in/')) {
+        enrichment.linkedInSignals.push({
+          url: item.link,
+          title: item.title,
+          snippet: item.snippet,
+        });
+      }
+    });
+    if (enrichment.linkedInSignals.length > 0) {
+      enrichment.sources.push('linkedin:signals');
+      enrichment.confidence = enrichment.confidence === 'medium' ? 'high' : 'medium';
+    }
+  } catch(e) { /* skip LinkedIn search */ }
+  
+  // Tier 4: Contact name extraction from titles/snippets
+  const namePatterns = [
+    /([A-Z][a-z]+ [A-Z][a-z]+).{0,30}(CEO|Founder|Co-Founder|President|Director)/i,
+    /(CEO|Founder|Co-Founder|President|Director).{0,30}([A-Z][a-z]+ [A-Z][a-z]+)/i,
+  ];
+  const textToScan = `${lead.title} ${lead.snippet}`;
+  namePatterns.forEach(pattern => {
+    const match = textToScan.match(pattern);
+    if (match) {
+      const name = match[1] || match[2];
+      if (name && name.length > 3 && !name.includes('CEO') && !name.includes('Founder')) {
+        enrichment.contacts.push({
+          name: name.trim(),
+          title: match[2] || match[1],
+          source: 'title_extraction',
+          confidence: 'low',
+        });
+      }
+    }
+  });
+  
+  // Generate guessed emails from pattern + contacts
+  if (enrichment.emailPattern && enrichment.contacts.length > 0) {
+    enrichment.contacts.forEach(contact => {
+      const names = contact.name.split(' ');
+      if (names.length >= 2) {
+        const first = names[0].toLowerCase();
+        const last = names[names.length - 1].toLowerCase();
+        let guessed = '';
+        const pat = enrichment.emailPattern.pattern;
+        if (pat === 'firstname@domain') guessed = `${first}@${domain}`;
+        else if (pat === 'first.last@domain') guessed = `${first}.${last}@${domain}`;
+        else if (pat === 'firstlast@domain') guessed = `${first}${last}@${domain}`;
+        else if (pat === 'f.last@domain') guessed = `${first[0]}.${last}@${domain}`;
+        else if (pat === 'last@domain') guessed = `${last}@${domain}`;
+        if (guessed && !enrichment.emails.includes(guessed)) {
+          enrichment.emails.push(guessed);
+          contact.guessedEmail = guessed;
+          contact.confidence = 'medium';
+        }
+      }
+    });
+  }
+  
+  return enrichment;
+}
+
+function startBatchEnrichment() {
+  if (!ST.leads.length) return toast('No leads to enrich');
+  const mode = getCfg('enrich');
+  if (mode === 'none') {
+    toast('Enable enrichment in config first');
+    return;
+  }
+  const unenriched = ST.leads.filter(l => !l.enriched);
+  if (!unenriched.length) {
+    toast('All leads already enriched');
+    return;
+  }
+  runBatchEnrichment(unenriched, mode).then(() => {
+    renderLeads();
+    renderResultsStats();
+    toast(`Enriched ${ST.metrics.enriched} leads`);
+  });
+}
+
+// ─────────────────────────────────────────────
+// AI "WHY NOW" INTELLIGENCE ENGINE
+// ─────────────────────────────────────────────
+async function runBatchIntelligence(leads, mode) {
+  logSep();
+  logHd(`STEP 4b — AI "WHY NOW" INTELLIGENCE (${mode.toUpperCase()} MODE)`);
+  log(`  Target: ${leads.length} leads | Using Groq for narrative generation`, 'l-info');
+  
+  const batchSize = mode === 'deep' ? Math.min(leads.length, 30) : Math.min(leads.length, 15);
+  const targets = leads.slice(0, batchSize).filter(l => !l.intelligence);
+  
+  for (let i = 0; i < targets.length; i++) {
+    const lead = targets[i];
+    try {
+      await sleep(800); // Rate limit protection
+      const intel = await generateLeadIntelligence(lead);
+      lead.intelligence = intel;
+      lead.whyNow = intel.whyNow;
+      ST.metrics.intelGenerated++;
+      updateMetric('signals', ST.metrics.signalsFound + ST.metrics.intelGenerated);
+      log(`  ✓ [${lead.domain}] Intelligence generated: ${intel.urgency} urgency | ${intel.outreachAngle.slice(0,40)}...`, 'l-intel');
+    } catch(e) {
+      logWarn(`  ⚠ [${lead.domain}] Intelligence failed: ${e.message}`);
+      lead.intelligence = null;
+    }
+    updateProgress(60 + ((i + 1) / batchSize) * 35);
+  }
+  
+  log(`  ✓ Intelligence complete: ${ST.metrics.intelGenerated}/${targets.length} leads with AI narrative`, 'l-ok');
+}
+
+async function generateLeadIntelligence(lead) {
+  const key = nextGroqKey();
+  const p1 = ST.phase1;
+  const persona = ST.persona;
+  
+  const systemPrompt = `You are an elite B2B sales intelligence analyst. Your job is to analyze a lead and generate actionable intelligence.
+Return ONLY valid JSON. No markdown, no explanation. Be concise but specific.`;
+
+  const userPrompt = `Analyze this lead and generate "Why Now" intelligence:
+
+LEAD DOMAIN: ${lead.domain}
+LEAD TITLE: ${lead.title || 'N/A'}
+LEAD SNIPPET: ${lead.snippet || 'N/A'}
+DETECTED SIGNALS: ${lead.signals.join(', ')}
+DETECTED PAINS: ${lead.pains.join(', ')}
+COMPETITOR MENTIONS: ${lead.compMentions.join(', ')}
+ARCHETYPE MATCH: ${lead.archetypeName} (${lead.archetype})
+SCORE: ${lead.score} (Firmographic: ${lead.scoreBreakdown.firmographic}, Technographic: ${lead.scoreBreakdown.technographic}, Intent: ${lead.scoreBreakdown.intent})
+
+USER COMPANY: ${p1.company || 'Unknown'}
+USER PRODUCT: ${p1.product?.tagline || p1.product?.name || 'Unknown'}
+USER USP: ${p1.product?.usp || 'Unknown'}
+USER INDUSTRIES: ${(p1.icp?.industries || []).join(', ')}
+USER COMPETITORS: ${(p1.competitors?.main || []).join(', ')}
+
+Return this EXACT JSON:
+{
+  "whyNow": "2-3 sentence explanation of why this lead matters RIGHT NOW. What changed? What pain exists? Why is timing good?",
+  "recentChanges": ["change 1", "change 2"],
+  "painPoints": ["pain 1", "pain 2"],
+  "outreachAngle": "1 sentence: the best angle to open a conversation with this lead",
+  "urgency": "high|medium|low",
+  "recommendedChannel": "email|linkedin|twitter|community",
+  "personalizationHook": "1 specific sentence to use as an icebreaker",
+  "objectionAnticipation": "1 likely objection and how to counter it"
+}`;
+
+  const resp = await fetch(GROQ_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [{ role:'system', content:systemPrompt }, { role:'user', content:userPrompt }],
+      max_tokens: 800,
+      temperature: 0.3,
+    })
+  });
+  if (!resp.ok) {
+    const t = await resp.text().catch(()=>'');
+    throw new Error(`Groq ${resp.status}: ${t.slice(0,200)}`);
+  }
+  const json = await resp.json();
+  const raw = json.choices?.[0]?.message?.content || '';
+  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
+  if (s === -1) throw new Error('No JSON in Groq response');
+  return JSON.parse(raw.slice(s, e+1));
+}
+
+// ─────────────────────────────────────────────
+// BASIC "WHY NOW" BUILDER
+// ─────────────────────────────────────────────
+function buildWhyNowBasic(signals, snippet, pains, compMentions) {
+  const hints = [];
+  if (signals.includes('hiring')) hints.push('actively hiring — growth mode, budget available');
+  if (signals.includes('funding')) hints.push('recent funding detected — buying window open');
+  if (signals.includes('growth')) hints.push('expanding/scaling — operational strain likely');
+  if (signals.includes('pain')) hints.push(`expressing pain: ${pains.slice(0,2).join(', ')}`);
+  if (signals.includes('intent')) hints.push('actively evaluating solutions — high intent');
+  if (compMentions.length > 0) hints.push(`using/competing with ${compMentions[0]} — poachable`);
+  if (signals.includes('email')) hints.push('contact email visible — direct reach possible');
+  if (signals.includes('dm')) hints.push('decision maker mentioned in context');
+  if (!hints.length) {
+    const snip = (snippet || '').toLowerCase();
+    if (/series a|seed round/.test(snip)) hints.push('early-stage funding — building stack');
+    if (/50\+|100\+|growing team/.test(snip)) hints.push('team scaling — infrastructure needs');
+    if (/launch|launched|new product/.test(snip)) hints.push('recent launch — customer acquisition focus');
+  }
+  return hints.length ? hints.join(' · ') : 'Target-match company detected in signal hunt';
+}
+
+// ─────────────────────────────────────────────
+// UI: PAUSE / STOP
+// ─────────────────────────────────────────────
+function togglePause() {
+  if (ST.status !== 'executing' && ST.status !== 'paused' && ST.status !== 'enriching') return;
+  ST.execution.paused = !ST.execution.paused;
+  const btn = document.getElementById('btn-pause');
+  if (ST.execution.paused) {
+    ST.status = 'paused';
+    setStatus('paused','Paused — click Resume');
+    btn.textContent = 'Resume';
+    btn.style.background = 'var(--green-bg)';
+    btn.style.borderColor = 'var(--green-bd)';
+    btn.style.color = 'var(--green)';
+    logWarn('Execution paused by user');
+  } else {
+    ST.status = 'executing';
+    setStatus('running','Resuming...');
+    btn.textContent = 'Pause';
+    btn.style.background = '';
+    btn.style.borderColor = '';
+    btn.style.color = '';
+    log('▶ Execution resumed', 'l-ok');
+  }
+}
+function stopExecution() {
+  ST.execution.stopReq = true;
+  ST.execution.paused = false;
+  setStatus('err','Stopped');
+  logWarn('Stop requested — finishing active requests...');
+  showExecControls(false);
+}
+function showExecControls(show) {
+  document.getElementById('btn-pause').classList.toggle('hidden', !show);
+  document.getElementById('btn-stop').classList.toggle('hidden', !show);
+}
+
+// ─────────────────────────────────────────────
+// RENDER: DORKS LIST
+// ─────────────────────────────────────────────
+function renderDorksList() {
+  const container = document.getElementById('dorks-list');
+  const activeCat = ST.ui.activeDorkCat;
+  const searchQ = (document.getElementById('dork-search-inp')?.value||'').toLowerCase();
+  const cats = activeCat === 'ALL' ? ['A','B','C','D','E','F','G','H','I'] : 
+               activeCat === 'SIGNAL' ? ['A','B','C','D','E','F','G','H','I'] : [activeCat];
+  let totalShown = 0;
+  container.innerHTML = cats.map(cat => {
+    const arr = ST.dorks[cat] || [];
+    const filtered = arr.filter(d => {
+      if (searchQ && !d.toLowerCase().includes(searchQ)) return false;
+      if (activeCat === 'SIGNAL') {
+        const meta = ST.dorkMeta[d];
+        return meta && (meta.signalType === 'PAIN' || meta.signalType === 'INTENT' || meta.signalType === 'CHANGE');
+      }
+      return true;
+    });
+    totalShown += filtered.length;
+    if (!filtered.length) return '';
+    const m = CAT_META[cat];
+    return `<div class="dork-cat-section">
+      <div class="dork-cat-head">
+        <div class="dork-cat-badge" style="background:${m.bg};color:${m.color};">${cat}</div>
+        <span class="dork-cat-title" style="color:${m.color};">${m.label}</span>
+        <span class="dork-cat-count">${filtered.length}</span>
+        <span class="dork-cat-toggle">▾</span>
+      </div>
+      <div class="dork-items">
+        ${filtered.map(d => {
+          const status = ST.dorkStatus[d] || 'pending';
+          const meta = ST.dorkMeta[d] || {};
+          const sigType = meta.signalType || 'STATIC';
+          const sigClass = sigType.toLowerCase();
+          const cls = status === 'done' ? 'executed' : status === 'running' ? 'executing' : '';
+          const icon = status === 'done' ? '✓' : status === 'running' ? '⟳' : status === 'error' ? '✗' : '○';
+          return `<div class="dork-item ${cls}" onclick="copyText('${esc(d).replace(/'/g,"\\'")}')" title="Click to copy">
+            <span class="dork-text">${esc(d)}</span>
+            <div class="dork-meta">
+              <span class="dork-sig ${sigClass}">${sigType[0]}</span>
+              <span class="dork-status">${icon}</span>
+            </div>
+            <span class="dork-copy-btn">Copy</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  if (!totalShown) {
+    container.innerHTML = '<div class="empty-tab"><div class="empty-tab-icon">🔎</div>No dorks match filter</div>';
+  }
+  document.getElementById('dorks-count-txt').textContent = `${totalShown} dorks`;
+  updateTabCount('dorks', ST.dorks.total);
+}
+function markDork(dork, status) {
+  ST.dorkStatus[dork] = status;
+  if (ST.ui.activeTab === 'dorks' && Math.random() < 0.15) renderDorksList();
+}
+function filterDorkCat(btn, cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ST.ui.activeDorkCat = cat;
+  renderDorksList();
+}
+
+// ─────────────────────────────────────────────
+// RENDER: LEADS
+// ─────────────────────────────────────────────
+let _currentLeadFilter = 'all';
+let _currentSort = 'score';
+let _scoreThreshold = 40;
+
+function filterLeads(btn, filter) {
+  document.querySelectorAll('.af-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  _currentLeadFilter = filter;
+  renderLeads();
+}
+function onScoreThresh(inp) {
+  _scoreThreshold = parseInt(inp.value);
+  document.getElementById('score-thresh-val').textContent = _scoreThreshold;
+  renderLeads();
+}
+
+function renderLeads() {
+  _currentSort = document.getElementById('sort-select')?.value || 'score';
+  const grid = document.getElementById('leads-grid');
+  if (!ST.leads.length) {
+    grid.innerHTML = '<div class="empty-tab"><div class="empty-tab-icon">✦</div>Execute searches to discover leads</div>';
+    return;
+  }
+  let leads = ST.leads.filter(l => l.score >= _scoreThreshold);
+  if (_currentLeadFilter !== 'all') {
+    const map = { primary:'PRIMARY', secondary:'SECONDARY', tertiary:'TERTIARY' };
+    leads = leads.filter(l => l.archetype === map[_currentLeadFilter]);
+  }
+  if (_currentSort === 'domain') leads = [...leads].sort((a,b)=>a.domain.localeCompare(b.domain));
+  if (_currentSort === 'signals') leads = [...leads].sort((a,b)=>b.signals.length-a.signals.length);
+  if (_currentSort === 'intent') leads = [...leads].sort((a,b)=>b.scoreBreakdown.intent-a.scoreBreakdown.intent);
+  if (_currentSort === 'enriched') leads = [...leads].sort((a,b)=>(b.enriched?1:0)-(a.enriched?1:0));
+  if (_currentSort === 'score') leads = [...leads].sort((a,b)=>b.score-a.score);
+
+  grid.innerHTML = leads.slice(0,200).map((l,i) => buildLeadCard(l,i)).join('');
+  renderResultsStats();
+  updateTabCount('results', leads.length);
+}
+
+function renderResultsStats() {
+  const el = document.getElementById('results-stats');
+  const all = ST.leads;
+  if (!all.length) { el.innerHTML = ''; return; }
+  const primary = all.filter(l => l.archetype === 'PRIMARY').length;
+  const withEmail = all.filter(l => l.emails.length > 0).length;
+  const withDM = all.filter(l => l.dmFound.length > 0).length;
+  const withPain = all.filter(l => l.pains.length > 0).length;
+  const highScore = all.filter(l => l.score >= 70).length;
+  const signalLeads = all.filter(l => l.signals.length > 0).length;
+  const enrichedCount = all.filter(l => l.enriched).length;
+  const intelCount = all.filter(l => l.intelligence).length;
+  el.innerHTML = `
+    <span class="rs-stat hi">High score (≥70): <span class="v">${highScore}</span></span>
+    <span class="rs-stat">Primary: <span class="v">${primary}</span></span>
+    <span class="rs-stat">Emails: <span class="v">${withEmail}</span></span>
+    <span class="rs-stat">DMs: <span class="v">${withDM}</span></span>
+    <span class="rs-stat">Pain: <span class="v">${withPain}</span></span>
+    <span class="rs-stat">Signals: <span class="v">${signalLeads}</span></span>
+    <span class="rs-stat" style="color:var(--teal);">Enriched: <span class="v" style="color:var(--teal);">${enrichedCount}</span></span>
+    <span class="rs-stat" style="color:var(--indigo);">Intel: <span class="v" style="color:var(--indigo);">${intelCount}</span></span>
+    <span class="rs-stat">Total: <span class="v">${all.length}</span></span>`;
+}
+
+function buildLeadCard(l, idx) {
+  const scoreCls = l.score >= 70 ? 'score-90' : l.score >= 50 ? 'score-70' : l.score >= 40 ? 'score-50' : 'score-lo';
+  const fillCls = l.score >= 70 ? 'fill-90' : l.score >= 50 ? 'fill-70' : l.score >= 40 ? 'fill-50' : 'fill-lo';
+  const archCls = l.archetype === 'PRIMARY' ? 'primary-match' : l.archetype === 'SECONDARY' ? 'secondary-match' : 'tertiary-match';
+  const mbCls = l.archetype === 'PRIMARY' ? 'mb-primary' : l.archetype === 'SECONDARY' ? 'mb-secondary' : 'mb-tertiary';
+  const enrichCls = l.enriched ? 'enriched' : '';
+
+  const signalPills = l.signals.map(s => {
+    const scls = s === 'hiring' ? 'hiring' : s === 'funding' ? 'funding' : s === 'email' ? 'email' : s === 'dm' ? 'dm' : s === 'pain' ? 'pain' : s === 'change' ? 'growth' : s === 'intent' ? 'growth' : 'growth';
+    const sico = s==='hiring'?'⚡':s==='funding'?'💰':s==='email'?'📧':s==='dm'?'👤':s==='pain'?'🔥':s==='change'?'📈':s==='intent'?'🎯':'📈';
+    return `<span class="signal-pill ${scls}">${sico} ${s}</span>`;
+  }).join('');
+  
+  const compPill = l.compMentions.length ? `<span class="signal-pill competitor">⚔️ ${l.compMentions[0]}</span>` : '';
+  const enrichBadge = l.enriched ? `<span class="enrich-badge">🔮 Enriched</span>` : '';
+  const intelBadge = l.intelligence ? `<span class="lookalike-badge">🧠 Intel</span>` : '';
+
+  const emailHTML = l.emails.length ? `<div class="detail-row"><span class="detail-label">Email(s)</span><span class="detail-val em">${l.emails.slice(0,2).join(', ')}</span></div>` : '';
+  const dmHTML = l.dmFound.length ? `<div class="detail-row"><span class="detail-label">DM titles</span><span class="detail-val">${l.dmFound.slice(0,3).join(', ')}</span></div>` : '';
+  const painHTML = l.pains.length ? `<div class="detail-row"><span class="detail-label">Pain signals</span><span class="detail-val" style="color:var(--red);">${l.pains.slice(0,3).join(', ')}</span></div>` : '';
+
+  // Enrichment section
+  let enrichHTML = '';
+  if (l.enriched && l.enrichment) {
+    const e = l.enrichment;
+    const patHTML = e.emailPattern ? `<div class="email-pattern-box">📧 Pattern: ${e.emailPattern.pattern} (${e.emailPattern.confidence}) — e.g. ${e.emailPattern.example}</div>` : '';
+    const contactsHTML = e.contacts.length ? e.contacts.map(c => `<div class="enrich-row"><span class="label">${c.title}</span><span class="val ${c.confidence==='high'?'conf-high':c.confidence==='medium'?'conf-med':'conf-low'}">${c.name}${c.guessedEmail?' → '+c.guessedEmail:''}</span></div>`).join('') : '';
+    const liHTML = e.linkedInSignals.length ? `<div class="enrich-row"><span class="label">LinkedIn</span><span class="val cyan">${e.linkedInSignals.length} signals found</span></div>` : '';
+    const subPagesHTML = e.subPages.length ? `<div class="enrich-row"><span class="label">Sub-pages</span><span class="val">${e.subPages.length} discovered</span></div>` : '';
+    
+    enrichHTML = `
+    <div class="enrich-section">
+      <div class="enrich-title">🔮 Waterfall Enrichment Results</div>
+      ${patHTML}
+      ${contactsHTML}
+      ${liHTML}
+      ${subPagesHTML}
+      <div class="enrich-row"><span class="label">Confidence</span><span class="val ${e.confidence==='high'?'conf-high':e.confidence==='medium'?'conf-med':'conf-low'}">${e.confidence.toUpperCase()}</span></div>
+      <div class="enrich-row"><span class="label">Sources</span><span class="val" style="font-size:.58rem;">${e.sources.join(', ')}</span></div>
+    </div>`;
+  }
+
+  // Intelligence section
+  let intelHTML = '';
+  if (l.intelligence) {
+    const intel = l.intelligence;
+    intelHTML = `
+    <div class="enrich-section" style="background:var(--indigo-bg);border-color:var(--indigo-bd);">
+      <div class="enrich-title" style="color:var(--indigo);">🧠 AI Intelligence</div>
+      <div class="enrich-row"><span class="label">Urgency</span><span class="val ${intel.urgency==='high'?'conf-high':intel.urgency==='medium'?'conf-med':'conf-low'}">${intel.urgency.toUpperCase()}</span></div>
+      <div class="enrich-row"><span class="label">Channel</span><span class="val cyan">${intel.recommendedChannel}</span></div>
+      <div class="enrich-row"><span class="label">Hook</span><span class="val" style="color:var(--text);">"${intel.personalizationHook}"</span></div>
+      <div class="enrich-row"><span class="label">Objection</span><span class="val" style="font-size:.62rem;">${intel.objectionAnticipation}</span></div>
+    </div>`;
+  }
+
+  // Why Now box (use intelligence if available, else basic)
+  const whyNowContent = l.intelligence ? `
+    <div class="why-now-title">Why This Lead NOW</div>
+    <div class="why-now-reasons">
+      ${l.intelligence.recentChanges?.map(c => `<li>${c}</li>`).join('') || ''}
+      ${l.intelligence.painPoints?.map(p => `<li style="color:var(--red);">${p}</li>`).join('') || ''}
+    </div>
+    <div class="why-now-angle">💡 Best angle: ${l.intelligence.outreachAngle}</div>
+  ` : `<div class="why-now-title">Why This Lead NOW</div>${esc(l.whyNow)}`;
+
+  return `<div class="lead-card ${archCls} ${enrichCls}" id="lcard-${idx}">
+  <div class="lead-card-top" onclick="toggleLeadDetail(${idx})">
+    <div class="lead-domain">🌐 ${esc(l.domain)}</div>
+    <div class="lead-score-wrap">
+      <span class="lead-score-num ${scoreCls}">${l.score}</span>
+      <div class="lead-score-bar"><div class="lead-score-fill ${fillCls}" style="width:${l.score}%"></div></div>
+    </div>
+  </div>
+  <div class="lead-card-meta">
+    <span class="match-badge ${mbCls}">${l.archetype}</span>
+    ${signalPills}
+    ${compPill}
+    ${enrichBadge}
+    ${intelBadge}
+    <span class="signal-pill">Cat ${l.dorkCat}</span>
+  </div>
+  <div class="lead-card-detail" id="ldetail-${idx}">
+    <div class="detail-snippet">"${esc(trunc(l.snippet||l.title,180))}"</div>
+    ${emailHTML}${dmHTML}${painHTML}
+    <div class="detail-row"><span class="detail-label">URL</span><span class="detail-val"><a href="${esc(l.url)}" target="_blank" style="color:var(--cyan);">${esc(trunc(l.url,60))}</a></span></div>
+    <div class="detail-row"><span class="detail-label">Archetype</span><span class="detail-val cyan">${esc(l.archetypeName)}</span></div>
+    <div class="detail-row"><span class="detail-label">Source dork</span><span class="detail-val">${esc(trunc(l.sourceDork,60))}</span></div>
+    <div class="score-breakdown">
+      <div class="sb-item"><div class="sb-label">Firmographic</div><div class="sb-val firm">${l.scoreBreakdown.firmographic}</div></div>
+      <div class="sb-item"><div class="sb-label">Technographic</div><div class="sb-val tech">${l.scoreBreakdown.technographic}</div></div>
+      <div class="sb-item"><div class="sb-label">Intent</div><div class="sb-val intent">${l.scoreBreakdown.intent}</div></div>
+    </div>
+    ${enrichHTML}
+    ${intelHTML}
+    <div class="why-now-box">${whyNowContent}</div>
+    <div class="lead-actions">
+      <button class="btn-lead-view" onclick="window.open('${esc(l.url)}','_blank')">Open Site ↗</button>
+      ${!l.enriched ? `<button class="btn-lead-enrich" onclick="enrichSingleLead(${idx})">🔮 Enrich</button>` : ''}
+      <button class="btn-lead-add" onclick="saveLead(${idx})">✓ Add to Pipeline</button>
+      <button class="btn-lead-skip" onclick="skipLead(${idx})">Skip</button>
+    </div>
+  </div>
+</div>`;
+}
+
+function toggleLeadDetail(idx) {
+  const el = document.getElementById(`ldetail-${idx}`);
+  if (el) el.classList.toggle('open');
+}
+async function enrichSingleLead(idx) {
+  const lead = ST.leads[idx];
+  if (!lead) return;
+  toast(`Enriching ${lead.domain}...`);
+  try {
+    const enrichment = await waterfallEnrich(lead, getCfg('enrich'));
+    lead.enrichment = enrichment;
+    lead.enriched = true;
+    ST.metrics.enriched++;
+    updateMetric('enriched', ST.metrics.enriched);
+    renderLeads();
+    renderResultsStats();
+    toast(`${lead.domain} enriched!`);
+  } catch(e) {
+    toast(`Enrichment failed: ${e.message}`);
+  }
+}
+function saveLead(idx) {
+  const lead = ST.leads[idx];
+  if (!lead) return;
+  const pipeline = JSON.parse(localStorage.getItem('lf_pipeline') || '[]');
+  if (!pipeline.find(p => p.domain === lead.domain)) {
+    pipeline.push(lead);
+    localStorage.setItem('lf_pipeline', JSON.stringify(pipeline));
+    toast(`${lead.domain} added to pipeline!`);
+  } else {
+    toast('Already in pipeline');
+  }
+}
+function skipLead(idx) {
+  const card = document.getElementById(`lcard-${idx}`);
+  if (card) { card.style.opacity='0.3'; card.style.pointerEvents='none'; }
+}
+
+// ─────────────────────────────────────────────
+// EXPORT
+// ─────────────────────────────────────────────
+function copyAllDorks() {
+  const all = [];
+  ['A','B','C','D','E','F','G','H','I'].forEach(cat => {
+    (ST.dorks[cat]||[]).forEach(d => all.push(d));
+  });
+  navigator.clipboard?.writeText(all.join('\n')).then(() => toast(`${all.length} dorks copied!`));
+}
+function exportLeads() {
+  if (!ST.leads.length) return toast('No leads to export');
+  const headers = ['domain','url','score','firmographic','technographic','intent','archetype','archetype_name','signals','emails','dm_found','pains','competitors','why_now','outreach_angle','urgency','recommended_channel','personalization_hook','source_dork','cat','signal_type','enriched','email_pattern','contacts_count','linkedin_signals'];
+  const rows = ST.leads.map(l => {
+    const intel = l.intelligence || {};
+    return [
+      l.domain, l.url, l.score,
+      l.scoreBreakdown.firmographic, l.scoreBreakdown.technographic, l.scoreBreakdown.intent,
+      l.archetype, l.archetypeName,
+      l.signals.join(';'), l.emails.join(';'), l.dmFound.join(';'), l.pains.join(';'), l.compMentions.join(';'),
+      `"${(l.whyNow||'').replace(/"/g,'""')}"`,
+      `"${(intel.outreachAngle||'').replace(/"/g,'""')}"`,
+      intel.urgency || '',
+      intel.recommendedChannel || '',
+      `"${(intel.personalizationHook||'').replace(/"/g,'""')}"`,
+      `"${(l.sourceDork||'').replace(/"/g,'""')}"`, l.dorkCat, l.dorkSignalType,
+      l.enriched ? 'yes' : 'no',
+      l.enrichment?.emailPattern?.pattern || '',
+      l.enrichment?.contacts?.length || 0,
+      l.enrichment?.linkedInSignals?.length || 0,
+    ].join(',');
+  });
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type:'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `leadforge-p2-signals-${Date.now()}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast(`Exported ${ST.leads.length} leads`);
+}
+function exportJSON() {
+  const data = {
+    generated_at: new Date().toISOString(),
+    persona: ST.persona,
+    metrics: ST.metrics,
+    leads: ST.leads,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `leadforge-p2-full-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Full JSON export complete');
+}
+function goPhase3() {
+  toast('Saving to Phase 3...');
+  setTimeout(() => { window.location.href = 'ph3.html'; }, 900);
+}
+
+// ─────────────────────────────────────────────
+// UI HELPERS
+// ─────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  const tabEl = document.querySelector(`[data-tab="${id}"]`);
+  const paneEl = document.getElementById(`tab-${id}`);
+  if (tabEl) tabEl.classList.add('active');
+  if (paneEl) paneEl.classList.add('active');
+  ST.ui.activeTab = id;
+  if (id === 'dorks') renderDorksList();
+  if (id === 'results') renderLeads();
+}
+function updateTabCount(id, n) {
+  const el = document.getElementById(`tc-${id}`);
+  if (el) el.textContent = n;
+}
+function setPipeStep(id, state) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `pm-step ${state}`;
+}
+function setStatus(state, text) {
+  document.getElementById('sdot').className = `sdot ${state}`;
+  document.getElementById('status-txt').textContent = text;
+}
+function updateProgress(pct) {
+  document.getElementById('exec-prog').style.width = `${pct}%`;
+}
+function updateMetric(id, val) {
+  const el = document.getElementById(`mv-${id}`);
+  if (el) el.textContent = fmtN(val);
+}
+function updateExecRunning(n) {
+  const el = document.getElementById('ev-running');
+  if (el) el.textContent = n;
+}
+function updateExecFiltered(n) {
+  const el = document.getElementById('ev-filtered');
+  if (el) el.textContent = n;
+}
+function setExecQueue(done, total) {
+  const el = document.getElementById('ev-queue');
+  if (el) el.textContent = `${done} / ${total}`;
+}
+function updateElapsedTimer() {
+  setInterval(() => {
+    if (!ST.startTime) return;
+    const s = Math.floor((Date.now() - ST.startTime) / 1000);
+    const el = document.getElementById('ev-elapsed');
+    if (el) el.textContent = s < 60 ? `${s}s` : `${Math.floor(s/60)}m${s%60}s`;
+    if (ST.metrics.searchesRun > 0 && s > 0) {
+      const r = (ST.metrics.searchesRun / s).toFixed(1);
+      const el2 = document.getElementById('ev-rate');
+      if (el2) el2.textContent = `${r}/s`;
+    }
+  }, 500);
+}
+function toggleSbSec(head) {
+  const body = head.nextElementSibling;
+  if (body) body.style.display = body.style.display === 'none' ? '' : 'none';
+}
+function getCfg(id) {
+  const m = { concurrency:'cfg-concurrency', results:'cfg-results', minScore:'cfg-min-score', delay:'cfg-delay', enrich:'cfg-enrich', intel:'cfg-intel' };
+  const el = document.getElementById(m[id]);
+  if (!el) return { concurrency:4, results:10, minScore:40, delay:400, enrich:'light', intel:'basic' }[id];
+  const v = el.value;
+  return el.tagName === 'SELECT' ? v : (parseInt(v) || 0);
+}
+
+// ─────────────────────────────────────────────
+// LOG
+// ─────────────────────────────────────────────
+let _startTs = null;
+function getTs() {
+  if (!_startTs) { _startTs = Date.now(); }
+  const d = Date.now() - _startTs;
+  return `${String(Math.floor(d/60000)).padStart(2,'0')}:${String(Math.floor(d/1000)%60).padStart(2,'0')}.${String(d%1000).padStart(3,'0')}`;
+}
+function log(msg, cls='l-info') {
+  const term = document.getElementById('log-term');
+  if (!term) return;
+  const line = document.createElement('div');
+  line.className = `ll ${cls}`;
+  line.innerHTML = `<span class="lt">[${getTs()}]</span><span class="lm">${esc(msg)}</span>`;
+  term.appendChild(line);
+  term.scrollTop = term.scrollHeight;
+  ST.ui.logCount++;
+  const cEl = document.getElementById('log-count-txt');
+  if (cEl) cEl.textContent = `${ST.ui.logCount} events`;
+  updateTabCount('log', ST.ui.logCount);
+}
+function logSep()  { log('─'.repeat(62), 'l-sep'); }
+function logHd(m)  { log('▶ ' + m, 'l-hd'); }
+function logWarn(m){ log('  ⚠ ' + m, 'l-warn'); }
+function logErr(m) { log('  ✗ ' + m, 'l-err'); }
+function logData(m){ log('  · ' + m, 'l-data'); }
+function logOk(m)  { log('  ✓ ' + m, 'l-ok'); }
+
+// ─────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────
+function sleep(ms)    { return new Promise(r => setTimeout(r, ms)); }
+function trunc(s, n)  { return s && s.length > n ? s.slice(0,n) + '…' : (s||''); }
+function fmtN(n)      { if (!n) return '0'; if (n>=1e6) return (n/1e6).toFixed(1)+'M'; if (n>=1e3) return (n/1e3).toFixed(0)+'K'; return String(n); }
+function esc(s)       {
+  return String(s||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#x27;');
+}
+function copyText(t)  {
+  navigator.clipboard?.writeText(t).then(() => toast('Copied!')).catch(()=>{});
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadForge Intelligence — Signal-First Lead Discovery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #06060e;
+  --bg1:      #0b0b18;
+  --bg2:      #101022;
+  --bg3:      #161630;
+  --bg4:      #1c1c3a;
+  --border:   rgba(124,58,237,.1);
+  --bordehi:  rgba(124,58,237,.22);
+  --v:        #7c3aed;
+  --v2:       #a78bfa;
+  --v3:       #c4b5fd;
+  --grn:      #10b981;
+  --grn2:     #34d399;
+  --amb:      #f59e0b;
+  --red:      #ef4444;
+  --blu:      #3b82f6;
+  --t0:       #f0f4ff;
+  --t1:       #c8d3f5;
+  --t2:       #6b7db3;
+  --t3:       #3d4d7a;
+  --ff:       'IBM Plex Sans', sans-serif;
+  --fc:       'IBM Plex Sans Condensed', sans-serif;
+  --fm:       'IBM Plex Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--ff);background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(ellipse at 20% 10%,rgba(124,58,237,.07) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(59,130,246,.04) 0%,transparent 50%);pointer-events:none;z-index:0;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:99px;}
+::-webkit-scrollbar-thumb:hover{background:var(--v);}
+
+/* ── GLASS ─────────────────────────────────────────────────── */
+.glass{background:rgba(11,11,24,.72);backdrop-filter:blur(16px);border:1px solid var(--border);}
+.glass-hi{background:rgba(16,16,34,.88);backdrop-filter:blur(20px);border:1px solid var(--bordehi);box-shadow:0 0 60px rgba(124,58,237,.06),0 20px 60px rgba(0,0,0,.5);}
+
+/* ── HEADER ────────────────────────────────────────────────── */
+header{position:sticky;top:0;z-index:200;background:rgba(6,6,14,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 28px;}
+.hi{max-width:1440px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.brand{display:flex;align-items:center;gap:11px;}
+.brand-mark{width:36px;height:36px;background:linear-gradient(135deg,#5b21b6,#7c3aed 60%,#a855f7);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 18px rgba(124,58,237,.4);}
+.brand-name{font-family:var(--fc);font-size:1.25rem;font-weight:800;color:var(--t0);letter-spacing:.04em;}
+.brand-tag{font-size:.62rem;color:var(--t3);letter-spacing:.15em;text-transform:uppercase;margin-top:-2px;}
+.hacts{display:flex;gap:8px;align-items:center;}
+
+/* ── BUTTONS ────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;font-family:var(--ff);font-size:.8rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;white-space:nowrap;}
+.btn-ghost{background:rgba(255,255,255,.04);border:1px solid var(--bordehi);color:var(--t2);}
+.btn-ghost:hover{background:rgba(255,255,255,.08);color:var(--t1);}
+.btn-v{background:linear-gradient(135deg,#4c1d95,#6d28d9,#7c3aed);color:#fff;box-shadow:0 4px 18px rgba(124,58,237,.3);}
+.btn-v:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(124,58,237,.45);}
+.btn-v:active{transform:none;}
+.btn-v:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-sm{padding:6px 12px;font-size:.75rem;}
+.icon-btn{padding:7px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--t2);cursor:pointer;transition:all .2s;display:flex;align-items:center;}
+.icon-btn:hover{background:rgba(255,255,255,.08);color:var(--t0);}
+
+/* ── SETTINGS ──────────────────────────────────────────────── */
+#settingsPanel{background:var(--bg1);border-bottom:1px solid var(--border);display:none;}
+.si{max-width:1440px;margin:0 auto;padding:20px 28px;}
+.srow{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px;}
+.sfield label{font-size:.7rem;font-weight:700;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;display:block;}
+.keylist{display:flex;flex-direction:column;gap:5px;}
+.keyrow{display:flex;gap:6px;align-items:center;}
+.keyrow input{flex:1;padding:9px 12px;background:var(--bg2);border:1px solid var(--bordehi);border-radius:6px;color:var(--t0);font-family:var(--fm);font-size:.76rem;}
+.keyrow input:focus{outline:none;border-color:var(--v);box-shadow:0 0 0 2px rgba(124,58,237,.12);}
+.kbadge{padding:2px 9px;border-radius:4px;font-size:.66rem;font-weight:700;font-family:var(--fm);white-space:nowrap;transition:all .3s;}
+.add-key-btn{font-size:.72rem;color:var(--t3);background:none;border:none;cursor:pointer;padding:4px 0;transition:color .2s;}
+.add-key-btn:hover{color:var(--v2);}
+.cap-bar{margin-top:10px;padding:8px 12px;background:var(--bg2);border-radius:6px;border:1px solid var(--border);font-size:.72rem;color:var(--t2);}
+.cap-bar span{color:var(--grn);font-family:var(--fm);}
+
+/* ── MAIN ──────────────────────────────────────────────────── */
+main{max-width:1440px;margin:0 auto;padding:20px 28px;position:relative;z-index:1;}
+
+/* ── PROFILE PANEL ─────────────────────────────────────────── */
+.profile-card{padding:22px;border-radius:14px;margin-bottom:18px;}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;}
+.pfield{display:flex;flex-direction:column;gap:5px;}
+.plabel{font-size:.68rem;font-weight:700;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;}
+.pinput{padding:11px 14px;background:var(--bg2);border:1px solid var(--bordehi);border-radius:7px;color:var(--t0);font-family:var(--ff);font-size:.88rem;transition:all .2s;width:100%;}
+.pinput:focus{outline:none;border-color:var(--v);box-shadow:0 0 0 3px rgba(124,58,237,.1);}
+.pinput::placeholder{color:var(--t3);}
+
+/* ── PERSONA ANALYSIS DISPLAY ─────────────────────────────── */
+.persona-panel{margin-top:18px;padding-top:18px;border-top:1px solid var(--border);display:none;}
+.persona-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+.p-chip{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:10px 12px;}
+.p-chip-label{font-size:.63rem;font-weight:700;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.p-chip-val{font-size:.82rem;color:var(--t0);font-weight:600;}
+.strategy-box{background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:8px;padding:12px 16px;margin-bottom:10px;}
+.strategy-title{font-size:.68rem;font-weight:700;color:var(--v2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+.strategy-desc{font-size:.82rem;color:var(--t1);line-height:1.5;}
+.hunt-signals{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.signal-pill{padding:2px 9px;border-radius:4px;font-size:.69rem;font-weight:700;letter-spacing:.04em;}
+
+/* ── PIPELINE PROGRESS ─────────────────────────────────────── */
+.pipeline{margin-top:18px;padding-top:18px;border-top:1px solid var(--border);display:none;}
+.pipe-label{font-size:.65rem;font-weight:700;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+.phases{display:flex;gap:4px;align-items:flex-start;}
+.phase-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.phase-dot-row{display:flex;align-items:center;width:100%;}
+.phase-dot{width:26px;height:26px;flex-shrink:0;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.64rem;font-weight:600;color:var(--t3);transition:all .4s;}
+.phase-dot.active{background:rgba(124,58,237,.25);border-color:var(--v);color:var(--v2);box-shadow:0 0 10px rgba(124,58,237,.3);}
+.phase-dot.done{background:rgba(16,185,129,.2);border-color:var(--grn);color:var(--grn);}
+.phase-dot.err{background:rgba(239,68,68,.15);border-color:var(--red);color:var(--red);}
+.phase-connector{flex:1;height:1px;background:var(--border);transition:background .4s;margin:0 2px;}
+.phase-connector.done{background:var(--grn);}
+.phase-name{font-size:.62rem;color:var(--t3);text-align:center;line-height:1.3;transition:color .3s;white-space:nowrap;}
+.phase-item.active .phase-name{color:var(--v2);}
+.phase-item.done .phase-name{color:var(--grn);}
+.pipe-progress-wrap{margin-top:10px;height:2px;background:var(--bg3);border-radius:99px;overflow:hidden;}
+.pipe-progress{height:100%;background:linear-gradient(90deg,#5b21b6,#a855f7);border-radius:99px;transition:width .6s ease;width:0%;}
+.pipe-status{font-family:var(--fm);font-size:.7rem;color:var(--t2);margin-top:7px;}
+.signal-counter{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap;}
+.sc-item{font-size:.72rem;color:var(--t3);}
+.sc-item span{color:var(--t1);font-family:var(--fm);font-weight:600;}
+
+/* ── LAYOUT ────────────────────────────────────────────────── */
+.content-grid{display:grid;grid-template-columns:1fr 320px;gap:18px;}
+
+/* ── LEADS PANEL ───────────────────────────────────────────── */
+.leads-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.leads-title{font-family:var(--fc);font-size:1.2rem;font-weight:800;color:var(--t0);letter-spacing:.04em;}
+.filter-tabs{display:flex;gap:3px;background:var(--bg2);padding:3px;border-radius:7px;border:1px solid var(--border);}
+.ftab{padding:4px 12px;border-radius:5px;font-size:.73rem;font-weight:600;cursor:pointer;transition:all .2s;border:none;background:transparent;color:var(--t3);}
+.ftab.on{background:var(--bg4);color:var(--t0);}
+.ftab sup{font-size:.6rem;opacity:.7;margin-left:2px;}
+.leads-list{display:flex;flex-direction:column;gap:14px;min-height:280px;}
+
+/* ── OPPORTUNITY CARD ──────────────────────────────────────── */
+.opp-card{border-radius:12px;overflow:hidden;transition:border-color .3s;animation:cardIn .35s ease-out;}
+.opp-card:hover{border-color:var(--bordehi);}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+.card-head{padding:15px 16px 13px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.card-main{flex:1;min-width:0;}
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap;}
+.co-name{font-family:var(--fc);font-size:1.1rem;font-weight:800;color:var(--t0);letter-spacing:.03em;}
+.tier-pill{padding:2px 8px;border-radius:4px;font-size:.68rem;font-weight:800;font-family:var(--fc);letter-spacing:.1em;}
+.tier-S{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.3);color:#f59e0b;}
+.tier-A{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:#10b981;}
+.tier-B{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28);color:#60a5fa;}
+.tier-C{background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.2);color:#64748b;}
+.status-pill{padding:2px 8px;border-radius:4px;font-size:.67rem;font-weight:700;letter-spacing:.04em;}
+.st-pending{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#f59e0b;}
+.st-approved{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:#10b981;}
+.st-rejected{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.18);color:#ef4444;}
+.co-url{font-family:var(--fm);font-size:.7rem;color:var(--v2);opacity:.65;text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s;}
+.co-url:hover{opacity:1;}
+.co-spec{font-size:.8rem;color:var(--t2);margin-top:3px;}
+
+/* Score ring */
+.score-wrap{flex-shrink:0;text-align:center;}
+.score-ring{width:52px;height:52px;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.sr-bg{fill:none;stroke:var(--bg3);stroke-width:4;}
+.sr-fill{fill:none;stroke-width:4;stroke-linecap:round;}
+.score-inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.score-num{font-family:var(--fc);font-size:.95rem;font-weight:800;line-height:1;}
+.score-denom{font-size:.52rem;color:var(--t3);margin-top:1px;}
+
+/* ── SIGNAL TIMELINE ───────────────────────────────────────── */
+.signal-timeline{padding:0 16px 12px;display:flex;flex-wrap:wrap;gap:5px;}
+.sig-chip{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:5px;font-size:.69rem;font-weight:600;}
+.sig-hn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:#f59e0b;}
+.sig-reddit{background:rgba(255,69,0,.1);border:1px solid rgba(255,69,0,.2);color:#ff7c59;}
+.sig-migration{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#f87171;}
+.sig-funding{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.22);color:#34d399;}
+.sig-hiring{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.22);color:#60a5fa;}
+.sig-launch{background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.22);color:#a78bfa;}
+.sig-pain{background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.18);color:#f87171;}
+.sig-seeking{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.22);color:#a78bfa;}
+.sig-github{background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.18);color:#94a3b8;}
+.sig-review{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.18);color:#fbbf24;}
+
+/* ── WHY NOW BOX ───────────────────────────────────────────── */
+.why-now-box{margin:0 16px 12px;padding:12px 14px;background:linear-gradient(135deg,rgba(124,58,237,.07),rgba(59,130,246,.04));border:1px solid rgba(124,58,237,.18);border-radius:9px;}
+.wn-header{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+.wn-title{font-size:.65rem;font-weight:800;color:var(--v2);letter-spacing:.12em;text-transform:uppercase;}
+.wn-decay{font-size:.65rem;color:var(--t3);margin-left:auto;font-family:var(--fm);}
+.wn-text{font-size:.82rem;color:var(--t1);line-height:1.55;}
+.wn-triggers{display:flex;flex-direction:column;gap:4px;margin-top:7px;}
+.wn-trigger{font-size:.78rem;color:var(--t1);display:flex;align-items:baseline;gap:6px;line-height:1.4;}
+.wn-trigger-icon{flex-shrink:0;}
+
+/* Pain evidence */
+.pain-evidence{margin:0 16px 12px;padding:10px 12px;background:var(--bg2);border-radius:7px;border-left:2px solid var(--red);font-size:.78rem;color:var(--t2);line-height:1.5;font-style:italic;}
+.pain-source{font-size:.68rem;color:var(--t3);margin-top:4px;font-style:normal;}
+
+/* ── CONTACT INTEL ─────────────────────────────────────────── */
+.contact-grid{padding:0 16px 12px;display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.ci{display:flex;align-items:flex-start;gap:7px;padding:7px 9px;background:var(--bg2);border-radius:6px;border:1px solid var(--border);}
+.ci-icon{width:14px;height:14px;flex-shrink:0;opacity:.5;margin-top:1px;}
+.ci-label{font-size:.6rem;color:var(--t3);letter-spacing:.06em;text-transform:uppercase;font-weight:700;}
+.ci-val{font-size:.76rem;color:var(--t1);}
+.ci-val a{color:var(--v2);text-decoration:none;}
+.ci-val a:hover{text-decoration:underline;}
+.ci-found{color:var(--grn);}
+
+/* Card footer */
+.card-foot{padding:9px 16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-acts{display:flex;gap:5px;flex-wrap:wrap;}
+.act-btn{padding:4px 11px;border-radius:5px;font-size:.72rem;font-weight:600;cursor:pointer;border:1px solid;transition:all .2s;display:flex;align-items:center;gap:4px;font-family:var(--ff);}
+.act-approve{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.25);color:#10b981;}
+.act-approve:hover{background:rgba(16,185,129,.18);}
+.act-reject{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.18);color:#ef4444;}
+.act-reject:hover{background:rgba(239,68,68,.16);}
+.act-email{background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.25);color:var(--v2);}
+.act-email:hover{background:rgba(124,58,237,.18);}
+.act-copy{background:rgba(100,116,139,.06);border-color:rgba(100,116,139,.18);color:var(--t2);}
+.act-copy:hover{background:rgba(100,116,139,.16);}
+.act-reset{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.18);color:#f59e0b;}
+.act-reset:hover{background:rgba(245,158,11,.16);}
+.card-meta{font-size:.66rem;font-family:var(--fm);color:var(--t3);}
+
+/* Expand section */
+.expand-section{display:none;padding:0 16px 14px;}
+.expand-section.open{display:block;}
+.exp-title{font-size:.62rem;font-weight:700;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+.score-bars{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.sbar-row{display:flex;align-items:center;gap:8px;}
+.sbar-label{font-size:.7rem;color:var(--t2);width:120px;flex-shrink:0;}
+.sbar-track{flex:1;height:3px;background:var(--bg3);border-radius:99px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:99px;transition:width .6s;}
+.sbar-val{font-size:.7rem;font-family:var(--fm);width:22px;text-align:right;}
+.all-signals{display:flex;flex-direction:column;gap:5px;}
+.full-signal{padding:7px 10px;background:var(--bg2);border-radius:6px;border:1px solid var(--border);}
+.fs-meta{font-size:.66rem;color:var(--t3);margin-bottom:3px;font-family:var(--fm);}
+.fs-content{font-size:.76rem;color:var(--t2);line-height:1.4;}
+.angle-box{padding:9px 12px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:7px;font-size:.78rem;color:var(--t1);line-height:1.5;}
+.angle-title{font-size:.62rem;font-weight:700;color:var(--grn);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+
+/* ── RIGHT PANEL ───────────────────────────────────────────── */
+.right-panel{display:flex;flex-direction:column;gap:14px;}
+.rp-card{padding:16px;border-radius:11px;}
+.rp-title{font-family:var(--fc);font-size:.9rem;font-weight:700;color:var(--t0);letter-spacing:.05em;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.rp-title svg{opacity:.4;}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;}
+.stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:10px;text-align:center;}
+.stat-n{font-family:var(--fc);font-size:1.5rem;font-weight:800;line-height:1;}
+.stat-l{font-size:.63rem;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin-top:2px;}
+.stat-tot .stat-n{background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-app .stat-n{color:var(--grn);}
+.stat-pnd .stat-n{color:var(--amb);}
+.stat-rej .stat-n{color:var(--red);}
+
+.enrich-rows{display:flex;flex-direction:column;gap:4px;}
+.er{display:flex;justify-content:space-between;font-size:.73rem;}
+.er-label{color:var(--t2);}
+.er-val{color:var(--grn);font-family:var(--fm);}
+
+/* Log */
+.log-scroll{height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+.logline{font-family:var(--fm);font-size:.68rem;color:var(--t3);padding:2px 0 2px 9px;border-left:2px solid var(--bg4);animation:fadeUp .25s ease;}
+.logline.info{border-left-color:var(--v);color:var(--t2);}
+.logline.success{border-left-color:var(--grn);color:var(--grn);}
+.logline.warn{border-left-color:var(--amb);color:var(--amb);}
+.logline.error{border-left-color:var(--red);color:var(--red);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── EMPTY STATE ────────────────────────────────────────────── */
+.empty-state{padding:56px 20px;text-align:center;border-radius:12px;}
+.es-icon{opacity:.15;margin:0 auto 14px;}
+.es-title{font-family:var(--fc);font-size:1.05rem;font-weight:700;color:var(--t0);margin-bottom:5px;}
+.es-sub{font-size:.8rem;color:var(--t3);}
+
+/* ── MODAL ──────────────────────────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeUp .2s;}
+.modal-box{width:100%;max-width:620px;max-height:85vh;overflow-y:auto;border-radius:14px;padding:26px;}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.modal-title{font-family:var(--fc);font-size:1.2rem;font-weight:800;color:var(--t0);}
+.modal-close{background:var(--bg3);border:1px solid var(--border);color:var(--t2);cursor:pointer;width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-close:hover{background:var(--bg4);color:var(--t0);}
+.email-subject-disp{font-size:.75rem;font-weight:700;color:var(--t2);letter-spacing:.04em;margin-bottom:8px;}
+.email-body{background:var(--bg1);border:1px solid var(--bordehi);border-radius:9px;padding:14px;font-family:var(--fm);font-size:.76rem;color:var(--t1);line-height:1.7;white-space:pre-wrap;word-break:break-word;min-height:180px;margin-bottom:14px;}
+
+/* ── MISC ───────────────────────────────────────────────────── */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.15);border-top-color:var(--v2);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--v2);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+@media(max-width:960px){.content-grid{grid-template-columns:1fr;}.profile-grid{grid-template-columns:1fr 1fr;}.persona-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.profile-grid{grid-template-columns:1fr;}.contact-grid{grid-template-columns:1fr;}.srow{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hi">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="18" height="18" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">LeadForge <span style="color:var(--v2)">Intelligence</span></div>
+        <div class="brand-tag">Signal-First Opportunity Engine</div>
+      </div>
+    </div>
+    <div class="hacts">
+      <button class="btn btn-ghost btn-sm" onclick="toggleSettings()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        API Keys
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="exportJSON()" id="btnJSON" disabled>JSON</button>
+      <button class="btn btn-v btn-sm" onclick="exportCSV()" id="btnCSV" disabled>
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Export CSV
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- SETTINGS -->
+<div id="settingsPanel">
+  <div class="si">
+    <div class="srow">
+      <div class="sfield">
+        <label>Serper.dev Keys <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0;">— add multiple to multiply capacity</span></label>
+        <div class="keylist" id="serperKeyList"></div>
+        <button class="add-key-btn" onclick="addKeySlot('serper')">+ Add another Serper key</button>
+        <div class="cap-bar" id="serperCapBar">Total search capacity: <span id="serperCap">0</span> searches/mo</div>
+      </div>
+      <div class="sfield">
+        <label>AI Keys <span style="color:var(--t3);font-weight:400;text-transform:none;letter-spacing:0;">— xAI, OpenAI, Anthropic, Gemini, Groq</span></label>
+        <div class="keylist" id="aiKeyList"></div>
+        <button class="add-key-btn" onclick="addKeySlot('ai')">+ Add another AI key</button>
+        <div class="cap-bar" id="aiCapBar">Providers active: <span id="aiCap">0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- PROFILE CARD -->
+  <div class="glass-hi profile-card">
+    <div class="profile-grid">
+      <div class="pfield">
+        <div class="plabel">What do you sell?</div>
+        <input class="pinput" id="whatSell" type="text" placeholder="e.g. AI automation tools for marketing workflows" value="AI automation tools for marketing agencies">
+      </div>
+      <div class="pfield">
+        <div class="plabel">Who is your ideal customer?</div>
+        <input class="pinput" id="whoBuy" type="text" placeholder="e.g. Marketing agencies, 10-50 people, B2B" value="B2B marketing agencies, 5-50 employees">
+      </div>
+      <button class="btn btn-v" id="runBtn" onclick="startIntelligenceRun()" style="padding:11px 26px;font-size:.88rem;align-self:flex-end;">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Hunt Signals
+      </button>
+    </div>
+
+    <!-- PERSONA DISPLAY -->
+    <div class="persona-panel" id="personaPanel">
+      <div class="persona-grid" id="personaChips"></div>
+      <div class="strategy-box" id="strategyBox"></div>
+      <div style="font-size:.68rem;font-weight:700;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;">Hunting for these signal types:</div>
+      <div class="hunt-signals" id="huntSignals"></div>
+    </div>
+
+    <!-- PIPELINE PROGRESS -->
+    <div class="pipeline" id="pipeline">
+      <div class="pipe-label">Intelligence Pipeline</div>
+      <div class="phases" id="phasesEl"></div>
+      <div class="pipe-progress-wrap"><div class="pipe-progress" id="pipeProgress"></div></div>
+      <div class="pipe-status" id="pipeStatus">Initializing...</div>
+      <div class="signal-counter" id="signalCounter"></div>
+    </div>
+  </div>
+
+  <!-- CONTENT GRID -->
+  <div class="content-grid">
+    <div>
+      <div class="leads-hd">
+        <div class="leads-title">Opportunities</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="filter-tabs">
+            <button class="ftab on" onclick="setFilter('all')" id="ft-all">All <sup id="fc-all">0</sup></button>
+            <button class="ftab" onclick="setFilter('pending')" id="ft-pending">Pending <sup id="fc-pending">0</sup></button>
+            <button class="ftab" onclick="setFilter('approved')" id="ft-approved">Approved <sup id="fc-approved">0</sup></button>
+            <button class="ftab" onclick="setFilter('rejected')" id="ft-rejected">Rejected <sup id="fc-rejected">0</sup></button>
+          </div>
+          <button class="icon-btn" onclick="clearAll()" title="Clear all">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="leads-list" id="leadsContainer">
+        <div class="glass empty-state">
+          <svg class="es-icon" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <div class="es-title">Ready to hunt signals</div>
+          <div class="es-sub">Describe what you sell and who buys it. We'll hunt for real buying signals across the internet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="glass rp-card">
+        <div class="rp-title">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Session Intelligence
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box stat-tot"><div class="stat-n" id="stTotal">0</div><div class="stat-l">Found</div></div>
+          <div class="stat-box stat-app"><div class="stat-n" id="stApp">0</div><div class="stat-l">Approved</div></div>
+          <div class="stat-box stat-pnd"><div class="stat-n" id="stPnd">0</div><div class="stat-l">Pending</div></div>
+          <div class="stat-box stat-rej"><div class="stat-n" id="stRej">0</div><div class="stat-l">Rejected</div></div>
+        </div>
+        <div style="font-size:.65rem;font-weight:700;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px;">Signal Coverage</div>
+        <div class="enrich-rows">
+          <div class="er"><span class="er-label">Total signals found</span><span class="er-val" id="stSigs">0</span></div>
+          <div class="er"><span class="er-label">Emails discovered</span><span class="er-val" id="stEmails">0</span></div>
+          <div class="er"><span class="er-label">Decision makers</span><span class="er-val" id="stDMs">0</span></div>
+          <div class="er"><span class="er-label">S+A tier (7+)</span><span class="er-val" id="stHQ">0</span></div>
+          <div class="er"><span class="er-label">With WHY NOW</span><span class="er-val" id="stWN">0</span></div>
+        </div>
+      </div>
+
+      <div class="glass rp-card">
+        <div class="rp-title">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Live Activity
+        </div>
+        <div class="log-scroll" id="logEl">
+          <div class="logline info">System ready. Waiting for your profile.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- EMAIL MODAL -->
+<div id="emailModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+  <div class="glass-hi modal-box" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <div class="modal-title">✉ Cold Outreach</div>
+      <button class="modal-close" onclick="document.getElementById('emailModal').style.display='none'">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="email-subject-disp" id="emailSubjectDisp"></div>
+    <div class="email-body" id="emailBodyEl"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-v" onclick="copyEmail()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        Copy
+      </button>
+      <button class="btn btn-ghost" onclick="document.getElementById('emailModal').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════════════
+// § 1  STATE
+// ═══════════════════════════════════════════════════════════════
+const S = {
+  opps:    [],        // Final enriched+scored opportunities
+  signals: [],        // Raw signals collected
+  persona: null,      // Detected persona
+  filter:  'all',
+  running: false,
+  totalSignals: 0,
+};
+
+const PHASES = [
+  { id:'profile',   label:'Profile' },
+  { id:'signals',   label:'Signals' },
+  { id:'aggregate', label:'Aggregate' },
+  { id:'enrich',    label:'Enrich' },
+  { id:'score',     label:'Score' },
+  { id:'intel',     label:'Intel' },
+  { id:'present',   label:'Present' },
+];
+
+// Signal type config: intent weight + CSS class + label
+const SIG_CONFIG = {
+  migration:   { weight:10, cls:'sig-migration', label:'🔀 Migration',  decay:7  },
+  frustration: { weight:9,  cls:'sig-reddit',    label:'😤 Frustration', decay:14 },
+  seeking:     { weight:8,  cls:'sig-seeking',   label:'🔍 Seeking',    decay:10 },
+  pain_price:  { weight:8,  cls:'sig-pain',      label:'💸 Price Pain', decay:14 },
+  pain:        { weight:7,  cls:'sig-pain',      label:'⚠ Pain',       decay:14 },
+  funding:     { weight:6,  cls:'sig-funding',   label:'💰 Funding',    decay:90 },
+  hiring:      { weight:5,  cls:'sig-hiring',    label:'👥 Hiring',     decay:30 },
+  launch:      { weight:4,  cls:'sig-launch',    label:'🚀 Launch',     decay:30 },
+  review:      { weight:7,  cls:'sig-review',    label:'⭐ Review',     decay:60 },
+  github:      { weight:5,  cls:'sig-github',    label:'⚙ GitHub',     decay:30 },
+  mention:     { weight:2,  cls:'sig-hn',        label:'💬 Mention',    decay:30 },
+};
+
+// ═══════════════════════════════════════════════════════════════
+// § 2  KEY MANAGER  (multi-key round-robin)
+// ═══════════════════════════════════════════════════════════════
+class KeyManager {
+  constructor(storageKey) {
+    this.storageKey = storageKey;
+    this.keys = this.load();
+    this.idx  = 0;
+    this.calls = {};
+  }
+  load() {
+    try { return JSON.parse(localStorage.getItem(this.storageKey) || '[]'); } catch { return []; }
+  }
+  save() { localStorage.setItem(this.storageKey, JSON.stringify(this.keys)); }
+  addKey(k) { const t = k.trim(); if (t && !this.keys.includes(t)) { this.keys.push(t); this.save(); } }
+  removeKey(i) { this.keys.splice(i, 1); this.save(); }
+  getActive() { return this.keys.filter(Boolean); }
+  next() {
+    const active = this.getActive();
+    if (!active.length) return null;
+    const key = active[this.idx % active.length];
+    this.calls[key] = (this.calls[key] || 0) + 1;
+    this.idx++;
+    return key;
+  }
+}
+
+const SERPER_KM = new KeyManager('lf3_serper');
+const AI_KM     = new KeyManager('lf3_ai');
+
+// ═══════════════════════════════════════════════════════════════
+// § 3  AI PROVIDERS
+// ═══════════════════════════════════════════════════════════════
+const PROVIDERS = {
+  anthropic: { name:'Claude',  color:'#d97706', detect:k=>k.startsWith('sk-ant-'), model:'claude-sonnet-4-5', call:callAnthropic },
+  xai:       { name:'Grok',    color:'#8b5cf6', detect:k=>k.startsWith('xai-'),    model:'grok-2-latest',    call:callXAI },
+  openai:    { name:'GPT-4o',  color:'#10a37f', detect:k=>k.startsWith('sk-') && !k.startsWith('sk-ant-'), model:'gpt-4o-mini', call:callOpenAI },
+  gemini:    { name:'Gemini',  color:'#4285f4', detect:k=>k.startsWith('AIza'),    model:'gemini-1.5-flash', call:callGemini },
+  groq:      { name:'Groq',    color:'#f97316', detect:k=>k.startsWith('gsk_'),    model:'llama-3.3-70b-versatile', call:callGroq },
+};
+
+function detectProvider(key) {
+  if (!key) return null;
+  const k = key.trim();
+  for (const [id,p] of Object.entries(PROVIDERS)) if (p.detect(k)) return {id,...p};
+  return null;
+}
+
+async function callAI(system, user, temp=0.15) {
+  const key = AI_KM.next();
+  if (!key) throw new Error('No AI key configured — open Settings');
+  const p = detectProvider(key);
+  if (!p) throw new Error(`Unrecognised AI key prefix: ${key.substring(0,8)}...`);
+  const isGroq = p.id === 'groq';
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return await p.call(key, system, user, isGroq ? Math.min(temp,1) : temp, p.model);
+    } catch(e) {
+      if (e.message.includes('429') && attempt < 3) {
+        const m = e.message.match(/"retry_after":([\d.]+)/);
+        const wait = m ? parseFloat(m[1])*1000+200 : Math.pow(2,attempt+2)*1000;
+        log(`Rate limit — waiting ${Math.round(wait/1000)}s (attempt ${attempt+1}/3)...`, 'warn');
+        await sleep(wait);
+      } else throw e;
+    }
+  }
+}
+
+async function callXAI(k,s,u,t,m){
+  const r=await fetch('https://api.x.ai/v1/chat/completions',{method:'POST',headers:{'Authorization':`Bearer ${k}`,'Content-Type':'application/json'},body:JSON.stringify({model:m,max_tokens:2000,temperature:t,messages:[{role:'system',content:s},{role:'user',content:u}]})});
+  if(!r.ok){const e=await r.text();throw new Error(`xAI ${r.status}: ${e.substring(0,180)}`);}
+  return (await r.json()).choices[0].message.content;
+}
+async function callOpenAI(k,s,u,t,m){
+  const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Authorization':`Bearer ${k}`,'Content-Type':'application/json'},body:JSON.stringify({model:m,max_tokens:2000,temperature:t,messages:[{role:'system',content:s},{role:'user',content:u}]})});
+  if(!r.ok){const e=await r.text();throw new Error(`OpenAI ${r.status}: ${e.substring(0,180)}`);}
+  return (await r.json()).choices[0].message.content;
+}
+async function callAnthropic(k,s,u,t,m){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','Content-Type':'application/json'},body:JSON.stringify({model:m,max_tokens:2000,temperature:t,system:s,messages:[{role:'user',content:u}]})});
+  if(!r.ok){const e=await r.text();throw new Error(`Anthropic ${r.status}: ${e.substring(0,180)}`);}
+  return (await r.json()).content[0].text;
+}
+async function callGemini(k,s,u,t,m){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${k}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`${s}\n\n${u}`}]}],generationConfig:{temperature:t,maxOutputTokens:2000}})});
+  if(!r.ok){const e=await r.text();throw new Error(`Gemini ${r.status}: ${e.substring(0,180)}`);}
+  return (await r.json()).candidates[0].content.parts[0].text;
+}
+async function callGroq(k,s,u,t,m){
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Authorization':`Bearer ${k}`,'Content-Type':'application/json'},body:JSON.stringify({model:m,max_tokens:2000,temperature:t,messages:[{role:'system',content:s},{role:'user',content:u}]})});
+  if(!r.ok){const e=await r.text();throw new Error(`Groq ${r.status}: ${e.substring(0,180)}`);}
+  return (await r.json()).choices[0].message.content;
+}
+
+function parseJSON(text) {
+  let t = text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
+  const s1=t.indexOf('{'), s2=t.indexOf('[');
+  const start=(s1!==-1&&s2!==-1)?Math.min(s1,s2):s1!==-1?s1:s2;
+  const end=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));
+  if(start===-1||end===-1) throw new Error('No JSON found');
+  return JSON.parse(t.substring(start,end+1));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 4  SERPER (search engine)
+// ═══════════════════════════════════════════════════════════════
+async function serper(query, type='search', num=10) {
+  const key = SERPER_KM.next();
+  if (!key) throw new Error('No Serper key configured — open Settings');
+  const ep = type==='news' ? 'https://google.serper.dev/news' : 'https://google.serper.dev/search';
+  const r = await fetch(ep,{method:'POST',headers:{'X-API-KEY':key,'Content-Type':'application/json'},body:JSON.stringify({q:query,num})});
+  if(!r.ok){const e=await r.text();throw new Error(`Serper ${r.status}: ${e.substring(0,150)}`);}
+  return r.json();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 5  PAGE SCRAPER
+// ═══════════════════════════════════════════════════════════════
+const PROXIES = [
+  u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  u=>`https://corsproxy.io/?${encodeURIComponent(u)}`,
+  u=>`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+];
+const JUNK_HOSTS = ['yelp.com','pinterest.com','glassdoor.com','indeed.com','reddit.com','quora.com',
+  'wikipedia.org','facebook.com','twitter.com','x.com','instagram.com','tiktok.com','youtube.com',
+  'amazon.com','medium.com','substack.com','wordpress.com','blogger.com','huffpost.com',
+  'techcrunch.com','forbes.com','businessinsider.com','wired.com','theverge.com',
+  'bbc.com','bbc.co.uk','theguardian.com','nytimes.com','wsj.com'];
+const JOB_HOSTS = ['jobs.','careers.','lever.co','greenhouse.io','workable.com','bamboohr.com',
+  'simplyhired','ziprecruiter','jobsite.','monster.','reed.co','totaljobs.'];
+const DIR_HOSTS = ['clutch.co','g2.com','bark.com','expertise.com','crunchbase.com','owler.com',
+  'zoominfo.com','dnb.com','manta.com','yellowpages.com','themanifest.com','f6s.com',
+  'capterra.com','trustradius.com','getapp.com'];
+const BAD_PATHS = [/\/jobs?\//i,/\/careers?\//i,/\/job\//i,/\/apply\//i,/\/blog\//i,/\/news\//i,
+  /\/press\//i,/\/article/i,/\/tag\//i,/\/category\//i,/\/wp-content/i,/\/feed\//i,
+  /\/\d{4}\/\d{2}\//,/\/top-\d+/i,/\/how-to-/i,/\/what-is-/i];
+
+function isJunk(url) {
+  try {
+    const p=new URL(url);
+    const h=p.hostname.toLowerCase();
+    if(JUNK_HOSTS.some(j=>h.includes(j))) return true;
+    if(JOB_HOSTS.some(j=>h.includes(j))) return true;
+    if(BAD_PATHS.some(r=>r.test(p.pathname))) return true;
+    return false;
+  } catch { return true; }
+}
+function isDir(url){try{const h=new URL(url).hostname.toLowerCase();return DIR_HOSTS.some(d=>h.includes(d));}catch{return false;}}
+
+function canonicalize(rawUrl) {
+  try {
+    const p=new URL(rawUrl);
+    const parts=p.pathname.split('/').filter(Boolean);
+    if(parts.length>=3){
+      const ok=['about','services','solutions','team','people','work','clients','contact','portfolio','ai','consulting'];
+      if(!parts.slice(0,2).some(s=>ok.includes(s.toLowerCase()))) return p.origin+'/';
+    }
+    const ARTICLE=[/\/\d{4}\/\d{2}\//,/\/[a-z0-9]+(?:-[a-z0-9]+){5,}\/?$/i,/\/top-\d+/i,/\/how-to-/i];
+    if(ARTICLE.some(r=>r.test(p.pathname))) return p.origin+'/';
+    return rawUrl;
+  } catch { return rawUrl; }
+}
+
+async function fetchPage(url, ms=11000) {
+  for (const pf of PROXIES) {
+    try {
+      const r=await fetch(pf(url),{signal:AbortSignal.timeout(ms)});
+      if(!r.ok) continue;
+      const html=await r.text();
+      if(!html||html.length<200) continue;
+      return parsePage(html, url);
+    } catch { continue; }
+  }
+  return null;
+}
+
+function parsePage(html, baseUrl) {
+  const clean=html.replace(/<script[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  const titleM=html.match(/<title[^>]*>([^<]*)<\/title>/i);
+  const descM=html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']{0,300})["']/i)||html.match(/<meta[^>]*property=["']og:description["'][^>]*content=["']([^"']{0,300})["']/i);
+
+  // Emails — strict
+  const EBLOCK=['example','domain.','email@','user@','test@','placeholder','your@','name@','noreply','no-reply','mailer@','@sentry.','@rollbar.','webmaster@','postmaster@','abuse@'];
+  const eRe=/\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,7}\b/g;
+  const emails=[...new Set([...(html.match(eRe)||[]),...(clean.match(eRe)||[])])].filter(e=>{
+    const el=e.toLowerCase();
+    if(EBLOCK.some(b=>el.includes(b))) return false;
+    if(/\.(png|jpg|gif|svg|webp|ico)$/i.test(e)) return false;
+    const parts=e.split('@');
+    return parts[1]&&parts[1].includes('.')&&parts[0].length>=2;
+  }).slice(0,5);
+
+  // Phones — strict
+  const phRe=/(?:(?:\+44|0044)[\s\-]?(?:\d[\s\-]?){9,10}|(?:\+1[\s\-]?)?\(?\d{3}\)?[\s\-]\d{3}[\s\-]\d{4}|\+\d{1,3}[\s\-]\d{2,4}[\s\-]\d{3,4}[\s\-]\d{3,4})/g;
+  const phones=[...new Set(clean.match(phRe)||[])].filter(p=>{ const d=p.replace(/\D/g,''); return d.length>=10&&d.length<=15; }).slice(0,3);
+
+  // LinkedIn
+  const liPRe=/linkedin\.com\/in\/([\w\-]+)/gi;
+  const liCRe=/linkedin\.com\/company\/([\w\-]+)/gi;
+  const liP=[...new Set([...html.matchAll(liPRe)].map(m=>`https://linkedin.com/in/${m[1]}`) )].slice(0,4);
+  const liC=[...new Set([...html.matchAll(liCRe)].map(m=>`https://linkedin.com/company/${m[1]}`) )].slice(0,2);
+
+  // Names with titles
+  const nameRe=[/([A-Z][a-z]+ [A-Z][a-z]+(?:\s[A-Z][a-z]+)?)[,\s]+(?:CEO|CTO|CMO|COO|CFO|Founder|Co-Founder|Managing Director|MD|Director|Head of|VP|President|Owner)/g,/(?:CEO|CTO|Founder|Co-Founder|Managing Director|Director|Head of|VP|President)[:\s]+([A-Z][a-z]+ [A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/g];
+  const names=[];
+  for(const r of nameRe) for(const m of [...clean.matchAll(r)].slice(0,3)){ const n=(m[1]||m[0]).trim(); if(n.length>4&&n.length<50) names.push(n); }
+
+  const twM=html.match(/(?:twitter|x)\.com\/(?!intent|share|home|search)([\w]+)/i);
+  const contactM=html.match(/href=["'](\/[^"']*contact[^"']*)["']/i);
+  const aboutM=html.match(/href=["'](\/[^"']*(?:about|team|people)[^"']*)["']/i);
+
+  // Internal links for smart sub-page discovery
+  const intLinks=[...new Set([...html.matchAll(/href=["'](\/[^"'#?]{1,80})["']/gi)].map(m=>m[1].toLowerCase()))];
+
+  return {
+    title:titleM?titleM[1].trim().substring(0,120):'',
+    desc:(descM)?.[1]?.trim()||'',
+    body:clean.substring(0,4500),
+    emails, phones, liP, liC,
+    names:[...new Set(names)].slice(0,5),
+    twitter:twM?`@${twM[1]}`:null,
+    contactPath:contactM?.[1]||null,
+    aboutPath:aboutM?.[1]||null,
+    intLinks, rawHtml:html.substring(0,7000),
+  };
+}
+
+async function trySubPages(baseUrl, pd) {
+  const PRIO=['team','people','about','founders','leadership','contact','who-we-are','our-team'];
+  const SEC=['services','work','clients','portfolio'];
+  const found=[], sec=[], seen=new Set();
+  for(const l of pd.intLinks||[]) {
+    if(seen.has(l)) continue; seen.add(l);
+    if(PRIO.some(k=>l.includes(k))) found.push(l);
+    else if(SEC.some(k=>l.includes(k))) sec.push(l);
+  }
+  if(!found.length) found.push('/about','/team','/contact','/about-us');
+  if(pd.contactPath&&!found.includes(pd.contactPath.toLowerCase())) found.unshift(pd.contactPath);
+  if(pd.aboutPath&&!found.includes(pd.aboutPath.toLowerCase())) found.unshift(pd.aboutPath);
+  const toVisit=[...new Set([...found.slice(0,3),...sec.slice(0,2)])];
+  for(const path of toVisit) {
+    try {
+      const sub=await fetchPage(new URL(path,baseUrl).href,8000);
+      if(!sub) continue;
+      pd.emails=[...new Set([...pd.emails,...sub.emails])].slice(0,6);
+      pd.phones=[...new Set([...pd.phones,...sub.phones])].slice(0,3);
+      pd.liP=[...new Set([...pd.liP,...sub.liP])].slice(0,5);
+      pd.names=[...new Set([...pd.names,...sub.names])].slice(0,7);
+      pd.body+=' '+sub.body.substring(0,1200);
+      if(!pd.twitter&&sub.twitter) pd.twitter=sub.twitter;
+      if(pd.emails.length>0) break; // early exit
+      await sleep(450);
+    } catch { /* continue */ }
+  }
+  return pd;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 6  SIGNAL CLASSIFICATION
+// ═══════════════════════════════════════════════════════════════
+function classifySignal(text) {
+  const t=(text||'').toLowerCase();
+  if(/switch(ing)? from|migrat|mov(ing)? away|replac(ing)?|alternat(ive)? to|leave .*(tool|platform|software)/i.test(t)) return 'migration';
+  if(/too expensive|pricing|cost(s| us| me)|afford|overpriced|rip.?off|price hike|\$\d+.*month/i.test(t)) return 'pain_price';
+  if(/frustrat|annoying|hate|terrible|broken|fail|disappoint|awful|horrible|worst/i.test(t)) return 'frustration';
+  if(/looking for|anyone know|recommend|suggest|what do you use|best tool|alternative to|seeking/i.test(t)) return 'seeking';
+  if(/series [a-c]|seed round|raised \$|funding round|investment round|secured funding/i.test(t)) return 'funding';
+  if(/\bhir(ing|ed)\b|job opening|position available|we('re| are) looking for|join our team/i.test(t)) return 'hiring';
+  if(/launch(ed|ing)|ship(ped|ping)|released|new product|just shipped|v\d\.\d/i.test(t)) return 'launch';
+  if(/issue|problem|bug|broken|doesn't work|not working|struggling|pain point/i.test(t)) return 'pain';
+  if(/review|rating|stars?|feedback|experience with/i.test(t)) return 'review';
+  return 'mention';
+}
+
+function extractDomain(url) {
+  try { return new URL(url).hostname.replace('www.','').toLowerCase(); } catch { return null; }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 7  PHASE 0 — PERSONA MODELING
+// ═══════════════════════════════════════════════════════════════
+async function buildPersona(whatSell, whoBuy) {
+  const system=`You are a GTM strategist and signal intelligence expert. Analyze a founder's product and target customer to generate a precise hunting strategy. Be specific and practical.`;
+  const user=`Analyze this founder's situation and generate a complete signal-hunting strategy.
+
+WHAT THEY SELL: "${whatSell}"
+IDEAL CUSTOMER: "${whoBuy}"
+
+Think carefully about:
+1. What signals indicate their ideal customer is ready to buy RIGHT NOW?
+2. Where do these customers complain, ask questions, or signal pain publicly?
+3. Who are the main competitors this customer would be switching FROM?
+4. What exact keywords indicate active buying intent?
+
+Return ONLY this JSON (no markdown):
+{
+  "founderStage": "early-stage|growth|scale",
+  "productCategory": "one precise category name",
+  "salesApproach": "founder-led|outbound|inbound",
+  "strategy": "strategy name in 4 words max",
+  "strategyDescription": "1-2 sentence description of the hunting approach",
+  "competitors": ["comp1","comp2","comp3"],
+  "painKeywords": ["keyword1","keyword2","keyword3","keyword4","keyword5"],
+  "categoryTerms": ["term1","term2","term3"],
+  "subreddits": ["subreddit1","subreddit2","subreddit3"],
+  "signalTypes": ["migration","frustration","seeking","pain","hiring","funding"],
+  "huntingQueries": {
+    "migration": ["query searching for migration signals"],
+    "pain_reddit": ["site:reddit.com query for pain posts"],
+    "pain_hn": ["query for HN complaints/questions"],
+    "funding": ["query for recent funding in target space"],
+    "hiring": ["site:linkedin.com/jobs query for hiring signals"],
+    "reviews": ["site:g2.com OR site:capterra.com competitor negative reviews"],
+    "communities": ["producthunt OR indiehackers relevant communities"]
+  },
+  "inclusionCriteria": ["criterion1","criterion2","criterion3"],
+  "exclusionCriteria": ["criterion1","criterion2","criterion3"]
+}`;
+
+  const resp=await callAI(system,user,0.1);
+  return parseJSON(resp);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 8  SIGNAL HUNTERS
+// ═══════════════════════════════════════════════════════════════
+
+// HN Algolia — direct API, no key needed, very reliable
+async function huntHackerNews(queries) {
+  const sigs=[];
+  const since=Math.floor(Date.now()/1000)-(45*24*3600);
+  for(const q of queries.slice(0,4)) {
+    try {
+      const url=`https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(q)}&numericFilters=created_at_i>${since}&hitsPerPage=15&tags=(comment,story)`;
+      const r=await fetch(url,{signal:AbortSignal.timeout(8000)});
+      if(!r.ok) continue;
+      const data=await r.json();
+      for(const hit of data.hits||[]) {
+        const text=hit.title||hit.comment_text||'';
+        if(text.length<20) continue;
+        const domain=hit.url?extractDomain(hit.url):null;
+        sigs.push({
+          source:'hackernews', type:classifySignal(text),
+          content:text.substring(0,400),
+          url:hit.url||`https://news.ycombinator.com/item?id=${hit.objectID}`,
+          domain, author:hit.author,
+          timestamp:hit.created_at, rawScore:hit.points||0,
+          evidence:text.substring(0,200),
+        });
+      }
+      log(`HN: found ${data.hits?.length||0} signals for "${q.substring(0,40)}"`);
+    } catch(e){ log(`HN hunt error: ${e.message}`,'warn'); }
+    await sleep(300);
+  }
+  return sigs;
+}
+
+// GitHub issues — free API, CORS friendly
+async function huntGitHub(queries) {
+  const sigs=[];
+  for(const q of queries.slice(0,2)) {
+    try {
+      const url=`https://api.github.com/search/issues?q=${encodeURIComponent(q+' state:open')}&sort=created&order=desc&per_page=10`;
+      const r=await fetch(url,{headers:{'Accept':'application/vnd.github.v3+json'},signal:AbortSignal.timeout(8000)});
+      if(!r.ok) continue;
+      const data=await r.json();
+      for(const issue of data.items||[]) {
+        const text=`${issue.title} ${(issue.body||'').substring(0,300)}`;
+        const domain=issue.html_url?extractDomain(issue.html_url):null;
+        sigs.push({
+          source:'github', type:classifySignal(text),
+          content:issue.title,
+          url:issue.html_url,
+          domain, author:issue.user?.login,
+          timestamp:issue.created_at, rawScore:issue.comments||0,
+          evidence:issue.title,
+        });
+      }
+      log(`GitHub: found ${data.items?.length||0} signals`);
+    } catch(e){ log(`GitHub hunt error: ${e.message}`,'warn'); }
+    await sleep(500);
+  }
+  return sigs;
+}
+
+// Serper-based hunters — Google search targeting specific platforms and signal types
+async function huntViaSerper(queryGroups) {
+  const sigs=[];
+  for(const [sigType, queries] of Object.entries(queryGroups)) {
+    for(const q of (queries||[]).slice(0,3)) {
+      try {
+        const isNews=(sigType==='funding'||sigType==='launch');
+        const results=await serper(q, isNews?'news':'search', 10);
+        const items=[...(results.organic||[]),...(results.news||[])];
+        for(const item of items) {
+          if(!item.link) continue;
+          const text=`${item.title||''} ${item.snippet||''}`;
+          const domain=extractDomain(item.link);
+          sigs.push({
+            source:sigType==='pain_reddit'?'reddit':sigType==='pain_hn'?'hackernews':sigType,
+            type:sigType==='pain_reddit'||sigType==='pain_hn'?classifySignal(text):sigType,
+            content:text.substring(0,400),
+            url:item.link,
+            domain, author:null,
+            timestamp:item.date||null,
+            rawScore:0,
+            evidence:(item.snippet||item.title||'').substring(0,250),
+            snippet:item.snippet||'',
+            title:item.title||'',
+          });
+        }
+        log(`${sigType}: ${items.length} signals from Serper`);
+      } catch(e){ log(`${sigType} search error: ${e.message}`,'warn'); }
+      await sleep(400);
+    }
+  }
+  return sigs;
+}
+
+// Reddit direct API (fallback if CORS works)
+async function huntRedditDirect(subreddits, keywords) {
+  const sigs=[];
+  for(const kw of keywords.slice(0,3)) {
+    try {
+      const url=`https://www.reddit.com/search.json?q=${encodeURIComponent(kw)}&sort=new&limit=15&t=month`;
+      const r=await fetch(url,{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(7000)});
+      if(!r.ok) continue;
+      const data=await r.json();
+      for(const post of data.data?.children||[]) {
+        const pd=post.data;
+        const text=`${pd.title} ${(pd.selftext||'').substring(0,400)}`;
+        sigs.push({
+          source:'reddit', type:classifySignal(text),
+          content:text.substring(0,400),
+          url:`https://reddit.com${pd.permalink}`,
+          domain:null, author:pd.author,
+          timestamp:new Date(pd.created_utc*1000).toISOString(),
+          rawScore:pd.score||0, subreddit:pd.subreddit,
+          evidence:pd.title,
+        });
+      }
+      log(`Reddit direct: ${data.data?.children?.length||0} posts for "${kw}"`);
+    } catch(e){ log(`Reddit direct error (will use Serper fallback): ${e.message}`,'warn'); }
+    await sleep(600);
+  }
+  return sigs;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 9  SIGNAL AGGREGATION — group by entity
+// ═══════════════════════════════════════════════════════════════
+function aggregateSignals(signals, persona) {
+  // Group by domain. Signals without domain are grouped by author/source.
+  const map=new Map();
+  const unresolved=[];
+
+  for(const sig of signals) {
+    let key=sig.domain;
+    // Skip junk domains even from signals
+    if(key && (JUNK_HOSTS.some(j=>key.includes(j))||DIR_HOSTS.some(d=>key.includes(d))||JOB_HOSTS.some(j=>key.includes(j)))) {
+      // Still keep the signal, but don't make it the key — attach to unresolved for AI extraction
+      unresolved.push(sig);
+      continue;
+    }
+    if(!key) { unresolved.push(sig); continue; }
+    if(!map.has(key)) map.set(key,{domain:key, url:`https://${key}`, signals:[], totalIntent:0, signalTypes:new Set()});
+    const opp=map.get(key);
+    opp.signals.push(sig);
+    opp.totalIntent+=SIG_CONFIG[sig.type]?.weight||1;
+    opp.signalTypes.add(sig.type);
+  }
+
+  // For unresolved signals, try to extract company name via regex patterns
+  // and group by author/company name
+  for(const sig of unresolved) {
+    // Try to extract domain from URL even if it was filtered (keep signal data, skip as entity key)
+    // Best evidence extraction: these become "floating signals" we attach to found entities
+    // For now, bundle by source+author as best-effort grouping
+    const groupKey = (sig.author?`author:${sig.author.toLowerCase()}`:`source:${sig.source}_${sig.evidence?.substring(0,20)}`);
+    if(!map.has(groupKey)) map.set(groupKey,{domain:null, url:null, signals:[], totalIntent:0, signalTypes:new Set(), isUnresolved:true, bestEvidence:sig.evidence, bestUrl:sig.url});
+    const opp=map.get(groupKey);
+    opp.signals.push(sig);
+    opp.totalIntent+=SIG_CONFIG[sig.type]?.weight||1;
+    opp.signalTypes.add(sig.type);
+  }
+
+  // Convert to array, sort by total intent
+  const opps=[...map.values()].map(o=>({
+    ...o,
+    signalTypes:[...o.signalTypes],
+    bestSignal: o.signals.sort((a,b)=>(SIG_CONFIG[b.type]?.weight||0)-(SIG_CONFIG[a.type]?.weight||0))[0],
+    topEvidence: o.signals.filter(s=>s.evidence&&s.evidence.length>20).map(s=>s.evidence)[0]||'',
+  })).sort((a,b)=>b.totalIntent-a.totalIntent);
+
+  log(`Aggregated ${signals.length} signals into ${opps.length} entities`,'success');
+  return opps;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 10 ENRICH OPPORTUNITY
+// ═══════════════════════════════════════════════════════════════
+async function enrichOpportunity(opp) {
+  if(!opp.url) return opp;
+  const url=canonicalize(opp.url);
+
+  log(`Enriching ${opp.domain||'(unknown)'}...`);
+  let pd=await fetchPage(url,11000);
+  if(!pd) {
+    pd={title:'',desc:'',body:opp.topEvidence||'',emails:[],phones:[],liP:[],liC:[],names:[],twitter:null,contactPath:null,aboutPath:null,intLinks:[],rawHtml:''};
+  }
+
+  // Sub-page enrichment only if we didn't get an email on homepage
+  if(pd.emails.length===0 && pd.rawHtml.length>200) {
+    await trySubPages(url, pd);
+  }
+
+  // Decision makers via LinkedIn search (Serper)
+  let decisionMakers=[];
+  const coName=pd.title?.replace(/\s*[\|·\-].*$/,'').trim()||opp.domain;
+  if(coName) {
+    try {
+      const dmSearch=await serper(`site:linkedin.com/in "${coName}" (CEO OR Founder OR "Co-Founder" OR Director OR "Managing Director") -jobs`,'search',7);
+      const TITLE_ORDER=['CEO','Founder','Co-Founder','Managing Director','CTO','CMO','COO','Director','Head of','VP','President','Owner'];
+      const BAD_TITLES=['Recruiter','HR','Intern','Assistant','Coordinator','Junior','Graduate','Student'];
+      const seen=new Set();
+      for(const r of dmSearch.organic||[]) {
+        if(!r.link?.includes('linkedin.com/in/')) continue;
+        const nameM=r.title?.match(/^([A-Z][a-z]+(?:\s[A-Z][a-z]+)+)/);
+        if(!nameM) continue;
+        const name=nameM[1].trim();
+        const normName=name.toLowerCase().replace(/\s+/g,'');
+        if(seen.has(normName)) continue;
+        const snip=r.snippet||'';
+        const foundTitle=TITLE_ORDER.find(t=>snip.toLowerCase().includes(t.toLowerCase()))||'Executive';
+        if(BAD_TITLES.some(b=>foundTitle.toLowerCase().includes(b.toLowerCase()))) continue;
+        seen.add(normName);
+        decisionMakers.push({name, title:foundTitle, linkedin:r.link, snippet:snip.substring(0,120)});
+      }
+      decisionMakers.sort((a,b)=>{
+        const ai=TITLE_ORDER.findIndex(t=>a.title.toLowerCase().includes(t.toLowerCase()));
+        const bi=TITLE_ORDER.findIndex(t=>b.title.toLowerCase().includes(t.toLowerCase()));
+        return (ai===-1?99:ai)-(bi===-1?99:bi);
+      });
+      decisionMakers=decisionMakers.slice(0,3);
+      if(decisionMakers.length) log(`Found ${decisionMakers.length} DMs for ${coName}`,'success');
+    } catch(e){ log(`DM search error: ${e.message}`,'warn'); }
+    await sleep(400);
+  }
+
+  // Recent news — domain-anchored
+  let news=[];
+  if(opp.domain) {
+    try {
+      const cleanDomain=opp.domain.replace('www.','');
+      const newsQuery=`"${cleanDomain}" OR "${coName}" company news -jobs -hiring 2024 2025`;
+      const nr=await serper(newsQuery,'news',4);
+      news=(nr.news||[]).filter(n=>{
+        const t=`${n.title||''} ${n.snippet||''}`.toLowerCase();
+        const core=cleanDomain.split('.')[0];
+        return t.includes(core)||t.includes((coName||'').toLowerCase().split(' ')[0].toLowerCase());
+      }).slice(0,2).map(n=>({title:n.title,date:n.date,source:n.source,link:n.link}));
+      if(news.length) log(`Found ${news.length} news items for ${coName}`,'success');
+    } catch{ /* silent */ }
+  }
+
+  return { ...opp, pageData:pd, companyName:coName, decisionMakers, news,
+    contactEmail: pd.emails[0]||null, allEmails:pd.emails, phones:pd.phones,
+    liP:pd.liP, liC:pd.liC, names:pd.names, twitter:pd.twitter,
+    enrichedUrl: url, pageTitle:pd.title, pageDesc:pd.desc, pageBody:pd.body,
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 11 MULTI-LAYERED SCORING
+// ═══════════════════════════════════════════════════════════════
+async function scoreOpportunity(opp, persona) {
+  const sys=`You are a ruthless B2B lead qualification expert. Score opportunities with precision.
+Rules:
+- Recruitment agencies against a non-recruitment ICP = 2 max
+- Directories/news sites/portals = 1, not a business
+- Companies 10x too large for stated ICP = 3-4
+- A lead with direct evidence of pain/migration = 8-9
+- Score INTENT highest — urgency beats everything`;
+
+  const sigSummary=opp.signals.slice(0,5).map(s=>`[${s.source.toUpperCase()} / ${s.type}] ${s.evidence||s.content||''}`).join('\n');
+
+  const usr=`Score this opportunity. The user sells: "${persona.whatSell}" to "${persona.whoBuy}"
+
+DOMAIN: ${opp.domain||'unknown'}
+PAGE TITLE: ${opp.pageTitle||opp.topEvidence||''}
+DESCRIPTION: ${opp.pageDesc||''}
+PAGE BODY: ${(opp.pageBody||'').substring(0,2000)}
+EMAIL FOUND: ${opp.contactEmail||'none'}
+DECISION MAKERS: ${opp.decisionMakers?.map(d=>`${d.name} (${d.title})`).join(', ')||'none'}
+
+SIGNALS FOUND (${opp.signals.length} total):
+${sigSummary}
+
+SIGNAL TYPES: ${opp.signalTypes?.join(', ')||''}
+TOTAL INTENT SCORE: ${opp.totalIntent}
+
+Score across 4 dimensions (0-10 each):
+1. Firmographic (ICP match: industry, size, geography)
+2. Technographic (tech signals: competitors used, tools mentioned, stack implications)
+3. Intent (urgency, pain, buying readiness — weight this highest. Migration/frustration signals = 8-10)
+4. SignalStrength (number, diversity, and recency of corroborating signals)
+
+Compute: finalScore = (firmographic*0.20) + (technographic*0.20) + (intent*0.40) + (signalStrength*0.20)
+
+Return ONLY JSON:
+{
+  "isBusiness": boolean,
+  "companyName": "exact name",
+  "industry": "precise industry",
+  "location": "city, country",
+  "companySize": "1-10|10-50|50-200|200+",
+  "specialty": "one precise line: what they do and who for",
+  "scores": {"firmographic":0,"technographic":0,"intent":0,"signalStrength":0},
+  "finalScore": 0.0,
+  "contactEmail": "best email found or null",
+  "contactPath": "best URL for contact",
+  "intentSignals": ["specific signal 1","signal 2"],
+  "why": "ONE specific sentence citing ACTUAL evidence — what signal makes this valuable RIGHT NOW",
+  "hook": "ONE icebreaker referencing the SPECIFIC signal — not generic",
+  "disqualify": null
+}`;
+
+  const resp=await callAI(sys,usr,0.1);
+  try {
+    const r=parseJSON(resp);
+    if(!r.finalScore&&r.scores) {
+      const {firmographic:f=0,technographic:t=0,intent:i=0,signalStrength:s=0}=r.scores;
+      r.finalScore=Math.round((f*.20+t*.20+i*.40+s*.20)*10)/10;
+    }
+    return r;
+  } catch {
+    return {isBusiness:true,companyName:opp.domain,industry:'Unknown',location:'Unknown',companySize:'Unknown',specialty:'Unknown',scores:{firmographic:4,technographic:3,intent:Math.min(10,opp.totalIntent),signalStrength:Math.min(10,opp.signals.length*2)},finalScore:4,contactEmail:null,contactPath:opp.url,intentSignals:[],why:'Signal-detected opportunity',hook:null,disqualify:null};
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 12 WHY NOW INTELLIGENCE
+// ═══════════════════════════════════════════════════════════════
+async function generateWhyNow(opp, persona) {
+  const sys=`You are a sales intelligence analyst. Generate a precise "why now" briefing for a sales rep about to reach out to this company.
+Be specific, reference the actual signals. Never be generic. This should feel like an intelligence briefing, not a template.`;
+
+  const sigSummary=opp.signals.slice(0,6).map(s=>`[${s.source.toUpperCase()} — ${s.type}] "${s.evidence||s.content||''}"`).join('\n');
+  const newsStr=(opp.news||[]).map(n=>`"${n.title}" (${n.date||'recent'}, ${n.source})`).join('; ');
+
+  const usr=`Create a "WHY NOW" intelligence brief for this opportunity.
+
+COMPANY: ${opp.companyName}
+WHAT THEY DO: ${opp.scored?.specialty||opp.pageDesc||''}
+THE SELLER OFFERS: ${persona.whatSell}
+
+SIGNALS DETECTED:
+${sigSummary}
+
+RECENT NEWS: ${newsStr||'none found'}
+
+Generate a tight intelligence brief. Return ONLY JSON:
+{
+  "primaryTrigger": "the single most important reason to reach out THIS WEEK — cite the exact signal",
+  "painEvidence": "a direct quote or paraphrase from their signal (most compelling evidence)",
+  "painSource": "where this evidence came from (e.g. 'Reddit post on r/entrepreneur, 3 days ago')",
+  "triggers": [
+    "specific trigger 1 with evidence",
+    "specific trigger 2 with evidence"
+  ],
+  "urgencyDays": number (how many days before this opportunity cools),
+  "suggestedPlatform": "email|linkedin|reddit_comment|producthunt_comment|twitter",
+  "suggestedAngle": "the precise angle to use — what to reference, what to offer, what outcome to promise",
+  "outreachOpening": "the first sentence of the outreach — personalized, non-generic, references the signal directly"
+}`;
+
+  const resp=await callAI(sys,usr,0.3);
+  try { return parseJSON(resp); }
+  catch {
+    const bestSig=opp.signals[0];
+    return {
+      primaryTrigger:opp.scored?.why||'Signal detected — manual investigation recommended',
+      painEvidence:bestSig?.evidence||'',
+      painSource:bestSig?`${bestSig.source} signal`:'',
+      triggers:opp.scored?.intentSignals||[],
+      urgencyDays:SIG_CONFIG[bestSig?.type]?.decay||14,
+      suggestedPlatform:'email',
+      suggestedAngle:opp.scored?.hook||'Reference their specific situation',
+      outreachOpening:opp.scored?.hook||'',
+    };
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 13 COLD EMAIL GENERATOR
+// ═══════════════════════════════════════════════════════════════
+async function generateEmail(id) {
+  const opp=S.opps.find(o=>o.id===id);
+  if(!opp) return;
+  const modal=document.getElementById('emailModal');
+  modal.style.display='flex';
+  document.getElementById('emailBodyEl').textContent='Generating personalized outreach...';
+  document.getElementById('emailSubjectDisp').textContent='';
+
+  try {
+    const sys=`You are a world-class cold email copywriter. You write emails that get replies because they are hyper-personalized, reference specific signals, and have one clear offer. Never use clichés. Never say "I hope this finds you well."`;
+    const dm=opp.decisionMakers?.[0];
+    const usr=`Write a cold outreach email based on specific signals about this company.
+
+TARGET: ${opp.companyName}
+WEBSITE: ${opp.enrichedUrl||opp.url}
+CONTACT: ${dm?`${dm.name} (${dm.title})`:'Unknown'}
+EMAIL: ${opp.contactEmail||'unknown'}
+WHAT THEY DO: ${opp.scored?.specialty||''}
+WHAT WE SELL: ${opp.persona?.whatSell||''}
+
+WHY NOW (the trigger):
+${opp.whyNow?.primaryTrigger||opp.scored?.why||''}
+
+PAIN EVIDENCE (use this specifically):
+"${opp.whyNow?.painEvidence||opp.topEvidence||''}"
+Source: ${opp.whyNow?.painSource||''}
+
+SUGGESTED ANGLE: ${opp.whyNow?.suggestedAngle||''}
+OPENING LINE TO USE: ${opp.whyNow?.outreachOpening||''}
+
+Write a 4-5 sentence email. Format:
+SUBJECT: [compelling subject line that references the signal]
+
+[email body — open with the signal reference, one concrete benefit, one CTA]
+
+[Your Name] | [Title]
+
+Rules: Max 120 words. One CTA. No "touching base". Reference something specific.`;
+
+    const resp=await callAI(sys,usr,0.7);
+    const subM=resp.match(/^SUBJECT:\s*(.+)$/im);
+    const sub=subM?subM[1].trim():`Re: ${opp.companyName}`;
+    const body=resp.replace(/^SUBJECT:.*$/im,'').trim();
+    document.getElementById('emailSubjectDisp').textContent=`Subject: ${sub}`;
+    document.getElementById('emailBodyEl').textContent=body;
+    log(`Email generated for ${opp.companyName}`,'success');
+  } catch(e) {
+    document.getElementById('emailBodyEl').textContent=`Failed: ${e.message}`;
+  }
+}
+
+function copyEmail() {
+  const sub=document.getElementById('emailSubjectDisp').textContent;
+  const body=document.getElementById('emailBodyEl').textContent;
+  navigator.clipboard.writeText(`${sub}\n\n${body}`).then(()=>log('Email copied','success'));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 14 MAIN ORCHESTRATOR
+// ═══════════════════════════════════════════════════════════════
+async function startIntelligenceRun() {
+  if(S.running) return;
+  const whatSell=document.getElementById('whatSell').value.trim();
+  const whoBuy=document.getElementById('whoBuy').value.trim();
+  if(!whatSell||!whoBuy){ log('Please describe what you sell and who buys it','error'); return; }
+  if(!SERPER_KM.getActive().length){ log('Configure at least one Serper key','error'); toggleSettings(); return; }
+  if(!AI_KM.getActive().length){ log('Configure at least one AI key','error'); toggleSettings(); return; }
+
+  S.running=true; S.opps=[]; S.signals=[]; S.totalSignals=0;
+  document.getElementById('leadsContainer').innerHTML='';
+  document.getElementById('personaPanel').style.display='none';
+  updateStats();
+
+  const btn=document.getElementById('runBtn');
+  btn.innerHTML='<div class="spin"></div> Hunting...';
+  btn.disabled=true;
+
+  document.getElementById('pipeline').style.display='block';
+  renderPhases();
+  setProgress(0);
+
+  // Detect Groq for rate limiting
+  const activeKey=AI_KM.getActive()[0]||'';
+  const provider=detectProvider(activeKey);
+  const isGroq=provider?.id==='groq';
+  const AI_DELAY=isGroq?5500:700;
+  if(isGroq) log('Groq detected — sequential AI calls with delays','warn');
+
+  try {
+    // ──────────────────────────────────────────────────────────
+    // PHASE 0: PERSONA MODELING
+    setPhase('profile','active'); setStatus('Analyzing your profile and building hunting strategy...');
+    log('Phase 0: Building persona and signal strategy...');
+
+    const persona=await buildPersona(whatSell,whoBuy);
+    persona.whatSell=whatSell; persona.whoBuy=whoBuy;
+    S.persona=persona;
+    renderPersona(persona);
+    log(`Strategy: ${persona.strategy}`,'success');
+    setPhase('profile','done'); setProgress(14);
+    await sleep(isGroq?AI_DELAY:300);
+
+    // ──────────────────────────────────────────────────────────
+    // PHASE 1: SIGNAL DISCOVERY
+    setPhase('signals','active'); setStatus('Hunting signals across the internet...');
+    log('Phase 1: Multi-platform signal discovery...');
+
+    const allSignals=[];
+
+    // HN (direct API)
+    log('Hunting HackerNews...');
+    const hnQueries=[
+      ...(persona.huntingQueries?.pain_hn||[]),
+      ...(persona.painKeywords||[]).slice(0,2).map(k=>`${k} problem OR issue OR frustrated OR looking for`),
+    ];
+    const hnSigs=await huntHackerNews(hnQueries);
+    allSignals.push(...hnSigs);
+    log(`HN: ${hnSigs.length} signals found`,'success');
+    updateSignalCounter('HN', hnSigs.length);
+
+    // Reddit (try direct, will likely need Serper fallback)
+    log('Hunting Reddit...');
+    const rdSigs=await huntRedditDirect(persona.subreddits||[],persona.painKeywords||[]);
+    allSignals.push(...rdSigs);
+    if(rdSigs.length) log(`Reddit direct: ${rdSigs.length} signals`,'success');
+
+    // GitHub
+    log('Hunting GitHub...');
+    const ghQueries=[
+      `${persona.categoryTerms?.[0]||whatSell} alternative problem`,
+      `${persona.competitors?.[0]||''} issue frustrated`,
+    ].filter(Boolean);
+    const ghSigs=await huntGitHub(ghQueries);
+    allSignals.push(...ghSigs);
+    if(ghSigs.length) log(`GitHub: ${ghSigs.length} signals`,'success');
+    updateSignalCounter('GitHub', ghSigs.length);
+
+    // All Serper signal types in parallel batches
+    log('Hunting via Google (migration, funding, jobs, reviews, communities)...');
+    const serperGroups=persona.huntingQueries||{};
+    const serperSigs=await huntViaSerper(serperGroups);
+    allSignals.push(...serperSigs);
+    log(`Serper signals: ${serperSigs.length} total`,'success');
+    updateSignalCounter('Google', serperSigs.length);
+
+    S.signals=allSignals; S.totalSignals=allSignals.length;
+    log(`Phase 1 complete: ${allSignals.length} total signals collected`,'success');
+    setPhase('signals','done'); setProgress(28);
+
+    // ──────────────────────────────────────────────────────────
+    // PHASE 2: AGGREGATION
+    setPhase('aggregate','active'); setStatus(`Aggregating ${allSignals.length} signals into opportunities...`);
+    log('Phase 2: Correlating signals into entity opportunities...');
+
+    let candidates=aggregateSignals(allSignals, persona);
+    // Limit to top candidates by total intent, remove unresolved with no URL
+    candidates=candidates.filter(c=>!c.isUnresolved&&c.domain&&c.signals.length>0);
+    log(`${candidates.length} entities with trackable domains`,'success');
+
+    // Now also try to find company websites from unresolved signals (community posts)
+    // For top-scored unresolved signals, search for the company mentioned
+    const unresolvedHigh=aggregateSignals(allSignals,persona)
+      .filter(c=>c.isUnresolved&&c.totalIntent>=7)
+      .slice(0,5);
+
+    for(const u of unresolvedHigh) {
+      const evid=u.bestEvidence||u.topEvidence||'';
+      // Try to extract a company name from evidence
+      const coM=evid.match(/(?:at|from|by|using|for)\s+([A-Z][A-Za-z0-9 &]{2,40}?)(?:\s|,|\.|\))/);
+      if(coM) {
+        try {
+          const sr=await serper(`"${coM[1].trim()}" official website -reddit -linkedin -jobs`,'search',3);
+          const top=(sr.organic||[]).find(r=>!isJunk(r.link)&&!isDir(r.link));
+          if(top) {
+            const canon=canonicalize(top.link);
+            const dom=extractDomain(canon);
+            if(dom&&!candidates.find(c=>c.domain===dom)) {
+              candidates.push({domain:dom,url:canon,signals:u.signals,totalIntent:u.totalIntent,signalTypes:u.signalTypes,bestSignal:u.bestSignal,topEvidence:u.topEvidence});
+              log(`Resolved unresolved signal → ${dom}`,'success');
+            }
+          }
+        } catch{ /* silent */ }
+        await sleep(300);
+      }
+    }
+
+    candidates=candidates.sort((a,b)=>b.totalIntent-a.totalIntent);
+    log(`Total candidates after resolution: ${candidates.length}`,'success');
+    setPhase('aggregate','done'); setProgress(42);
+
+    // ──────────────────────────────────────────────────────────
+    // PHASE 3: FILTER (apply inclusion/exclusion criteria)
+    setStatus('Filtering candidates against ICP criteria...');
+    // Basic pre-filter: remove junk URLs
+    candidates=candidates.filter(c=>c.url&&!isJunk(c.url)&&!isDir(c.url));
+    // Take top 20 by intent
+    const toEnrich=candidates.slice(0,20);
+    log(`Filtered to ${toEnrich.length} candidates for deep enrichment`,'info');
+
+    // ──────────────────────────────────────────────────────────
+    // PHASE 4: WATERFALL ENRICHMENT (parallel batches of 3)
+    setPhase('enrich','active'); setStatus(`Enriching ${toEnrich.length} candidates...`);
+    log('Phase 4: Waterfall enrichment — scraping, contacts, DMs, news...');
+
+    const BATCH=3;
+    const enriched=[];
+    for(let i=0;i<toEnrich.length;i+=BATCH) {
+      const batch=toEnrich.slice(i,i+BATCH);
+      setProgress(42+Math.round((i/toEnrich.length)*18));
+      setStatus(`Enriching ${i+1}-${Math.min(i+BATCH,toEnrich.length)} of ${toEnrich.length}...`);
+      const results=await Promise.all(batch.map(c=>enrichOpportunity(c).catch(e=>{log(`Enrich failed: ${e.message}`,'warn');return c;})));
+      enriched.push(...results);
+      await sleep(400);
+    }
+    setPhase('enrich','done'); setProgress(60);
+    log(`Enrichment complete. ${enriched.filter(e=>e.contactEmail).length} emails found`,'success');
+
+    // ──────────────────────────────────────────────────────────
+    // PHASE 5: MULTI-LAYERED SCORING (sequential for Groq, batch-3 for others)
+    setPhase('score','active'); setStatus('AI scoring opportunities...');
+    log('Phase 5: Multi-layered scoring (Firmographic 20% + Technographic 20% + Intent 40% + Signals 20%)...');
+
+    const scored=[];
+    for(let i=0;i<enriched.length;i++) {
+      setProgress(60+Math.round((i/enriched.length)*18));
+      setStatus(`Scoring ${i+1}/${enriched.length}: ${enriched[i].domain}...`);
+      log(`Scoring ${enriched[i].domain}...`);
+      try {
+        const sc=await scoreOpportunity(enriched[i],persona);
+        if(!sc.isBusiness) { log(`Not a business: ${enriched[i].domain}`,'warn'); continue; }
+        if(sc.finalScore<5) { log(`Below threshold (${sc.finalScore}): ${sc.companyName}`); continue; }
+        scored.push({...enriched[i], scored:sc, companyName:sc.companyName, persona});
+        if(sc.finalScore>=8) log(`🏆 S/A tier: ${sc.companyName} (${sc.finalScore}/10) — Intent: ${sc.scores?.intent||'?'}/10`,'success');
+        else log(`✓ B tier: ${sc.companyName} (${sc.finalScore}/10)`,'success');
+      } catch(e){ log(`Score failed ${enriched[i].domain}: ${e.message}`,'error'); }
+      if(isGroq) await sleep(AI_DELAY);
+      else await sleep(300);
+    }
+    setPhase('score','done'); setProgress(78);
+
+    // ──────────────────────────────────────────────────────────
+    // PHASE 6: WHY NOW INTELLIGENCE
+    setPhase('intel','active'); setStatus('Generating WHY NOW intelligence...');
+    log('Phase 6: Generating contextual intelligence briefings...');
+
+    const topForIntel=scored.filter(o=>o.scored.finalScore>=6).slice(0,14);
+    const restScored=scored.filter(o=>o.scored.finalScore<6||!topForIntel.includes(o));
+
+    for(let i=0;i<topForIntel.length;i++) {
+      const opp=topForIntel[i];
+      setProgress(78+Math.round((i/topForIntel.length)*14));
+      setStatus(`Generating intelligence for ${opp.companyName}...`);
+      log(`WHY NOW: ${opp.companyName}...`);
+      try {
+        opp.whyNow=await generateWhyNow(opp, persona);
+        log(`Intelligence ready: ${opp.companyName} — urgency ${opp.whyNow.urgencyDays}d`,'success');
+      } catch(e){
+        log(`WHY NOW failed: ${e.message}`,'warn');
+        opp.whyNow=null;
+      }
+      if(isGroq) await sleep(AI_DELAY);
+      else await sleep(300);
+    }
+    // Attach null whyNow to rest
+    restScored.forEach(o=>o.whyNow=null);
+
+    setPhase('intel','done'); setProgress(92);
+
+    // ──────────────────────────────────────────────────────────
+    // PHASE 7: PRESENT
+    setPhase('present','active'); setStatus('Presenting intelligence...');
+    const finalOpps=[...topForIntel,...restScored].sort((a,b)=>b.scored.finalScore-a.scored.finalScore);
+
+    for(const opp of finalOpps) {
+      opp.id=Date.now()+Math.random();
+      opp.status='pending';
+      opp.timestamp=new Date().toISOString();
+      S.opps.push(opp);
+      renderOpp(opp);
+      updateStats();
+    }
+
+    setPhase('present','done'); setProgress(100);
+    const hq=finalOpps.filter(o=>o.scored.finalScore>=7).length;
+    setStatus(`Complete — ${finalOpps.length} opportunities, ${hq} high-quality (7+)`);
+    log(`🎯 Done! ${finalOpps.length} opportunities found, ${hq} are S/A tier.`,'success');
+
+  } catch(e) {
+    log(`Run failed: ${e.message}`,'error');
+    setStatus('Run failed — check log');
+    console.error(e);
+  } finally {
+    S.running=false;
+    btn.innerHTML='<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Hunt Signals';
+    btn.disabled=false;
+    updatePhases();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 15 RENDERING
+// ═══════════════════════════════════════════════════════════════
+
+function renderPersona(p) {
+  document.getElementById('personaPanel').style.display='block';
+  const chips=document.getElementById('personaChips');
+  chips.innerHTML=[
+    {label:'Founder Stage', val:p.founderStage||'—'},
+    {label:'Category', val:p.productCategory||'—'},
+    {label:'Sales Approach', val:p.salesApproach||'—'},
+  ].map(c=>`<div class="p-chip"><div class="p-chip-label">${c.label}</div><div class="p-chip-val">${c.val}</div></div>`).join('');
+
+  document.getElementById('strategyBox').innerHTML=
+    `<div class="strategy-title">🎯 Strategy: ${esc(p.strategy||'')}</div>
+     <div class="strategy-desc">${esc(p.strategyDescription||'')}</div>
+     ${p.competitors?.length?`<div style="margin-top:7px;font-size:.72rem;color:var(--t3);">Competitors tracked: ${p.competitors.map(c=>`<span style="color:var(--t2)">${esc(c)}</span>`).join(', ')}</div>`:''}`;
+
+  const sTypes=p.signalTypes||[];
+  document.getElementById('huntSignals').innerHTML=sTypes.map(t=>{
+    const cfg=SIG_CONFIG[t]||{cls:'sig-hn',label:t};
+    return `<span class="signal-pill ${cfg.cls}">${cfg.label}</span>`;
+  }).join('');
+}
+
+function getTier(score) {
+  if(score>=8.5) return {label:'S', cls:'tier-S', color:'#f59e0b'};
+  if(score>=7)   return {label:'A', cls:'tier-A', color:'#10b981'};
+  if(score>=5)   return {label:'B', cls:'tier-B', color:'#60a5fa'};
+  return            {label:'C', cls:'tier-C', color:'#64748b'};
+}
+
+function scoreColor(v) {
+  if(v>=8) return 'var(--grn)';
+  if(v>=6) return 'var(--amb)';
+  if(v>=4) return 'var(--blu)';
+  return 'var(--red)';
+}
+
+function scoreRing(score) {
+  const r=20, circ=2*Math.PI*r;
+  const fill=Math.max(0,Math.min(10,score))/10;
+  const offset=circ*(1-fill);
+  const col=scoreColor(score);
+  return `<div class="score-ring">
+    <svg width="52" height="52" viewBox="0 0 52 52">
+      <circle class="sr-bg" cx="26" cy="26" r="${r}"/>
+      <circle class="sr-fill" cx="26" cy="26" r="${r}" stroke="${col}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" style="transition:stroke-dashoffset .8s;transform:rotate(-90deg);transform-origin:26px 26px;"/>
+    </svg>
+    <div class="score-inner">
+      <div class="score-num" style="color:${col}">${score.toFixed(1)}</div>
+      <div class="score-denom">/ 10</div>
+    </div>
+  </div>`;
+}
+
+function renderOpp(opp) {
+  const container=document.getElementById('leadsContainer');
+  const empty=container.querySelector('.empty-state');
+  if(empty) empty.remove();
+
+  const sc=opp.scored;
+  const wn=opp.whyNow;
+  const tier=getTier(sc.finalScore);
+
+  const card=document.createElement('div');
+  card.id=`opp-${opp.id}`;
+  card.className='glass opp-card';
+  card.dataset.status=opp.status;
+  card.dataset.score=sc.finalScore;
+
+  // Signal timeline chips
+  const sigChips=(opp.signals||[]).filter((s,i,a)=>a.findIndex(x=>x.type===x.type&&x.source===s.source&&x.type===s.type)===i)
+    .slice(0,6).map(s=>{
+      const cfg=SIG_CONFIG[s.type]||{cls:'sig-hn',label:s.type};
+      const age=s.timestamp?timeAgo(s.timestamp):'';
+      return `<span class="sig-chip ${cfg.cls}">${cfg.label}${age?` · ${age}`:''}</span>`;
+    }).join('');
+
+  // Contact intel items
+  const dm=opp.decisionMakers?.[0];
+  const ciItems=[];
+  if(opp.contactEmail) ciItems.push({icon:emailIco(),label:'Email',val:`<a href="mailto:${opp.contactEmail}" class="ci-found">${opp.contactEmail}</a>`});
+  else ciItems.push({icon:emailIco(),label:'Email',val:'<span style="color:var(--t3)">Not found</span>'});
+
+  if(dm) ciItems.push({icon:personIco(),label:'Decision Maker',val:`<a href="${dm.linkedin}" target="_blank" class="ci-found">${esc(dm.name)} — ${esc(dm.title)}</a>`});
+  else if(opp.names?.length) ciItems.push({icon:personIco(),label:'Team',val:esc(opp.names.slice(0,2).join(', '))});
+  else ciItems.push({icon:personIco(),label:'Decision Maker',val:'<span style="color:var(--t3)">Not found</span>'});
+
+  if(sc.location&&sc.location!=='Unknown') ciItems.push({icon:locIco(),label:'Location',val:esc(sc.location)});
+  if(sc.companySize&&sc.companySize!=='Unknown') ciItems.push({icon:coIco(),label:'Est. Size',val:esc(sc.companySize)});
+  if(opp.liC?.length) ciItems.push({icon:liIco(),label:'LinkedIn',val:`<a href="${opp.liC[0]}" target="_blank">${opp.liC[0].replace('https://','')}</a>`});
+  if(opp.phones?.length) ciItems.push({icon:phIco(),label:'Phone',val:esc(opp.phones[0])});
+
+  // News
+  const newsHTML=opp.news?.length?`
+    <div style="padding:0 16px 10px;">
+      <div style="font-size:.6rem;font-weight:700;color:var(--amb);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;">📰 RECENT NEWS</div>
+      ${opp.news.map(n=>`<div style="font-size:.73rem;color:var(--t2);margin-bottom:3px;"><a href="${n.link}" target="_blank" style="color:var(--v2);text-decoration:none;">${esc(n.title)}</a><span style="color:var(--t3);margin-left:6px;">${n.date||''} · ${n.source||''}</span></div>`).join('')}
+    </div>`:'';
+
+  // Score bars
+  const scoreBars=sc.scores?Object.entries({
+    'Firmographic': sc.scores.firmographic,
+    'Technographic': sc.scores.technographic,
+    'Intent (40%)': sc.scores.intent,
+    'Signal Strength': sc.scores.signalStrength,
+  }).map(([l,v])=>`<div class="sbar-row"><span class="sbar-label">${l}</span><div class="sbar-track"><div class="sbar-fill" style="width:${(v||0)*10}%;background:${scoreColor(v||0)};"></div></div><span class="sbar-val" style="color:${scoreColor(v||0)}">${v||0}</span></div>`).join(''):'';
+
+  // All signals in expand
+  const allSigsHTML=(opp.signals||[]).slice(0,8).map(s=>{
+    const cfg=SIG_CONFIG[s.type]||{cls:'sig-hn',label:s.type};
+    return `<div class="full-signal"><div class="fs-meta"><span class="sig-chip ${cfg.cls}" style="margin-right:5px;">${cfg.label}</span>${esc(s.source.toUpperCase())} ${s.timestamp?'· '+timeAgo(s.timestamp):''} ${s.author?'· @'+esc(s.author):''}</div><div class="fs-content">${esc((s.evidence||s.content||'').substring(0,200))}</div></div>`;
+  }).join('');
+
+  card.innerHTML=`
+    <div class="card-head">
+      <div class="card-main">
+        <div class="card-top">
+          <div class="co-name">${esc(opp.companyName)}</div>
+          <span class="tier-pill ${tier.cls}">${tier.label} TIER</span>
+          <span class="status-pill st-${opp.status}">${opp.status}</span>
+          <span class="sig-chip sig-github" style="font-size:.65rem;">${opp.signals?.length||0} signals</span>
+        </div>
+        <a class="co-url" href="${opp.enrichedUrl||opp.url}" target="_blank">${opp.enrichedUrl||opp.url}</a>
+        <div class="co-spec">${esc(sc.specialty||opp.pageDesc||'')}</div>
+      </div>
+      ${scoreRing(sc.finalScore)}
+    </div>
+
+    <!-- Signal Timeline -->
+    ${sigChips?`<div class="signal-timeline">${sigChips}</div>`:''}
+
+    <!-- WHY NOW -->
+    ${wn?`<div class="why-now-box">
+      <div class="wn-header">
+        <div class="wn-title">⚡ Why Contact Them NOW</div>
+        <div class="wn-decay">~${wn.urgencyDays}d window · via ${esc(wn.suggestedPlatform||'email')}</div>
+      </div>
+      <div class="wn-text">${esc(wn.primaryTrigger)}</div>
+      ${wn.triggers?.length?`<div class="wn-triggers">${wn.triggers.map(t=>`<div class="wn-trigger"><span class="wn-trigger-icon">›</span>${esc(t)}</div>`).join('')}</div>`:''}
+    </div>`:`<div class="why-now-box"><div class="wn-header"><div class="wn-title">⚡ Why This Lead</div></div><div class="wn-text">${esc(sc.why||'Signal-detected opportunity')}</div></div>`}
+
+    <!-- Pain Evidence -->
+    ${wn?.painEvidence?`<div class="pain-evidence">"${esc(wn.painEvidence)}"<div class="pain-source">— ${esc(wn.painSource||'signal detected')}</div></div>`:(opp.topEvidence?`<div class="pain-evidence">${esc(opp.topEvidence.substring(0,200))}<div class="pain-source">— detected signal</div></div>`:'')}
+
+    <!-- Contact Intel -->
+    <div class="contact-grid">
+      ${ciItems.slice(0,6).map(i=>`<div class="ci">${i.icon}<div><div class="ci-label">${i.label}</div><div class="ci-val">${i.val}</div></div></div>`).join('')}
+    </div>
+
+    ${newsHTML}
+
+    <!-- Angle (shown inline for approved leads context) -->
+    ${wn?.suggestedAngle?`<div style="padding:0 16px 10px;"><div style="font-size:.65rem;font-weight:700;color:var(--grn);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;">OUTREACH ANGLE</div><div style="font-size:.78rem;color:var(--t2);line-height:1.5;">${esc(wn.suggestedAngle)}</div></div>`:''}
+
+    <!-- Expand section -->
+    <div class="expand-section" id="exp-${opp.id}">
+      ${scoreBars?`<div class="exp-title">Score Breakdown</div><div class="score-bars">${scoreBars}</div>`:''}
+      ${sc.intentSignals?.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;">${sc.intentSignals.map(s=>`<span style="padding:2px 8px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:4px;font-size:.67rem;color:var(--amb);">${esc(s)}</span>`).join('')}</div>`:''}
+      ${allSigsHTML?`<div class="exp-title" style="margin-top:8px;">All Signals (${opp.signals?.length||0})</div><div class="all-signals">${allSigsHTML}</div>`:''}
+      ${opp.decisionMakers?.length>1?`<div class="exp-title" style="margin-top:8px;">All Decision Makers</div>${opp.decisionMakers.map(d=>`<div style="font-size:.76rem;margin-bottom:4px;"><a href="${d.linkedin}" target="_blank" style="color:var(--v2);">${esc(d.name)}</a><span style="color:var(--t3);margin-left:5px;">— ${esc(d.title)}</span></div>`).join('')}`:''}
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:4px;">
+        <span style="font-size:.65rem;padding:2px 7px;background:rgba(100,116,139,.08);border:1px solid rgba(100,116,139,.15);border-radius:4px;color:var(--t3);">Found ${opp.signals?.length||0} signals</span>
+        <span style="font-size:.65rem;padding:2px 7px;background:rgba(100,116,139,.08);border:1px solid rgba(100,116,139,.15);border-radius:4px;color:var(--t3);">Intent score: ${opp.totalIntent}</span>
+        ${opp.contactEmail?`<span style="font-size:.65rem;padding:2px 7px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:4px;color:var(--grn);">Email found</span>`:''}
+      </div>
+    </div>
+
+    <div class="card-foot">
+      <div class="card-acts">
+        <button class="act-btn act-approve" onclick="setOppStatus(${opp.id},'approved')">✓ Approve</button>
+        <button class="act-btn act-reject" onclick="setOppStatus(${opp.id},'rejected')">✗ Reject</button>
+        <button class="act-btn act-email" onclick="generateEmail(${opp.id})">✉ Gen. Email</button>
+        <button class="act-btn act-copy" onclick="copyOpp(${opp.id})">⊕ Copy</button>
+        <button class="act-btn act-reset" onclick="setOppStatus(${opp.id},'pending')">↺</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <button class="act-btn act-copy" onclick="toggleExpand(${opp.id})" id="expbtn-${opp.id}" style="font-size:.67rem;">▾ Details</button>
+      </div>
+    </div>`;
+
+  container.appendChild(card);
+  applyFilter();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 16 UI HELPERS
+// ═══════════════════════════════════════════════════════════════
+
+let phaseStates={};
+function renderPhases() {
+  phaseStates={};
+  PHASES.forEach(p=>phaseStates[p.id]='pending');
+  updatePhases();
+}
+function setPhase(id,state){ phaseStates[id]=state; updatePhases(); }
+function updatePhases(){
+  const el=document.getElementById('phasesEl');
+  if(!el) return;
+  el.innerHTML='';
+  PHASES.forEach((p,i)=>{
+    const st=phaseStates[p.id]||'pending';
+    const item=document.createElement('div');
+    item.className=`phase-item ${st}`;
+    const dotContent=st==='done'?`<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`:st==='active'?`<div class="spin" style="width:10px;height:10px;"></div>`:(i+1);
+    item.innerHTML=`<div class="phase-dot-row"><div class="phase-dot ${st}">${dotContent}</div>${i<PHASES.length-1?`<div class="phase-connector ${phaseStates[PHASES[i+1]?.id]==='done'?'done':st==='done'?'active':''}"></div>`:''}</div><div class="phase-name">${p.label}</div>`;
+    el.appendChild(item);
+  });
+}
+function setProgress(pct){ document.getElementById('pipeProgress').style.width=`${pct}%`; }
+function setStatus(msg){ const el=document.getElementById('pipeStatus'); if(el) el.textContent=msg; }
+function updateSignalCounter(src, count){
+  const el=document.getElementById('signalCounter');
+  if(!el) return;
+  let item=el.querySelector(`[data-src="${src}"]`);
+  if(!item){ item=document.createElement('div'); item.className='sc-item'; item.dataset.src=src; el.appendChild(item); }
+  item.innerHTML=`${src}: <span>${count}</span>`;
+}
+function toggleExpand(id){
+  const el=document.getElementById(`exp-${id}`);
+  const btn=document.getElementById(`expbtn-${id}`);
+  if(!el) return;
+  el.classList.toggle('open');
+  if(btn) btn.textContent=el.classList.contains('open')?'▴ Details':'▾ Details';
+}
+function setOppStatus(id,status){
+  const opp=S.opps.find(o=>o.id===id);
+  if(!opp) return;
+  opp.status=status;
+  const card=document.getElementById(`opp-${id}`);
+  if(card){ card.dataset.status=status; const badge=card.querySelector('.status-pill'); if(badge){ badge.className=`status-pill st-${status}`; badge.textContent=status; }}
+  updateStats(); applyFilter();
+  log(`${opp.companyName} → ${status}`, status==='approved'?'success':'warn');
+}
+function setFilter(f){
+  S.filter=f;
+  ['all','pending','approved','rejected'].forEach(t=>document.getElementById(`ft-${t}`).classList.toggle('on',t===f));
+  applyFilter();
+}
+function applyFilter(){
+  const cards=document.querySelectorAll('#leadsContainer .opp-card');
+  let visible=0;
+  cards.forEach(c=>{ const show=S.filter==='all'||c.dataset.status===S.filter; c.style.display=show?'':'none'; if(show) visible++; });
+  const empty=document.querySelector('#leadsContainer .filter-empty');
+  if(visible===0&&S.opps.length>0){ if(!empty){ const d=document.createElement('div'); d.className='glass empty-state filter-empty'; d.innerHTML=`<div class="es-title">No ${S.filter} leads</div><div class="es-sub">Change filter above.</div>`; document.getElementById('leadsContainer').appendChild(d); }}
+  else if(empty) empty.remove();
+}
+function updateStats(){
+  const opps=S.opps;
+  const tot=opps.length, app=opps.filter(o=>o.status==='approved').length, pnd=opps.filter(o=>o.status==='pending').length, rej=opps.filter(o=>o.status==='rejected').length;
+  const setN=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  setN('stTotal',tot); setN('stApp',app); setN('stPnd',pnd); setN('stRej',rej);
+  setN('fc-all',tot); setN('fc-pending',pnd); setN('fc-approved',app); setN('fc-rejected',rej);
+  setN('stSigs',S.totalSignals);
+  setN('stEmails',opps.filter(o=>o.contactEmail).length);
+  setN('stDMs',opps.filter(o=>o.decisionMakers?.length).length);
+  setN('stHQ',opps.filter(o=>o.scored?.finalScore>=7).length);
+  setN('stWN',opps.filter(o=>o.whyNow?.primaryTrigger).length);
+  document.getElementById('btnCSV').disabled=app===0;
+  document.getElementById('btnJSON').disabled=app===0;
+}
+function log(msg,type=''){
+  const el=document.getElementById('logEl');
+  if(!el) return;
+  const d=document.createElement('div');
+  d.className=`logline ${type}`;
+  d.textContent=`[${new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}] ${msg}`;
+  el.appendChild(d);
+  el.scrollTop=el.scrollHeight;
+}
+function clearAll(){
+  if(S.opps.length>0&&!confirm('Clear all opportunities?')) return;
+  S.opps=[]; S.signals=[]; S.totalSignals=0;
+  document.getElementById('leadsContainer').innerHTML=`<div class="glass empty-state"><svg class="es-icon" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg><div class="es-title">Ready to hunt</div><div class="es-sub">All cleared.</div></div>`;
+  document.getElementById('pipeline').style.display='none';
+  document.getElementById('personaPanel').style.display='none';
+  updateStats();
+  log('Cleared');
+}
+
+function copyOpp(id){
+  const opp=S.opps.find(o=>o.id===id);
+  if(!opp) return;
+  const sc=opp.scored||{};
+  const dm=opp.decisionMakers?.[0];
+  const lines=[
+    `Company:        ${opp.companyName}`,
+    `Website:        ${opp.enrichedUrl||opp.url}`,
+    `Score:          ${sc.finalScore}/10 (${getTier(sc.finalScore).label} tier)`,
+    `Industry:       ${sc.industry}`,
+    `Location:       ${sc.location}`,
+    `Size:           ${sc.companySize}`,
+    `Specialty:      ${sc.specialty}`,
+    '---',
+    `Email:          ${opp.contactEmail||'Not found'}`,
+    `Phone:          ${opp.phones?.[0]||'Not found'}`,
+    `Decision Maker: ${dm?`${dm.name} — ${dm.title}`:'Not found'}`,
+    `DM LinkedIn:    ${dm?.linkedin||'—'}`,
+    '---',
+    `WHY NOW:        ${opp.whyNow?.primaryTrigger||sc.why||''}`,
+    `Pain Evidence:  "${opp.whyNow?.painEvidence||opp.topEvidence||''}"`,
+    `Source:         ${opp.whyNow?.painSource||''}`,
+    `Urgency:        ~${opp.whyNow?.urgencyDays||'?'} days`,
+    `Angle:          ${opp.whyNow?.suggestedAngle||sc.hook||''}`,
+    `Signals Found:  ${opp.signals?.length||0}`,
+    `Intent Score:   ${opp.totalIntent}`,
+  ];
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>log(`Copied ${opp.companyName}`,'success'));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 17 SETTINGS UI
+// ═══════════════════════════════════════════════════════════════
+function toggleSettings(){ const p=document.getElementById('settingsPanel'); p.style.display=p.style.display==='none'?'block':'none'; }
+
+function renderKeyList(service){
+  const km=service==='serper'?SERPER_KM:AI_KM;
+  const listEl=document.getElementById(`${service}KeyList`);
+  listEl.innerHTML='';
+  const keys=km.keys.length?km.keys:[''];
+  keys.forEach((k,i)=>{
+    const row=document.createElement('div');
+    row.className='keyrow';
+    const inp=document.createElement('input');
+    inp.type='password'; inp.value=k;
+    inp.placeholder=service==='serper'?'Serper API key...':'AI key (xai-, sk-, sk-ant-, AIza..., gsk_...)';
+    inp.oninput=()=>{ km.keys[i]=inp.value.trim(); km.save(); updateCapacity(); if(service==='ai') updateAIBadge(inp,i); };
+
+    const badge=document.createElement('div');
+    badge.className='kbadge';
+    badge.id=`${service}badge${i}`;
+
+    if(service==='ai') {
+      const p=detectProvider(k);
+      if(p){ badge.textContent=p.name; badge.style.background=p.color+'22'; badge.style.color=p.color; badge.style.border=`1px solid ${p.color}55`; }
+      else badge.textContent=k?'UNKNOWN':'—';
+    } else {
+      badge.textContent=k?'✓ SET':'NOT SET';
+      badge.style.color=k?'var(--grn)':'var(--t3)';
+    }
+
+    const del=document.createElement('button');
+    del.className='icon-btn'; del.title='Remove';
+    del.innerHTML='<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+    del.onclick=()=>{ km.removeKey(i); renderKeyList(service); updateCapacity(); };
+
+    row.appendChild(inp); row.appendChild(badge); row.appendChild(del);
+    listEl.appendChild(row);
+  });
+}
+
+function updateAIBadge(inp,i){
+  const badge=document.getElementById(`aibadge${i}`);
+  if(!badge) return;
+  const p=detectProvider(inp.value);
+  if(p){ badge.textContent=p.name; badge.style.background=p.color+'22'; badge.style.color=p.color; badge.style.border=`1px solid ${p.color}55`; }
+  else{ badge.textContent=inp.value?'UNKNOWN':'—'; badge.style.background=''; badge.style.color=inp.value?'var(--red)':'var(--t3)'; badge.style.border=''; }
+}
+
+function addKeySlot(service){
+  const km=service==='serper'?SERPER_KM:AI_KM;
+  km.keys.push(''); renderKeyList(service);
+}
+
+function updateCapacity(){
+  const sc=SERPER_KM.getActive().length;
+  document.getElementById('serperCap').textContent=(sc*2500).toLocaleString();
+  document.getElementById('aiCap').textContent=AI_KM.getActive().map(k=>detectProvider(k)?.name||'Unknown').join(', ')||'0';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 18 EXPORT
+// ═══════════════════════════════════════════════════════════════
+function exportCSV(){
+  const approved=S.opps.filter(o=>o.status==='approved');
+  if(!approved.length) return;
+  const headers=['Company Name','Website URL','Final Score','Tier','Intent Score','Firmographic','Technographic','Signal Strength',
+    'Industry','City','Country','Est. Headcount','Specialty','Primary Email','All Emails','Phone',
+    'First Name (DM)','Last Name (DM)','Job Title (DM)','DM LinkedIn','Company LinkedIn',
+    'Twitter','# Signals','Signal Types','WHY NOW Trigger','Pain Evidence','Pain Source',
+    'Urgency (Days)','Suggested Platform','Suggested Angle','Outreach Opening',
+    'Decision Makers','Intent Signals','Recent News','Discovery Date'];
+  const rows=approved.map(o=>{
+    const sc=o.scored||{};
+    const wn=o.whyNow||{};
+    const dm=o.decisionMakers?.[0];
+    const nameParts=(dm?.name||'').split(' ');
+    const [city,country]=(sc.location||'Unknown,Unknown').split(',').map(s=>s.trim());
+    return [
+      o.companyName, o.enrichedUrl||o.url, sc.finalScore, getTier(sc.finalScore).label,
+      sc.scores?.intent||'', sc.scores?.firmographic||'', sc.scores?.technographic||'', sc.scores?.signalStrength||'',
+      sc.industry, city, country||'', sc.companySize, sc.specialty,
+      o.contactEmail||'', (o.allEmails||[]).join('|'), (o.phones||[])[0]||'',
+      nameParts[0]||'', nameParts.slice(1).join(' ')||'', dm?.title||'', dm?.linkedin||'',
+      (o.liC||[])[0]||'', o.twitter||'',
+      o.signals?.length||0, (o.signalTypes||[]).join('|'),
+      wn.primaryTrigger||sc.why||'', wn.painEvidence||'', wn.painSource||'',
+      wn.urgencyDays||'', wn.suggestedPlatform||'', wn.suggestedAngle||'', wn.outreachOpening||'',
+      (o.decisionMakers||[]).map(d=>`${d.name} (${d.title})`).join('|'),
+      (sc.intentSignals||[]).join('|'),
+      (o.news||[]).map(n=>`${n.title}(${n.source})`).join('|'),
+      new Date(o.timestamp).toISOString(),
+    ];
+  });
+  const csv=[headers,...rows].map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  dl('\uFEFF'+csv,`leadforge-${Date.now()}.csv`,'text/csv;charset=utf-8');
+  log(`Exported ${approved.length} opportunities to CSV`,'success');
+}
+
+function exportJSON(){
+  const approved=S.opps.filter(o=>o.status==='approved');
+  if(!approved.length) return;
+  dl(JSON.stringify(approved,null,2),`leadforge-${Date.now()}.json`,'application/json');
+  log(`Exported ${approved.length} opportunities to JSON`,'success');
+}
+
+function dl(content,filename,mime){
+  const blob=new Blob([content],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// § 19 UTILITIES
+// ═══════════════════════════════════════════════════════════════
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function esc(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function timeAgo(ts){
+  if(!ts) return '';
+  const d=new Date(ts);
+  if(isNaN(d)) return '';
+  const diff=(Date.now()-d)/1000;
+  if(diff<3600) return `${Math.round(diff/60)}m ago`;
+  if(diff<86400) return `${Math.round(diff/3600)}h ago`;
+  if(diff<2592000) return `${Math.round(diff/86400)}d ago`;
+  return `${Math.round(diff/2592000)}mo ago`;
+}
+
+// SVG icon helpers
+function emailIco(){ return `<svg class="ci-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`; }
+function personIco(){ return `<svg class="ci-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`; }
+function locIco(){ return `<svg class="ci-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`; }
+function coIco(){ return `<svg class="ci-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`; }
+function liIco(){ return `<svg class="ci-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>`; }
+function phIco(){ return `<svg class="ci-icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>`; }
+
+// ═══════════════════════════════════════════════════════════════
+// § 20 INIT
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('load', ()=>{
+  // Init key lists
+  if(!SERPER_KM.keys.length) SERPER_KM.keys=[''];
+  if(!AI_KM.keys.length) AI_KM.keys=[''];
+  renderKeyList('serper');
+  renderKeyList('ai');
+  updateCapacity();
+  updateStats();
+  setFilter('all');
+});
+</script>
+</body>
+</html>
